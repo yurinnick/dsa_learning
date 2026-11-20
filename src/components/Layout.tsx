@@ -1,0 +1,52 @@
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+
+export function Header({ cta }: { cta?: boolean }) {
+  return (
+    <header className="site-header">
+      <div className="wrap">
+        <Link to="/" className="brand">
+          <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
+          Stepwise
+        </Link>
+        <nav aria-label="Main" className="site-nav">
+          <Link to="/#curriculum">Topics</Link>
+          <NavLink to="/patterns">Patterns</NavLink>
+          {cta && <Link to="/#how">How it works</Link>}
+          {cta && <Link to="/topics/binary-search" className="nav-cta">Start learning</Link>}
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <strong>Stepwise</strong>
+        <span>Interview prep, one step at a time.</span>
+      </div>
+    </footer>
+  )
+}
+
+/** Scrolls to the #hash target after navigation, or to the top. */
+export function ScrollToHash() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+export function Page({ children, cta }: { children: ReactNode; cta?: boolean }) {
+  return (
+    <>
+      <Header cta={cta} />
+      {children}
+      <Footer />
+    </>
+  )
+}

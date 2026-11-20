@@ -1,0 +1,179 @@
+export type Algo = 'bfs' | 'dfs'
+
+export const POS: Record<string, [number, number]> = {
+  A: [70, 180], B: [200, 90], C: [200, 270], D: [340, 50], E: [340, 180], F: [340, 310], G: [480, 115], H: [480, 245],
+}
+export const EDGES: [string, string][] = [
+  ['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'E'], ['C', 'F'], ['D', 'G'], ['E', 'G'], ['F', 'H'], ['G', 'H'],
+]
+export const IDS = Object.keys(POS)
+export const STARTS = ['A', 'E', 'H']
+
+export const ekey = (a: string, b: string) => (a < b ? a + b : b + a)
+
+function buildAdj() {
+  const adj: Record<string, string[]> = {}
+  IDS.forEach((k) => { adj[k] = [] })
+  EDGES.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a) })
+  IDS.forEach((k) => adj[k].sort())
+  return adj
+}
+export const ADJ = buildAdj()
+
+export interface GStep {
+  kind: string
+  line: number
+  msg: string
+  decision: boolean
+  answer: string | null
+  opts: string[]
+  prompt: string
+  current: string
+  examined: string[]
+  container: string[]
+  seen: string[]
+  done: string[]
+  tree: string[]
+  lab: Record<string, string>
+}
+
+export interface GModel {
+  steps: GStep[]
+  start: string
+  ok: boolean
+  /** node ids reached or distance map, for verification in tests */
+  result: Record<string, number>
+  frontierTitle: string
+  frontierHint: string
+  tableTitle: string
+  sizeTitle: string
+  badge: string
+  badgeNote: string
+  fileName: string
+  code: string[]
+  leftEnd: string
+  rightEnd: string
+}
+
+export function buildGraphModel(algo: Algo, preset: number): GModel {
+  const start = STARTS[preset] ?? STARTS[0]
+  const steps: GStep[] = []
+  const lab: Record<string, string> = {}
+  const tree: string[] = []
+  const done: string[] = []
+  const mk = (o: Partial<GStep> & Pick<GStep, 'kind' | 'line' | 'msg'>, container: string[], seen: string[]): GStep => ({
+    decision: false, answer: null, opts: [], prompt: '', current: '', examined: [], ...o,
+    container: container.slice(), seen: seen.slice(), done: done.slice(), tree: tree.slice(), lab: { ...lab },
+  })
+
+  if (algo === 'bfs') {
+    const dist: Record<string, number> = { [start]: 0 }
+    let q = [start]
+    lab[start] = 'd = 0'
+    steps.push(mk({ kind: 'init', line: 2, msg: `Put the start node ${start} in the queue and mark it seen with distance 0.` }, q, Object.keys(dist)))
+    while (q.length) {
+      const u = q[0]
+      steps.push(mk({ kind: 'look', line: 3, decision: q.length > 1, answer: u, opts: q.slice(), prompt: `Predict: the queue holds [${q.join(', ')}]. Which node comes out next?`, msg: `The queue is [${q.join(', ')}]. The front, ${u}, comes out next.` }, q, Object.keys(dist)))
+      q = q.slice(1)
+      const fresh: string[] = []
+      const old: string[] = []
+      const examined: string[] = []
+      ADJ[u].forEach((v) => {
+        if (v in dist) { old.push(v); examined.push(ekey(u, v)) }
+        else { dist[v] = dist[u] + 1; q.push(v); fresh.push(v); tree.push(ekey(u, v)); lab[v] = `d = ${dist[v]}` }
+      })
+      done.push(u)
+      const parts: string[] = []
+      if (old.length) parts.push(`${old.join(', ')} ${old.length > 1 ? 'are' : 'is'} already seen`)
+      if (fresh.length) parts.push(`${fresh.join(', ')} ${fresh.length > 1 ? 'are' : 'is'} new, at distance ${dist[u] + 1}`)
+      const tail = fresh.length ? ' New nodes join the back of the queue.' : ' Nothing new, so nothing is added.'
+      steps.push(mk({ kind: 'expand', line: fresh.length ? 7 : 6, current: u, examined, msg: `Take ${u} off the queue. Its neighbours: ${parts.join('; ')}.${tail}` }, q, Object.keys(dist)))
+    }
+    steps.push(mk({ kind: 'done', line: 9, msg: `The queue is empty. Every node now has its shortest distance from ${start}, counted in edges.` }, q, Object.keys(dist)))
+    // brute force: repeated edge relaxation
+    const d: Record<string, number> = { [start]: 0 }
+    for (let r = 0; r < 10; r++) {
+      EDGES.forEach(([a, b]) => {
+        if (d[a] !== undefined && (d[b] === undefined || d[b] > d[a] + 1)) d[b] = d[a] + 1
+        if (d[b] !== undefined && (d[a] === undefined || d[a] > d[b] + 1)) d[a] = d[b] + 1
+      })
+    }
+    const same = IDS.every((id) => d[id] === dist[id])
+    return {
+      steps, start, ok: same, result: dist,
+      frontierTitle: 'QUEUE', frontierHint: 'Nodes leave from the front on the left and join at the back on the right.',
+      tableTitle: `DISTANCE FROM ${start}`, sizeTitle: 'QUEUE SIZE',
+      badge: same ? 'Matches brute force: all 8 distances agree' : 'Does not match brute force',
+      badgeNote: 'Checked against repeated edge relaxation on every run.',
+      fileName: 'bfs.py',
+      leftEnd: 'FRONT (out)', rightEnd: 'BACK (in)',
+      code: [
+        'def bfs(adj, start):',
+        '    q = deque([start])',
+        '    dist = {start: 0}',
+        '    while q:',
+        '        u = q.popleft()',
+        '        for v in adj[u]:',
+        '            if v not in dist:',
+        '                dist[v] = dist[u] + 1',
+        '                q.append(v)',
+        '    return dist',
+      ],
+    }
+  }
+
+  const seen: Record<string, number> = { [start]: 1 }
+  let order = 1
+  const stack = [start]
+  lab[start] = '#1'
+  steps.push(mk({ kind: 'init', line: 2, current: start, msg: `Visit the start node ${start} first. It becomes #1 and goes on the stack.` }, stack, Object.keys(seen)))
+  while (stack.length) {
+    const u = stack[stack.length - 1]
+    const un = ADJ[u].filter((v) => !(v in seen))
+    if (un.length) {
+      steps.push(mk({ kind: 'look', line: 4, current: u, decision: un.length > 1, answer: un[0], opts: un.slice(), prompt: `Predict: DFS is at ${u} and tries neighbours in alphabetical order. Which unvisited neighbour does it go to?`, msg: `The top of the stack is ${u}. Its unvisited neighbours: ${un.join(', ')}. The first alphabetically is ${un[0]}.` }, stack, Object.keys(seen)))
+      const v = un[0]
+      order += 1
+      seen[v] = order
+      stack.push(v)
+      tree.push(ekey(u, v))
+      lab[v] = `#${order}`
+      steps.push(mk({ kind: 'go', line: 9, current: v, msg: `Go to ${v}. It becomes #${order} and goes on top of the stack.` }, stack, Object.keys(seen)))
+    } else {
+      stack.pop()
+      done.push(u)
+      steps.push(mk({ kind: 'back', line: 7, current: u, msg: `${u} has no unvisited neighbours (${ADJ[u].join(', ')} ${ADJ[u].length > 1 ? 'are' : 'is'} already seen). Dead end: back up by popping ${u}.` }, stack, Object.keys(seen)))
+    }
+  }
+  steps.push(mk({ kind: 'done', line: 10, msg: `The stack is empty. Every node reachable from ${start} was visited exactly once.` }, stack, Object.keys(seen)))
+  const reach: Record<string, boolean> = { [start]: true }
+  for (let r = 0; r < 10; r++) {
+    EDGES.forEach(([a, b]) => {
+      if (reach[a]) reach[b] = true
+      if (reach[b]) reach[a] = true
+    })
+  }
+  const same = IDS.every((id) => !!reach[id] === (id in seen))
+  return {
+    steps, start, ok: same, result: seen,
+    frontierTitle: 'STACK', frontierHint: 'Nodes are pushed onto and popped from the top on the right. The bottom stays until the end.',
+    tableTitle: `VISIT ORDER FROM ${start}`, sizeTitle: 'STACK DEPTH',
+    badge: same ? 'Matches brute force: reached the same 8 nodes' : 'Does not match brute force',
+    badgeNote: 'Checked against a plain reachability sweep on every run.',
+    fileName: 'dfs.py',
+    leftEnd: 'BOTTOM', rightEnd: 'TOP (in and out)',
+    code: [
+      'def dfs(adj, start):',
+      '    seen = {start: 1}',
+      '    stack = [start]',
+      '    while stack:',
+      '        u = stack[-1]',
+      '        nxt = next((v for v in adj[u] if v not in seen), None)',
+      '        if nxt is None:',
+      '            stack.pop()',
+      '        else:',
+      '            seen[nxt] = len(seen) + 1; stack.append(nxt)',
+      '    return seen',
+    ],
+  }
+}

@@ -1,0 +1,228 @@
+import { Link } from 'react-router-dom'
+import { Page } from '../components/Layout'
+import { topics, topicHref, type Topic } from '../data/topics'
+import { FEATURES } from '../config'
+
+const HERO = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+
+function TopicGrid({ list }: { list: Topic[] }) {
+  return (
+    <div className="grid grid--topics">
+      {list.map((t) => {
+        const body = (
+          <>
+            <span className="n">{t.n}</span>
+            <span className="name">{t.name}</span>
+            <span className="line">{t.line}</span>
+            <span className="open">{t.path ? 'Open topic' : 'Coming soon'}</span>
+          </>
+        )
+        return t.path
+          ? <Link key={t.n} to={topicHref(t)} className="topic-card">{body}</Link>
+          : <div key={t.n} className="topic-card topic-card--soon">{body}</div>
+      })}
+    </div>
+  )
+}
+
+function HeroDemo() {
+  return (
+    <div className="panel">
+      <div className="panel-bar"><span>binary_search, target = 23</span><span>step 2</span></div>
+      <div className="panel-body">
+        <div className="cols hero-cells">
+          {HERO.map((v, i) => {
+            const inR = i >= 5
+            const mid = i === 7
+            const cls = mid ? 'cell--hot' : inR ? '' : 'cell--dim'
+            const label = i === 5 ? 'lo' : i === 7 ? 'mid' : i === 9 ? 'hi' : ''
+            return (
+              <div className="col" key={i}>
+                <div className={`cell ${cls}`}>{v}</div>
+                <div className="idx">{i}</div>
+                <div className={`ptr${mid ? ' ptr--hot' : ''}`}>{label}</div>
+              </div>
+            )
+          })}
+        </div>
+        <div className="note">
+          <span className="hot">mid = 7</span> holds 56, which is larger than 23. The target can't be on the right, so <span className="cool">hi</span> moves to 6.
+        </div>
+        <div className="row" aria-hidden="true">
+          <div className="row row--tight">
+            <span className="btn">Back</span>
+            <span className="btn btn--blue">Play</span>
+            <span className="btn btn--dark">Next</span>
+          </div>
+          <div className="progress" aria-hidden="true"><div style={{ width: '66%' }} /></div>
+        </div>
+        <div className="verified">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1D4ED8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+          <span>Matches brute force</span>
+          <span className="mono">2 checks so far, a linear scan needs 6</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const Cell = ({ v, c = '' }: { v: string; c?: string }) => <div className={`cell ${c}`}>{v}</div>
+
+function Kits() {
+  const arr: [string, string, string, string][] = [
+    ['1', 'cell--dim', '', ''], ['3', 'cell--dim', '', ''], ['5', 'cell--dim', '', ''],
+    ['7', '', 'lo', 'on'], ['9', 'cell--hot', 'mid', 'on'], ['11', '', '', 'on'], ['13', '', 'hi', 'on'],
+  ]
+  const list: [string, string, string][] = [
+    ['1', '', 'prev'], ['→', 'arrow', ''], ['2', 'cell--hot', 'cur'], ['→', 'arrow', ''], ['3', '', 'next'], ['→', 'arrow', ''], ['null', 'cell--dim', ''],
+  ]
+  const table = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 2, 2, 0, 1, 2, 2, 3]
+  return (
+    <section aria-label="Visual kits" className="wrap kits">
+      <div className="section-head section-head--wide">
+        <h2 className="h-section">One trace engine, a picture for every topic</h2>
+        <p className="body-lg">Each algorithm records its steps once. A small set of reusable pictures draws them, so every topic arrives with the same controls: play, scrub, jump to a line{FEATURES.predict ? ', predict the next move' : ''}.</p>
+      </div>
+      <div className="grid grid--kits">
+        <article className="card kit">
+          <div className="kit-art"><div className="cols">
+            {arr.map(([v, c, l, on], i) => (
+              <div className="col" key={i} style={{ gap: 4 }}>
+                <div className={`bar${on ? ' bar--on' : ''}`} />
+                <Cell v={v} c={c} />
+                <div className={`ptr${l === 'mid' ? ' ptr--hot' : ''}`}>{l}</div>
+              </div>
+            ))}
+          </div></div>
+          <div className="kit-text"><h3>Array</h3><p>Pointers, brackets and ruled-out regions over a row of cells.</p><p className="small">Two pointers, sliding window, binary search, prefix sums</p></div>
+        </article>
+
+        <article className="card kit">
+          <div className="kit-art kit-art--center" style={{ gap: 24 }}>
+            <div className="kit-stack"><Cell v="75" /><Cell v="71" /><Cell v="69" c="cell--hot" /></div>
+            <div className="kit-side"><span style={{ color: 'var(--orange)', fontWeight: 700 }}>top</span><span>next is 76</span><span>pops 71, 69</span></div>
+          </div>
+          <div className="kit-text"><h3>Stack and queue</h3><p>Push and pop flashes, with a side panel that other kits can reuse.</p><p className="small">Monotonic stack, BFS queue, Dijkstra priority queue</p></div>
+        </article>
+
+        <article className="card kit">
+          <div className="kit-art"><div className="cols" style={{ gap: 2, width: '100%' }}>
+            {list.map(([v, c, l], i) => (
+              <div className="col" key={i}>
+                {c === 'arrow' ? <div className="arrow">{v}</div> : <Cell v={v} c={c} />}
+                <div className={`ptr${l === 'cur' ? ' ptr--hot' : ''}`}>{l}</div>
+              </div>
+            ))}
+          </div></div>
+          <div className="kit-text"><h3>Linked list</h3><p>Boxes and arrows with named pointers that rewire step by step.</p><p className="small">Reverse a list, fast and slow pointers, LRU cache</p></div>
+        </article>
+
+        <article className="card kit">
+          <div className="kit-art kit-art--center"><div className="kit-table">
+            {table.map((v, i) => <Cell key={i} v={String(v)} c={i === 19 ? 'cell--hot' : i === 13 ? 'cell--soft' : ''} />)}
+          </div></div>
+          <div className="kit-text"><h3>Table</h3><p>A grid that fills in, with the cells each answer depends on lit up.</p><p className="small">Climbing stairs, longest common subsequence, knapsack</p></div>
+        </article>
+
+        <article className="card kit">
+          <div className="kit-art"><div className="kit-hash">
+            {[['0', '2 : 0', false], ['1', '7 : 1    11 : 2', true], ['2', '15 : 3', false]].map(([i, v, hit]) => (
+              <div className="hash-row" key={String(i)}><div className="hash-idx">{i}</div><div className={`hash-val${hit ? ' hash-val--hit' : ''}`}>{v}</div></div>
+            ))}
+          </div></div>
+          <div className="kit-text"><h3>Hash map</h3><p>Buckets that fill as keys arrive, with lookups that hit or miss.</p><p className="small">Two sum, group anagrams, prefix sums with counts</p></div>
+        </article>
+
+        <article className="card kit">
+          <div className="kit-art"><div className="kit-time">
+            {[[4, 34, ''], [30, 36, 'hot'], [62, 30, '']].map(([l, w, c], i) => (
+              <div className="track" key={i}><i className={String(c)} style={{ left: `${l}%`, width: `${w}%` }} /></div>
+            ))}
+          </div></div>
+          <div className="kit-text"><h3>Timeline</h3><p>Interval bars with a sweep line and a live counter.</p><p className="small">Merge intervals, meeting rooms, greedy scheduling</p></div>
+        </article>
+      </div>
+      <p className="body-lg" style={{ fontSize: 15 }}>Tree and graph pictures come next, with a grid for matrix problems.</p>
+    </section>
+  )
+}
+
+export function Home() {
+  return (
+    <Page cta>
+      <section className="dots">
+        <div className="wrap hero">
+          <div className="hero-copy">
+            <div className="eyebrow">DATA STRUCTURES AND ALGORITHMS FOR CODING INTERVIEWS</div>
+            <h1 className="display h-xl">See the algorithm run before you write it.</h1>
+            <p className="lead">Step through arrays, trees, graphs and dynamic programming one move at a time. Each lesson ends with LeetCode problems that use exactly what you just watched.</p>
+            <div className="hero-actions">
+              <Link to="/topics/binary-search" className="btn btn--lg btn--primary">Try the Binary Search lesson</Link>
+              <Link to="/#curriculum" className="btn btn--lg">See the full path</Link>
+            </div>
+          </div>
+          <div className="hero-demo"><HeroDemo /></div>
+        </div>
+      </section>
+
+      <section id="curriculum" className="wrap curriculum">
+        <div className="section-head">
+          <h2 className="h-section">From arrays to dynamic programming</h2>
+          <p className="body-lg">Core topics first. The advanced ones build on the pointer and recursion habits you pick up along the way.</p>
+        </div>
+        <div className="tier-block">
+          <div className="tier-head"><span className="tier tier--core">CORE</span><span>Most interview questions start here</span></div>
+          <TopicGrid list={topics.filter((t) => t.tier === 'core')} />
+        </div>
+        <div className="tier-block">
+          <div className="tier-head"><span className="tier tier--adv">ADVANCED</span><span>For the harder rounds</span></div>
+          <TopicGrid list={topics.filter((t) => t.tier === 'advanced')} />
+        </div>
+      </section>
+
+      <Kits />
+
+      <section id="how" className="how">
+        <div className="wrap">
+          <h2 className="h-section" style={{ maxWidth: 640 }}>Every lesson follows the same {FEATURES.predict ? 'three' : 'two'} beats</h2>
+          <div className="grid grid--how">
+            <div className="how-item">
+              <div className="how-art" aria-hidden="true">
+                <Cell v="2" c="cell--dim" /><Cell v="8" /><Cell v="12" c="cell--hot" /><Cell v="16" /><Cell v="23" />
+              </div>
+              <div className="step">1. WATCH</div>
+              <h3>Step through it</h3>
+              <p>Pointers, stacks and queues move on screen while the matching line of code lights up. Go forward, go back, change the input.</p>
+            </div>
+            {FEATURES.predict && (
+            <div className="how-item">
+              <div className="how-art" aria-hidden="true" style={{ gap: 8 }}>
+                <span className="btn">Go left</span><span className="btn">Found it</span><span className="btn btn--soft">Go right</span>
+              </div>
+              <div className="step">2. PREDICT</div>
+              <h3>Call the next move</h3>
+              <p>Before each step, commit to what happens next. Wrong guesses show you exactly which invariant you missed.</p>
+            </div>
+            )}
+            <div className="how-item">
+              <div className="how-art" aria-hidden="true"><div className="mini-problem"><span>704. Binary Search</span><span className="level level--easy">Easy</span></div></div>
+              <div className="step">{FEATURES.predict ? '3' : '2'}. SOLVE</div>
+              <h3>Take it to LeetCode</h3>
+              <p>A short, ordered problem list per topic, easy to hard, each tagged with the idea it tests.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="cta">
+        <div className="wrap">
+          <div className="cta-copy">
+            <h2 className="h-section">Pick a topic, press Next, watch the pointers move.</h2>
+            <p>Binary Search is the first lesson built out.</p>
+          </div>
+          <Link to="/topics/binary-search" className="btn btn--lg btn--light">Open the lesson</Link>
+        </div>
+      </section>
+    </Page>
+  )
+}
