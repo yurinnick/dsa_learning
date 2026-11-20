@@ -5,6 +5,17 @@ export interface TraceStep extends Decidable {
   msg: string
 }
 
+/**
+ * Groups consecutive steps into rounds (LOOK / COMPARE / DECIDE ...). A step whose `phase` is a number
+ * belongs to that row of its round; steps with `undefined` (start, finish) show the plain message bar.
+ */
+export interface RoundSpec<S extends TraceStep = TraceStep> {
+  labels: string[]
+  /** Placeholder shown on rows that have not happened yet (index 0 is never shown). */
+  todo: string[]
+  phase: (step: S) => number | undefined
+}
+
 export interface Option { k: string; label: string }
 
 export type LegendKind = 'range' | 'hot' | 'dim' | 'answer' | 'node' | 'seen' | 'current' | 'done' | 'line' | 'checked'
@@ -27,6 +38,7 @@ export interface LessonModel<S extends TraceStep = TraceStep> {
   verify: { ok: boolean; text: string; note: string }
   /** Choices for the deferred predict mode. */
   options?: Option[]
+  rounds?: RoundSpec<S>
 }
 
 export type StepOf<M> = M extends LessonModel<infer S> ? S : never

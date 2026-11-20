@@ -275,10 +275,9 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .stat .label { letter-spacing: 0.06em; }
 .stat strong { font-family: var(--font-head); font-weight: 700; font-size: 28px; }
 .controls { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--bg); border: var(--bd); border-radius: 4px; }
-.controls-hint { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--blue-dark); }
+.controls-hint { min-height: 18px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
 .btn--next { flex: 1 1 200px; max-width: 320px; }
 .scrub { display: flex; align-items: center; gap: 12px; }
-.scrub input { flex: 1 1 auto; min-width: 0; height: 44px; accent-color: var(--blue); }
 .scrub span { flex: none; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .verify { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); }
 .verify > * { padding-top: 12px; }
@@ -307,7 +306,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 /* Code panel and prose cards */
 .player-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .player-row > .panel { flex: 1 1 640px; min-width: 0; }
-.player-row > .code { flex: 1 1 340px; max-width: 480px; align-self: flex-start; }
+.player-row > .code { flex: 1 1 460px; max-width: 640px; align-self: flex-start; }
 .split { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
 .code { flex: 1 1 380px; min-width: 0; background: var(--ink); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
 .code-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ink-2); font-family: var(--font-mono); font-size: 13px; color: var(--line); }
@@ -468,5 +467,26 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 
 /* The stage holds everything above the controls; its height is reserved so the controls stay put. */
 .stage { position: relative; display: flex; flex-direction: column; gap: 20px; }
-.stage-sizer { position: absolute; left: 0; right: 0; top: 0; height: 0; visibility: hidden; pointer-events: none; }
+.stage-sizer { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .stage-sizer > div { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 20px; }
+
+/* Round rows (LOOK / COMPARE / DECIDE) replace the message bar for lessons that define rounds */
+.rounds { display: flex; flex-direction: column; gap: 6px; }
+.round { display: flex; align-items: baseline; gap: 14px; padding: 12px 16px; border-radius: 2px; border-left: 5px solid var(--line); }
+.round--active { background: var(--orange-soft); border-left-color: var(--orange); }
+.round--todo { opacity: 0.45; }
+.round-mark { flex: 0 0 16px; font-size: 14px; color: var(--muted); }
+.round--done .round-mark { color: var(--blue); }
+.round--active .round-mark { color: var(--orange); }
+.round-label { flex: 0 0 84px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.round-text { font-size: 16px; line-height: 1.5; color: var(--ink); }
+
+.scrub-track { flex: 1 1 auto; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.scrub-track > div { height: 100%; background: var(--blue); border-radius: 4px; }
+
+.details { border: var(--bd-soft); border-radius: 4px; }
+.details summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.details-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+
+.code-line .hint { white-space: pre; margin-left: 12px; font-size: 14px; font-style: italic; color: #7D8597; }
+.code-line.is-active .hint { color: #C3CBDD; }

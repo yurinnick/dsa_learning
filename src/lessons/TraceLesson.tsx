@@ -17,26 +17,49 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
 
 interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean }
 
-/** Everything above the controls for one step: picture, legend, status, message and the extra row. */
+const MARK = { done: '\u2713', active: '\u25CF', todo: '\u25CB' } as const
+
+/** Rows of the current round (for example LOOK, COMPARE, DECIDE), or null when this step is not part of one. */
+function roundRows(model: LessonModel, index: number) {
+  const r = model.rounds
+  const phase = r?.phase(model.steps[index])
+  if (!r || phase === undefined) return null
+  let start = index
+  while (start > 0 && r.phase(model.steps[start]) !== 0) start--
+  const texts = r.labels.map(() => '')
+  for (let j = start; j < Math.min(model.steps.length, start + r.labels.length); j++) {
+    const ph = r.phase(model.steps[j])
+    if (ph !== undefined) texts[ph] = model.steps[j].msg
+  }
+  return r.labels.map((label, i) => {
+    const state = i < phase ? 'done' : i === phase ? 'active' : 'todo'
+    return { label, state, text: state === 'todo' ? r.todo[i] : texts[i] } as const
+  })
+}
+
+/** Everything above the controls for one step: the picture, the explanation and the extra row. */
 function Stage({ def, model, step, index, label, turn }: StageProps) {
-  const status = model.status?.(step)
+  const rows = roundRows(model, index)
   const props = { model, step, index }
   return (
     <>
       <def.Visual {...props} />
-      <div className="legend">
-        {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
-      </div>
-      {status && (status.label || status.invariant) && (
-        <div className="status">
-          {status.label && <span className="range">{status.label}</span>}
-          {status.invariant && <span className="inv">{status.invariant}</span>}
+      {rows ? (
+        <div className="rounds" aria-live="polite">
+          {rows.map((r) => (
+            <div key={r.label} className={`round round--${r.state}`} aria-current={r.state === 'active' ? 'step' : undefined}>
+              <span className="round-mark" aria-hidden="true">{MARK[r.state]}</span>
+              <span className="round-label">{r.label}</span>
+              <span className="round-text">{r.text}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`message${turn ? ' message--turn' : ''}`} aria-live="polite">
+          <div className="message-label">{label}</div>
+          {step.msg}
         </div>
       )}
-      <div className={`message${turn ? ' message--turn' : ''}`} aria-live="polite">
-        <div className="message-label">{label}</div>
-        {step.msg}
-      </div>
       {def.extra && <def.extra {...props} />}
     </>
   )
@@ -80,6 +103,7 @@ function TracePlayer({ def }: { def: LessonDef }) {
   const model: LessonModel = useMemo(() => variant.build(preset, custom), [variant, preset, custom])
   const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`)
   const [minHeight, setMinHeight] = useState<number>()
+  const status = model.status?.(p.cur)
 
   return (
     <>
@@ -132,11 +156,25 @@ function TracePlayer({ def }: { def: LessonDef }) {
               <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} />
             </div>
             <TraceControls p={p} />
-            <div className="stats">
-              {model.stats(p.si).map((s) => <Stat key={s.label} {...s} />)}
-              {FEATURES.predict && <Stat label="PREDICTIONS" value={p.score} />}
-            </div>
-            <VerifyBadge {...model.verify} />
+            <details className="details">
+              <summary>Details: legend, counters, self-check</summary>
+              <div className="details-body">
+                <div className="legend">
+                  {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
+                </div>
+                {status && (status.label || status.invariant) && (
+                  <div className="status">
+                    {status.label && <span className="range">{status.label}</span>}
+                    {status.invariant && <span className="inv">{status.invariant}</span>}
+                  </div>
+                )}
+                <div className="stats">
+                  {model.stats(p.si).map((s) => <Stat key={s.label} {...s} />)}
+                  {FEATURES.predict && <Stat label="PREDICTIONS" value={p.score} />}
+                </div>
+                <VerifyBadge {...model.verify} />
+              </div>
+            </details>
           </div>
         </div>
         <CodePanel fileName={model.fileName} code={model.code} steps={model.steps} p={p} />

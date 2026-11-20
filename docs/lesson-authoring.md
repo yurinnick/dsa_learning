@@ -35,7 +35,7 @@ src/lessons/<slug>/
 
 | Field | Meaning |
 |---|---|
-| `steps` | Each step extends `TraceStep`: `line`, `decision`, `answer`, `msg`, plus your own fields. |
+| `steps` | Each step extends `TraceStep`: `line`, `decision`, `answer`, `msg`, optional `hints`, plus your own fields. `hints` maps a code line index to a short value note ("mid: 4, a[mid]: 16") shown in grey after that line; build it with `hintTracker` from `src/lessons/hints.ts`, which accumulates notes across steps and clears them when a new round starts. |
 | `code` | Python lines. `step.line` is a 0-based index into this array. |
 | `fileName` | Shown in the code panel header. |
 | `problem` | The input as text, shown above the picture. |
@@ -44,6 +44,7 @@ src/lessons/<slug>/
 | `legend` | `{ label, kind }[]`; kinds: `range`, `hot`, `dim`, `answer`, `node`, `seen`, `current`, `done`, `line`, `checked`. |
 | `verify` | `{ ok, text, note }`, the brute-force check (below). |
 | `options?` | Choices for the deferred predict mode. |
+| `rounds?` | Optional `{ labels, todo, phase(step) }`. Steps whose `phase` is a number are grouped into a round and shown as rows (for example LOOK / COMPARE / DECIDE) instead of the plain message bar: done rows get a check, the current row is highlighted, later rows show their `todo` placeholder. Steps with `undefined` phase (start, finish) use the message bar. Used by binary-search and graph-traversal. |
 
 Extend `LessonModel` with the data your Visual needs (see `BSModel` in `binary-search/model.ts`).
 
@@ -61,7 +62,7 @@ Title, Core idea, complexity chips, "When to use", the Python Template and the L
 
 ## Player controls
 
-The shell provides Back, Next step (it becomes Run again on the last step), a step scrubber, arrow-key stepping, a labelled message bar (WHERE WE START / WHAT JUST HAPPENED / RESULT) and click-a-line code jumping. There is no autoplay or speed control; do not add one in a lesson. Predict mode stays hidden behind `FEATURES.predict`.
+The shell provides Back, Next step (it becomes Run again on the last step), a step progress bar, arrow-key stepping, a labelled message bar (WHERE WE START / WHAT JUST HAPPENED / RESULT) or round rows, click-a-line code jumping, and a collapsed Details section holding the legend, status line, counters and self-check. There is no autoplay or speed control; do not add one in a lesson. Predict mode stays hidden behind `FEATURES.predict`.
 
 ## Visuals and CSS
 

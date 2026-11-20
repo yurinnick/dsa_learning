@@ -5,6 +5,8 @@ export interface Decidable {
   decision: boolean
   answer: string | null
   line: number
+  /** Value notes shown after code lines (line index -> text), as of this step. */
+  hints?: Record<number, string>
 }
 
 export type Mode = 'watch' | 'predict'

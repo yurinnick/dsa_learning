@@ -1,6 +1,6 @@
 /* DpTable kit. Colors come from the variables in src/styles/styles.css. */
 .dp-table { max-width: 100%; --dp-table-cell-w: 52px; --dp-table-cell-h: 52px; }
-.dp-table__scroll { max-width: 100%; overflow-x: auto; }
+.dp-table__scroll { position: relative; max-width: 100%; overflow-x: auto; }
 .dp-table__scroll:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .dp-table__table { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
 

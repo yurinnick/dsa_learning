@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
 
 export type Algo = 'bfs' | 'dfs'
 
@@ -57,8 +58,13 @@ const LEGEND: GModel['legend'] = [
   { label: 'Checked, already seen', kind: 'checked' },
 ]
 
+const ROUNDS: Record<Algo, RoundSpec<GStep>> = {
+  bfs: { labels: ['TAKE', 'EXPAND'], todo: ['', 'Check each neighbour of this node.'], phase: (s) => ({ look: 0, expand: 1 } as Record<string, number>)[s.kind] },
+  dfs: { labels: ['LOOK', 'MOVE'], todo: ['', 'Go one level deeper.'], phase: (s) => ({ look: 0, go: 1 } as Record<string, number>)[s.kind] },
+}
+
 const shared = (steps: GStep[], algo: Algo, start: string, result: Record<string, number>) => ({
-  steps, algo, start, result, legend: LEGEND, problem: `Graph with ${IDS.length} nodes and ${EDGES.length} edges, start at ${start}`,
+  steps, algo, start, result, legend: LEGEND, rounds: ROUNDS[algo], problem: `Graph with ${IDS.length} nodes and ${EDGES.length} edges, start at ${start}`,
 })
 
 export function buildGraphModel(algo: Algo, preset: number): GModel {
@@ -67,6 +73,7 @@ export function buildGraphModel(algo: Algo, preset: number): GModel {
   const lab: Record<string, string> = {}
   const tree: string[] = []
   const done: string[] = []
+  const note = hintTracker()
   const mk = (o: Partial<GStep> & Pick<GStep, 'kind' | 'line' | 'msg'>, container: string[], seen: string[]): GStep => ({
     decision: false, answer: null, opts: [], prompt: '', current: '', examined: [], ...o,
     container: container.slice(), seen: seen.slice(), done: done.slice(), tree: tree.slice(), lab: { ...lab },
@@ -76,10 +83,10 @@ export function buildGraphModel(algo: Algo, preset: number): GModel {
     const dist: Record<string, number> = { [start]: 0 }
     let q = [start]
     lab[start] = 'd = 0'
-    steps.push(mk({ kind: 'init', line: 2, msg: `Put the start node ${start} in the queue and mark it seen with distance 0.` }, q, Object.keys(dist)))
+    steps.push(mk({ kind: 'init', line: 2, msg: `Put the start node ${start} in the queue and mark it seen with distance 0.`, hints: note({ 1: `q: [${start}]`, 2: `dist: {${start}: 0}` }) }, q, Object.keys(dist)))
     while (q.length) {
       const u = q[0]
-      steps.push(mk({ kind: 'look', line: 3, decision: q.length > 1, answer: u, opts: q.slice(), prompt: `Predict: the queue holds [${q.join(', ')}]. Which node comes out next?`, msg: `The queue is [${q.join(', ')}]. The front, ${u}, comes out next.` }, q, Object.keys(dist)))
+      steps.push(mk({ kind: 'look', line: 3, decision: q.length > 1, answer: u, opts: q.slice(), prompt: `Predict: the queue holds [${q.join(', ')}]. Which node comes out next?`, msg: `The queue is [${q.join(', ')}]. The front, ${u}, comes out next.`, hints: note({ 3: `q: [${q.join(', ')}]`, 4: `u: ${u}` }, true) }, q, Object.keys(dist)))
       q = q.slice(1)
       const fresh: string[] = []
       const old: string[] = []
@@ -93,9 +100,9 @@ export function buildGraphModel(algo: Algo, preset: number): GModel {
       if (old.length) parts.push(`${old.join(', ')} ${old.length > 1 ? 'are' : 'is'} already seen`)
       if (fresh.length) parts.push(`${fresh.join(', ')} ${fresh.length > 1 ? 'are' : 'is'} new, at distance ${dist[u] + 1}`)
       const tail = fresh.length ? ' New nodes join the back of the queue.' : ' Nothing new, so nothing is added.'
-      steps.push(mk({ kind: 'expand', line: fresh.length ? 7 : 6, current: u, examined, msg: `Take ${u} off the queue. Its neighbours: ${parts.join('; ')}.${tail}` }, q, Object.keys(dist)))
+      steps.push(mk({ kind: 'expand', line: fresh.length ? 7 : 6, current: u, examined, msg: `Take ${u} off the queue. Its neighbours: ${parts.join('; ')}.${tail}`, hints: note({ 5: `adj[u]: [${ADJ[u].join(', ')}]`, 6: `new: [${fresh.join(', ')}]`, 7: fresh.length ? fresh.map((x) => `dist[${x}]: ${dist[x]}`).join(', ') : undefined, 8: fresh.length ? `q: [${q.join(', ')}]` : undefined }) }, q, Object.keys(dist)))
     }
-    steps.push(mk({ kind: 'done', line: 9, msg: `The queue is empty. Every node now has its shortest distance from ${start}, counted in edges.` }, q, Object.keys(dist)))
+    steps.push(mk({ kind: 'done', line: 9, msg: `The queue is empty. Every node now has its shortest distance from ${start}, counted in edges.`, hints: note({ 3: 'q: []', 9: `len(dist): ${Object.keys(dist).length}` }, true) }, q, Object.keys(dist)))
     // brute force: repeated edge relaxation
     const d: Record<string, number> = { [start]: 0 }
     for (let r = 0; r < 10; r++) {
@@ -139,26 +146,26 @@ export function buildGraphModel(algo: Algo, preset: number): GModel {
   let order = 1
   const stack = [start]
   lab[start] = '#1'
-  steps.push(mk({ kind: 'init', line: 2, current: start, msg: `Visit the start node ${start} first. It becomes #1 and goes on the stack.` }, stack, Object.keys(seen)))
+  steps.push(mk({ kind: 'init', line: 2, current: start, msg: `Visit the start node ${start} first. It becomes #1 and goes on the stack.`, hints: note({ 1: `seen: {${start}: 1}`, 2: `stack: [${start}]` }) }, stack, Object.keys(seen)))
   while (stack.length) {
     const u = stack[stack.length - 1]
     const un = ADJ[u].filter((v) => !(v in seen))
     if (un.length) {
-      steps.push(mk({ kind: 'look', line: 4, current: u, decision: un.length > 1, answer: un[0], opts: un.slice(), prompt: `Predict: DFS is at ${u} and tries neighbours in alphabetical order. Which unvisited neighbour does it go to?`, msg: `The top of the stack is ${u}. Its unvisited neighbours: ${un.join(', ')}. The first alphabetically is ${un[0]}.` }, stack, Object.keys(seen)))
+      steps.push(mk({ kind: 'look', line: 4, current: u, decision: un.length > 1, answer: un[0], opts: un.slice(), prompt: `Predict: DFS is at ${u} and tries neighbours in alphabetical order. Which unvisited neighbour does it go to?`, msg: `The top of the stack is ${u}. Its unvisited neighbours: ${un.join(', ')}. The first alphabetically is ${un[0]}.`, hints: note({ 3: `stack: [${stack.join(', ')}]`, 4: `u: ${u}`, 5: `nxt: ${un[0]}`, 6: 'nxt is None: False' }, true) }, stack, Object.keys(seen)))
       const v = un[0]
       order += 1
       seen[v] = order
       stack.push(v)
       tree.push(ekey(u, v))
       lab[v] = `#${order}`
-      steps.push(mk({ kind: 'go', line: 9, current: v, msg: `Go to ${v}. It becomes #${order} and goes on top of the stack.` }, stack, Object.keys(seen)))
+      steps.push(mk({ kind: 'go', line: 9, current: v, msg: `Go to ${v}. It becomes #${order} and goes on top of the stack.`, hints: note({ 9: `seen[${v}]: ${order}, stack: [${stack.join(', ')}]` }) }, stack, Object.keys(seen)))
     } else {
       stack.pop()
       done.push(u)
-      steps.push(mk({ kind: 'back', line: 7, current: u, msg: `${u} has no unvisited neighbours (${ADJ[u].join(', ')} ${ADJ[u].length > 1 ? 'are' : 'is'} already seen). Dead end: back up by popping ${u}.` }, stack, Object.keys(seen)))
+      steps.push(mk({ kind: 'back', line: 7, current: u, msg: `${u} has no unvisited neighbours (${ADJ[u].join(', ')} ${ADJ[u].length > 1 ? 'are' : 'is'} already seen). Dead end: back up by popping ${u}.`, hints: note({ 3: `stack: [${stack.concat([u]).join(', ')}]`, 4: `u: ${u}`, 5: 'nxt: None', 6: 'nxt is None: True', 7: `stack: [${stack.join(', ')}]` }, true) }, stack, Object.keys(seen)))
     }
   }
-  steps.push(mk({ kind: 'done', line: 10, msg: `The stack is empty. Every node reachable from ${start} was visited exactly once.` }, stack, Object.keys(seen)))
+  steps.push(mk({ kind: 'done', line: 10, msg: `The stack is empty. Every node reachable from ${start} was visited exactly once.`, hints: note({ 3: 'stack: []', 10: `len(seen): ${Object.keys(seen).length}` }, true) }, stack, Object.keys(seen)))
   const reach: Record<string, boolean> = { [start]: true }
   for (let r = 0; r < 10; r++) {
     EDGES.forEach(([a, b]) => {

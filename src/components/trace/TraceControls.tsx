@@ -4,17 +4,18 @@ import { FEATURES } from '../../config'
 
 export function TraceControls({ p }: { p: TracePlayer }) {
   const nextLabel = p.pending ? 'Pick a move above first' : p.atEnd ? 'Run again' : 'Next step \u2192'
+  const progress = p.last > 0 ? Math.round((p.si / p.last) * 100) : 0
   return (
     <div className="controls">
-      <p className="controls-hint">{p.atStart ? 'Press Next step to begin. The left and right arrow keys also work.' : 'The left and right arrow keys also step through the trace.'}</p>
       <div className="row row--tight">
         <button type="button" className="btn" onClick={p.prev} disabled={p.atStart} aria-label="Previous step">&larr; Back</button>
         <button type="button" className="btn btn--blue btn--next" onClick={p.next} disabled={p.pending}>{nextLabel}</button>
       </div>
       <div className="scrub">
         <span>Step {p.si + 1} of {p.last + 1}</span>
-        <input type="range" min={0} max={p.last} value={p.si} disabled={p.predictMode} aria-label="Jump to a step" onChange={(e) => p.jump(Number(e.target.value))} />
+        <div className="scrub-track" aria-hidden="true"><div style={{ width: `${progress}%` }} /></div>
       </div>
+      <p className="controls-hint">{p.atStart ? 'Press Next step to begin. The arrow keys also work.' : 'Tip: the left and right arrow keys step through too.'}</p>
     </div>
   )
 }
