@@ -6,7 +6,7 @@ export function TraceControls({ p }: { p: TracePlayer }) {
   const nextLabel = p.pending ? 'Pick a move above first' : p.atEnd ? 'Run again' : 'Next step \u2192'
   return (
     <div className="controls">
-      {p.atStart && <p className="controls-hint">Press Next step to begin. The left and right arrow keys also work.</p>}
+      <p className="controls-hint">{p.atStart ? 'Press Next step to begin. The left and right arrow keys also work.' : 'The left and right arrow keys also step through the trace.'}</p>
       <div className="row row--tight">
         <button type="button" className="btn" onClick={p.prev} disabled={p.atStart} aria-label="Previous step">&larr; Back</button>
         <button type="button" className="btn btn--blue btn--next" onClick={p.next} disabled={p.pending}>{nextLabel}</button>

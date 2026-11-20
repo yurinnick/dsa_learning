@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LessonLayout } from './LessonLayout'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
@@ -8,12 +8,61 @@ import { CodePanel } from '../components/trace/CodePanel'
 import { FEATURES } from '../config'
 import type { Category } from '../data/curriculum'
 import { templateDiffers } from '../data/curriculumView'
-import type { LegendKind, LessonDef, LessonModel } from './types'
+import type { LegendKind, LessonDef, LessonModel, TraceStep } from './types'
 
 const LEGEND_CLASS: Record<LegendKind, string> = {
   range: '', hot: 'hot', dim: 'dim', answer: 'ans',
   node: 'round', seen: 'round soft', current: 'round hot', done: 'round done', line: 'line', checked: 'line-hot',
 }
+
+interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean }
+
+/** Everything above the controls for one step: picture, legend, status, message and the extra row. */
+function Stage({ def, model, step, index, label, turn }: StageProps) {
+  const status = model.status?.(step)
+  const props = { model, step, index }
+  return (
+    <>
+      <def.Visual {...props} />
+      <div className="legend">
+        {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
+      </div>
+      {status && (status.label || status.invariant) && (
+        <div className="status">
+          {status.label && <span className="range">{status.label}</span>}
+          {status.invariant && <span className="inv">{status.invariant}</span>}
+        </div>
+      )}
+      <div className={`message${turn ? ' message--turn' : ''}`} aria-live="polite">
+        <div className="message-label">{label}</div>
+        {step.msg}
+      </div>
+      {def.extra && <def.extra {...props} />}
+    </>
+  )
+}
+
+/**
+ * Renders every step's stage invisibly and reports the tallest, so the stage can reserve that
+ * height and the controls below never move while stepping.
+ */
+const StageSizer = memo(function StageSizer({ def, model, onHeight }: { def: LessonDef; model: LessonModel; onHeight: (h: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const measure = () => onHeight(Math.max(...Array.from(ref.current!.children, (c) => Math.ceil(c.getBoundingClientRect().height))))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(ref.current!.parentElement!)
+    return () => ro.disconnect()
+  }, [model, onHeight])
+  return (
+    <div ref={ref} className="stage-sizer" aria-hidden="true">
+      {model.steps.map((step, i) => (
+        <div key={i}><Stage def={def} model={model} step={step} index={i} label="WHAT JUST HAPPENED" /></div>
+      ))}
+    </div>
+  )
+})
 
 function messageLabel(p: ReturnType<typeof useTracePlayer>) {
   if (p.pending) return 'YOUR TURN'
@@ -30,8 +79,7 @@ function TracePlayer({ def }: { def: LessonDef }) {
   const variant = def.variants.find((v) => v.key === vkey) ?? def.variants[0]
   const model: LessonModel = useMemo(() => variant.build(preset, custom), [variant, preset, custom])
   const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`)
-  const status = model.status?.(p.cur)
-  const props = { model, step: p.cur, index: p.si }
+  const [minHeight, setMinHeight] = useState<number>()
 
   return (
     <>
@@ -79,21 +127,10 @@ function TracePlayer({ def }: { def: LessonDef }) {
           <div className="problem">{model.problem}</div>
 
           <div className="trace-body">
-            <def.Visual {...props} />
-            <div className="legend">
-              {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
+            <div className="stage" style={{ minHeight }}>
+              <StageSizer def={def} model={model} onHeight={setMinHeight} />
+              <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} />
             </div>
-            {status && (status.label || status.invariant) && (
-              <div className="status">
-                {status.label && <span className="range">{status.label}</span>}
-                {status.invariant && <span className="inv">{status.invariant}</span>}
-              </div>
-            )}
-            <div className={`message${p.pending ? ' message--turn' : ''}`} aria-live="polite">
-              <div className="message-label">{messageLabel(p)}</div>
-              {p.cur.msg}
-            </div>
-            {def.extra && <def.extra {...props} />}
             <TraceControls p={p} />
             <div className="stats">
               {model.stats(p.si).map((s) => <Stat key={s.label} {...s} />)}
