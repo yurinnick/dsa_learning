@@ -26,8 +26,10 @@ src/lessons/<slug>/
 | `variants` | Top pills: one per problem or algorithm. Each has `key`, `label`, `presets` (labels of the INPUT row), optional `inputLabel` (default `INPUT`), optional `custom: {label, min, max}` (a number box, clamped to min/max) and `build(presetIndex, custom)`. `presetIndex` is `-1` when the learner typed a custom value. A single variant hides the pills. |
 | `Visual` | Component receiving `{ model, step, index }`: the model, the current step and its index. |
 | `extra?` | Optional component with the same props, rendered below the message (for example a work-out row). |
+| `before?` | Optional authored explainer shown above the player (the idea, a worked example, a "watch it run" heading), built from `ExplainHead` and `ExplainCard` in `src/components/Explain.tsx`. Only the two lessons with a designed explainer (binary-search, graph-traversal) use it. When set, the doc's When to use callout and template card are hidden. |
 | `why?` | 2-3 sentences of lesson-authored explanation. |
 | `pitfalls?` | 2-4 bullets. |
+| `after?` | Optional extra section after Why it works and before the practice table (binary-search uses it for the growth chart). |
 
 `build` returns a `LessonModel<Step>`:
 
@@ -55,7 +57,11 @@ Extend `LessonModel` with the data your Visual needs (see `BSModel` in `binary-s
 
 ## Content comes from `curriculum.ts`
 
-Title, Core idea, complexity chips, "When to use", the Python Template and the LeetCode table all come from the category. Do not copy them into the lesson. The template is shown as a static card only when it differs materially from your model code. Write only `why` and `pitfalls` yourself.
+Title, Core idea, complexity chips, "When to use", the Python Template and the LeetCode table all come from the category. Do not copy them into the lesson. The template is shown as a static card only when it differs materially from your model code. Write only `why` and `pitfalls` yourself (and `before`/`after` if the design calls for an authored explainer).
+
+## Player controls
+
+The shell provides Back, Next step (it becomes Run again on the last step), a step scrubber, arrow-key stepping, a labelled message bar (WHERE WE START / WHAT JUST HAPPENED / RESULT) and click-a-line code jumping. There is no autoplay or speed control; do not add one in a lesson. Predict mode stays hidden behind `FEATURES.predict`.
 
 ## Visuals and CSS
 

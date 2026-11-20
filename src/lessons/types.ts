@@ -54,6 +54,10 @@ export interface LessonDef<M extends LessonModel<any> = any> {
   variants: Variant<M>[]
   Visual: ComponentType<VisualProps<M>>
   extra?: ComponentType<VisualProps<M>>
+  /** Authored explainer (the idea, a worked example, a "watch it run" heading) shown above the player. Replaces the doc's When to use callout and template card. */
+  before?: ReactNode
   why?: ReactNode
   pitfalls?: ReactNode[]
+  /** Extra section shown after Why it works, before the practice table. */
+  after?: ReactNode
 }

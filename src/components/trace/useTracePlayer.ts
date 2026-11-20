@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FEATURES } from '../../config'
 
 export interface Decidable {
@@ -10,14 +10,12 @@ export interface Decidable {
 export type Mode = 'watch' | 'predict'
 
 /**
- * Playback state for a recorded trace. `resetKey` identifies the trace
- * (topic, input, ...): when it changes the player returns to step 0.
+ * Step state for a recorded trace. `resetKey` identifies the trace (variant, input, ...):
+ * when it changes the player returns to step 0. `next` at the last step wraps to the start.
  */
 export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string) {
   const [s, setS] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
-  const [mode, setModeState] = useState<Mode>('watch')
+  const [mode, setMode] = useState<Mode>('watch')
   const [answers, setAnswers] = useState<Record<number, string>>({})
 
   const last = steps.length - 1
@@ -29,12 +27,6 @@ export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string
   const atStart = si === 0
   const atEnd = si === last
 
-  const reset = useCallback(() => {
-    setS(0)
-    setAnswers({})
-    setPlaying(false)
-  }, [])
-
   // Reset during render (not in an effect) so a new trace never paints one frame at the old step.
   const traceKey = `${resetKey}|${mode}`
   const [seenKey, setSeenKey] = useState(traceKey)
@@ -42,17 +34,7 @@ export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string
     setSeenKey(traceKey)
     setS(0)
     setAnswers({})
-    setPlaying(false)
   }
-
-  useEffect(() => {
-    if (!playing) return
-    const t = setTimeout(() => {
-      if (si >= last) setPlaying(false)
-      else setS(si + 1)
-    }, 1000 / speed)
-    return () => clearTimeout(t)
-  }, [playing, si, last, speed])
 
   let right = 0
   let total = 0
@@ -65,23 +47,25 @@ export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string
     }
   })
 
+  const prev = () => setS(Math.max(0, si - 1))
+  const next = () => {
+    if (pending) return
+    if (atEnd) { setS(0); setAnswers({}) } else setS(si + 1)
+  }
+
   return {
-    si, cur, last, mode, speed, playing, predictMode, pending, answered, atStart, atEnd,
+    si, cur, last, mode, predictMode, pending, answered, atStart, atEnd,
     score: total === 0 ? 'none yet' : `${right} of ${total}`,
-    nextDisabled: atEnd || pending,
-    setMode: setModeState,
-    setSpeed,
-    reset,
-    prev: () => { setS(Math.max(0, si - 1)); setPlaying(false) },
-    next: () => { setS(Math.min(last, si + 1)); setPlaying(false) },
-    scrub: (n: number) => { setS(n); setPlaying(false) },
-    jump: (n: number) => { setS(n); setPlaying(false) },
-    toggle: () => {
-      if (playing) setPlaying(false)
-      else if (atEnd) { setS(0); setPlaying(true) }
-      else setPlaying(true)
-    },
+    setMode, prev, next,
+    jump: setS,
     answer: (k: string) => setAnswers((a) => ({ ...a, [si]: k })),
+    /** Arrow keys step through the trace; typing in an input is left alone. */
+    onKeyDown: (e: React.KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (e.key === 'ArrowRight' && !pending && !atEnd) { e.preventDefault(); next() }
+      else if (e.key === 'ArrowLeft' && !atStart) { e.preventDefault(); prev() }
+    },
   }
 }
 

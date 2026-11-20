@@ -4,7 +4,7 @@ import { Page } from '../components/Layout'
 import { curriculum, type Category } from '../data/curriculum'
 import { complexityChips, leadOf, pad, partOf, topicPath } from '../data/curriculumView'
 
-export function LessonLayout({ category, children }: { category: Category; children: ReactNode }) {
+export function LessonLayout({ category, showWhen = true, children }: { category: Category; showWhen?: boolean; children: ReactNode }) {
   const part = partOf(category)
   const siblings = curriculum.filter((c) => c.part === category.part)
   const at = curriculum.indexOf(category)
@@ -39,10 +39,12 @@ export function LessonLayout({ category, children }: { category: Category; child
               <p className="lead">{leadOf(category)}</p>
               <div className="chips">{complexityChips(category.complexity).map((c) => <span key={c} className="chip">{c}</span>)}</div>
             </div>
-            <section aria-label="When to use" className="callout">
-              <span className="label">WHEN TO USE</span>
-              <p>{category.when}</p>
-            </section>
+            {showWhen && (
+              <section aria-label="When to use" className="callout">
+                <span className="label">WHEN TO USE</span>
+                <p>{category.when}</p>
+              </section>
+            )}
             {children}
             <nav aria-label="Lesson navigation" className="lesson-nav">
               {prev && <Link className="btn" to={topicPath(prev)}>Previous: {pad(prev.n)} {prev.title}</Link>}

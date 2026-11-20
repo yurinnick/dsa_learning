@@ -2,22 +2,19 @@ import type { TracePlayer } from './useTracePlayer'
 import { Segmented } from './Segmented'
 import { FEATURES } from '../../config'
 
-const SPEEDS = [0.5, 1, 2].map((v) => ({ key: v, label: `${v}x` }))
-
 export function TraceControls({ p }: { p: TracePlayer }) {
+  const nextLabel = p.pending ? 'Pick a move above first' : p.atEnd ? 'Run again' : 'Next step \u2192'
   return (
     <div className="controls">
+      {p.atStart && <p className="controls-hint">Press Next step to begin. The left and right arrow keys also work.</p>}
       <div className="row row--tight">
-        <button type="button" className="btn" onClick={p.prev} disabled={p.atStart} aria-label="Previous step">Back</button>
-        <button type="button" className="btn btn--blue" onClick={p.toggle} disabled={p.predictMode}>{p.playing ? 'Pause' : 'Play'}</button>
-        <button type="button" className="btn btn--dark" onClick={p.next} disabled={p.nextDisabled} aria-label="Next step">Next step</button>
-        <button type="button" className="btn btn--ghost" onClick={p.reset}>Restart</button>
+        <button type="button" className="btn" onClick={p.prev} disabled={p.atStart} aria-label="Previous step">&larr; Back</button>
+        <button type="button" className="btn btn--blue btn--next" onClick={p.next} disabled={p.pending}>{nextLabel}</button>
       </div>
       <div className="scrub">
-        <input type="range" min={0} max={p.last} value={p.si} disabled={p.predictMode} aria-label="Scrub through steps" onChange={(e) => p.scrub(Number(e.target.value))} />
         <span>Step {p.si + 1} of {p.last + 1}</span>
+        <input type="range" min={0} max={p.last} value={p.si} disabled={p.predictMode} aria-label="Jump to a step" onChange={(e) => p.jump(Number(e.target.value))} />
       </div>
-      <Segmented label="Speed" items={SPEEDS} value={p.speed} onPick={p.setSpeed} className="seg--speed" />
     </div>
   )
 }

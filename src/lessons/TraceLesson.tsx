@@ -15,6 +15,13 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
   node: 'round', seen: 'round soft', current: 'round hot', done: 'round done', line: 'line', checked: 'line-hot',
 }
 
+function messageLabel(p: ReturnType<typeof useTracePlayer>) {
+  if (p.pending) return 'YOUR TURN'
+  if (p.atStart) return 'WHERE WE START'
+  if (p.atEnd) return 'RESULT'
+  return 'WHAT JUST HAPPENED'
+}
+
 function TracePlayer({ def }: { def: LessonDef }) {
   const [vkey, setVkey] = useState(def.variants[0].key)
   const [preset, setPreset] = useState(0)
@@ -38,7 +45,8 @@ function TracePlayer({ def }: { def: LessonDef }) {
             />
           </div>
         )}
-        <div className="panel">
+        <div className="player-row">
+        <div className="panel" onKeyDown={p.onKeyDown}>
           <div className="toolbar">
             <div className="toolbar-left">
               <span className="label">{variant.inputLabel ?? 'INPUT'}</span>
@@ -72,29 +80,31 @@ function TracePlayer({ def }: { def: LessonDef }) {
 
           <div className="trace-body">
             <def.Visual {...props} />
+            <div className="legend">
+              {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
+            </div>
             {status && (status.label || status.invariant) && (
               <div className="status">
                 {status.label && <span className="range">{status.label}</span>}
                 {status.invariant && <span className="inv">{status.invariant}</span>}
               </div>
             )}
-            <div className="message" aria-live="polite">{p.cur.msg}</div>
+            <div className={`message${p.pending ? ' message--turn' : ''}`} aria-live="polite">
+              <div className="message-label">{messageLabel(p)}</div>
+              {p.cur.msg}
+            </div>
             {def.extra && <def.extra {...props} />}
+            <TraceControls p={p} />
             <div className="stats">
               {model.stats(p.si).map((s) => <Stat key={s.label} {...s} />)}
               {FEATURES.predict && <Stat label="PREDICTIONS" value={p.score} />}
             </div>
-            <TraceControls p={p} />
             <VerifyBadge {...model.verify} />
-            <div className="legend">
-              {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
-            </div>
           </div>
         </div>
-      </section>
-      <div className="split">
         <CodePanel fileName={model.fileName} code={model.code} steps={model.steps} p={p} />
-      </div>
+        </div>
+      </section>
     </>
   )
 }
@@ -113,9 +123,10 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
     () => def?.variants.map((v) => v.build(0, 0).code.join('\n')).join('\n'),
     [def],
   )
-  const showTemplate = modelCode === undefined || templateDiffers(category.template, modelCode)
+  const showTemplate = !def?.before && (modelCode === undefined || templateDiffers(category.template, modelCode))
   return (
-    <LessonLayout category={category}>
+    <LessonLayout category={category} showWhen={!def?.before}>
+      {def?.before}
       {def ? (
         <TracePlayer key={category.slug} def={def} />
       ) : (
@@ -136,6 +147,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
           )}
         </section>
       )}
+      {def?.after}
       <Practice problems={category.problems} />
     </LessonLayout>
   )

@@ -3,7 +3,6 @@ import { Page } from '../components/Layout'
 import { curriculum, parts, type Part } from '../data/curriculum'
 import { firstSentence, pad, topicPath } from '../data/curriculumView'
 import { getLesson } from '../lessons/registry'
-import { FEATURES } from '../config'
 
 const HERO = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
 
@@ -85,7 +84,7 @@ function Kits() {
     <section aria-label="Visual kits" className="wrap kits">
       <div className="section-head section-head--wide">
         <h2 className="h-section">One trace engine, a picture for every topic</h2>
-        <p className="body-lg">Each algorithm records its steps once. A small set of reusable pictures draws them, so every topic arrives with the same controls: play, scrub, jump to a line{FEATURES.predict ? ', predict the next move' : ''}.</p>
+        <p className="body-lg">Each algorithm records its steps once. A small set of reusable pictures draws them, so every topic arrives with the same controls: step forward and back, scrub, jump to a line of code.</p>
       </div>
       <div className="grid grid--kits">
         <article className="card kit">
@@ -181,7 +180,7 @@ export function Home() {
 
       <section id="how" className="how">
         <div className="wrap">
-          <h2 className="h-section" style={{ maxWidth: 640 }}>Every lesson follows the same {FEATURES.predict ? 'three' : 'two'} beats</h2>
+          <h2 className="h-section" style={{ maxWidth: 640 }}>Every lesson follows the same three beats</h2>
           <div className="grid grid--how">
             <div className="how-item">
               <div className="how-art" aria-hidden="true">
@@ -191,19 +190,21 @@ export function Home() {
               <h3>Step through it</h3>
               <p>Pointers, stacks and queues move on screen while the matching line of code lights up. Go forward, go back, change the input.</p>
             </div>
-            {FEATURES.predict && (
             <div className="how-item">
-              <div className="how-art" aria-hidden="true" style={{ gap: 8 }}>
-                <span className="btn">Go left</span><span className="btn">Found it</span><span className="btn btn--soft">Go right</span>
+              <div className="how-art" aria-hidden="true">
+                <div className="how-code">
+                  <div>mid = (lo + hi) // 2</div>
+                  <div className="on">if nums[mid] == target: return mid</div>
+                  <div>elif nums[mid] &lt; target: lo = mid + 1</div>
+                </div>
               </div>
-              <div className="step">2. PREDICT</div>
-              <h3>Call the next move</h3>
-              <p>Before each step, commit to what happens next. Wrong guesses show you exactly which invariant you missed.</p>
+              <div className="step">2. READ THE CODE</div>
+              <h3>See which line runs</h3>
+              <p>Click any line of the code to jump to the first step that runs it, so the logic and the picture stay connected.</p>
             </div>
-            )}
             <div className="how-item">
               <div className="how-art" aria-hidden="true"><div className="mini-problem"><span>704. Binary Search</span><span className="level level--easy">Easy</span></div></div>
-              <div className="step">{FEATURES.predict ? '3' : '2'}. SOLVE</div>
+              <div className="step">3. SOLVE</div>
               <h3>Take it to LeetCode</h3>
               <p>A short, ordered problem list per topic, easy to hard, each tagged with the idea it tests.</p>
             </div>
