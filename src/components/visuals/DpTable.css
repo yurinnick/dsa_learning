@@ -1,0 +1,37 @@
+/* DpTable kit. Colors come from the variables in src/styles/styles.css. */
+.dp-table { max-width: 100%; --dp-table-cell-w: 52px; --dp-table-cell-h: 52px; }
+.dp-table__scroll { max-width: 100%; overflow-x: auto; }
+.dp-table__scroll:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.dp-table__table { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
+
+.dp-table__colhead, .dp-table__rowhead, .dp-table__corner { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted); text-align: center; white-space: nowrap; padding: 0 4px; }
+.dp-table__rowhead, .dp-table__corner { position: sticky; left: 0; z-index: 1; background: var(--bg); max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+.dp-table__rowhead { text-align: right; min-width: 44px; }
+.dp-table__corner { text-align: right; }
+
+.dp-table__cell { position: relative; min-width: var(--dp-table-cell-w); height: var(--dp-table-cell-h); padding: 0 4px; border: var(--bd); border-radius: 3px; background: var(--surface); color: var(--ink); text-align: center; font-family: var(--font-mono); font-size: 18px; font-weight: 500; transition: background-color .15s, border-color .15s; }
+.dp-table__cell--empty { border-style: dashed; border-color: var(--line); background: transparent; }
+.dp-table__cell--answer { border-color: var(--blue); background: var(--blue); color: #fff; }
+.dp-table__cell--from { border-color: var(--blue); background: var(--blue-soft); }
+.dp-table__cell--current { border-color: var(--orange); background: var(--orange); color: #fff; }
+.dp-table__cell--base { border-width: 3px; padding: 0 2px; }
+.dp-table__cell--marked { padding-bottom: 8px; }
+.dp-table__cell--dim { border-color: var(--line); background: var(--dim); color: var(--muted); }
+.dp-table__badge { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
+
+.dp-table__choice { min-width: var(--dp-table-cell-w); height: 40px; padding: 0 4px; border: 1.5px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink-2); text-align: center; font-family: var(--font-mono); font-size: 14px; }
+.dp-table__choice:empty { border-color: transparent; background: transparent; }
+.dp-table__choice--picked { border-color: var(--blue); background: var(--blue-soft); color: var(--ink); font-weight: 700; }
+.dp-table__choice--skipped { background: var(--dim); color: var(--muted); }
+.dp-table__rowhead--choice { font-style: italic; }
+
+.dp-table__recurrence { margin: 8px 0 0; text-align: center; font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .dp-table { --dp-table-cell-w: 40px; --dp-table-cell-h: 44px; }
+  .dp-table__cell { font-size: 14px; }
+  .dp-table__table { border-spacing: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-table__cell { transition: none; }
+}

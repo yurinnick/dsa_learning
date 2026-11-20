@@ -1,0 +1,6 @@
+.backtracking-work { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border: var(--bd); border-radius: 4px; margin-top: 12px; }
+.backtracking-work .label { letter-spacing: 0.06em; }
+.backtracking-work ul { display: contents; list-style: none; margin: 0; padding: 0; }
+.backtracking-work .chip { font-size: 13px; font-family: var(--font-mono); }
+.backtracking-work .chip.backtracking-latest { border-color: var(--orange); color: var(--orange); }
+.backtracking-none { color: var(--muted); font-size: 13px; }

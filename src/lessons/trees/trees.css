@@ -1,0 +1,3 @@
+.trees-empty { margin: 0; padding: 24px 14px; text-align: center; border: var(--bd-soft); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); color: var(--ink-2); }
+.trees-levels { display: flex; flex-direction: column; gap: 8px; }
+.trees-level-title { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }

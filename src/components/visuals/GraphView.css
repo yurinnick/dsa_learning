@@ -1,0 +1,50 @@
+/* GraphView kit. Replaces the legacy .graph-* rules in styles.css for this component. */
+.gv-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.gv-wrap { flex: 0 1 var(--gv-w, 560px); width: 100%; max-width: var(--gv-w, 560px); min-width: 0; }
+.gv-svg { display: block; width: 100%; height: auto; background: var(--bg); border: var(--bd-soft); border-radius: 4px; overflow: visible; }
+
+.gv-edge { stroke: var(--muted); stroke-width: 2; fill: none; stroke-linecap: round; }
+.gv-arrow { fill: var(--muted); stroke: none; }
+.gv-edge--tree { stroke: var(--blue); stroke-width: 4; }
+.gv-edge--examined { stroke: var(--orange); stroke-width: 3; stroke-dasharray: 6 4; }
+.gv-edge--path { stroke: var(--orange); stroke-width: 5; }
+.gv-edge--mst { stroke: var(--blue-dark); stroke-width: 5; }
+.gv-edge--bridge { stroke: var(--orange-dark); stroke-width: 5; stroke-dasharray: 2 6; }
+.gv-edge--removed { stroke: var(--muted); stroke-width: 2; opacity: 0.55; stroke-dasharray: 3 5; }
+.gv-arrow--tree { fill: var(--blue); }
+.gv-arrow--examined { fill: var(--orange); }
+.gv-arrow--path { fill: var(--orange); }
+.gv-arrow--mst { fill: var(--blue-dark); }
+.gv-arrow--bridge { fill: var(--orange-dark); }
+.gv-arrow--removed { fill: var(--muted); opacity: 0.55; }
+
+.gv-weight, .gv-sub, .gv-badge, .gv-id { font-family: var(--font-mono); text-anchor: middle; }
+.gv-weight { font-size: 17px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.gv-weight--removed { fill: var(--muted); }
+.gv-sub { font-size: 16px; font-weight: 500; fill: var(--ink-2); }
+.gv-badge { font-size: 15px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+
+.gv-node { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.gv-id { font-size: 20px; font-weight: 700; fill: var(--ink); dominant-baseline: central; }
+.gv-node--waiting { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 2; }
+.gv-node--current { fill: var(--orange); stroke: var(--orange); stroke-width: 2; }
+.gv-node--done { fill: var(--ink); stroke: var(--ink); stroke-width: 2; }
+.gv-node--source { fill: var(--blue); stroke: var(--blue-dark); stroke-width: 2; }
+.gv-node--target { fill: var(--orange-soft); stroke: var(--orange-dark); stroke-width: 3; }
+.gv-id--current, .gv-id--done, .gv-id--source { fill: var(--surface); }
+
+.gv-ring { fill: none; stroke-width: 2.5; }
+.gv-ring--source { stroke: var(--blue-dark); }
+.gv-ring--target { stroke: var(--orange-dark); stroke-dasharray: 5 3; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gv-node, .gv-edge, .gv-arrow { transition: fill 0.15s, stroke 0.15s, stroke-width 0.15s; }
+}
+
+.gv-table { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.gv-table-title { letter-spacing: 0.06em; }
+.gv-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+.gv-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 4px; border: var(--bd-soft); background: var(--surface); color: var(--ink-2); font-family: var(--font-mono); font-size: 14px; }
+.gv-cell span { font-size: 12px; }
+.gv-cell--set { background: var(--blue-soft); color: var(--ink); border-color: var(--blue); }
+.gv-cell--current { background: var(--orange); color: var(--surface); border-color: var(--orange); }

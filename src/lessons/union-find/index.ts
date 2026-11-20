@@ -1,0 +1,23 @@
+import type { LessonDef } from '../types'
+import { COUNT_SCENARIOS, REDUNDANT_SCENARIOS, buildUnionFind, type UFModel } from './model'
+import Visual from './Visual'
+import { pitfalls, why } from './copy'
+
+const lesson: LessonDef<UFModel> = {
+  slug: 'union-find',
+  variants: [
+    {
+      key: 'count', label: 'Connected components, LC 323', presets: COUNT_SCENARIOS.map((s) => s.label),
+      inputLabel: 'GRAPH', build: (preset) => buildUnionFind('count', preset),
+    },
+    {
+      key: 'redundant', label: 'Redundant connection, LC 684', presets: REDUNDANT_SCENARIOS.map((s) => s.label),
+      inputLabel: 'GRAPH', build: (preset) => buildUnionFind('redundant', preset),
+    },
+  ],
+  Visual,
+  why,
+  pitfalls,
+}
+
+export default lesson

@@ -1,0 +1,25 @@
+.hash-table { border: var(--bd); border-radius: 4px; background: var(--surface); padding: 10px 12px; max-width: 100%; min-width: 0; font-family: var(--font-mono); }
+.hash-table-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; font-size: 13px; color: var(--ink-2); }
+.hash-table-head b { font-family: var(--font-head); color: var(--ink); }
+.hash-table-key { font-weight: 700; color: var(--orange-dark); background: var(--orange-soft); border: 1.5px solid var(--orange); border-radius: 4px; padding: 1px 6px; }
+.hash-table-rows { display: flex; flex-direction: column; gap: 4px; }
+.hash-table-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; border-radius: 4px; padding: 2px; border: 1.5px solid transparent; }
+.hash-table-row--in { border-color: var(--orange); background: var(--orange-soft); }
+.hash-table-idx { flex: none; min-width: 32px; max-width: 40%; min-height: 44px; padding: 0 6px; overflow-wrap: anywhere; text-align: center; display: flex; align-items: center; justify-content: center; border: var(--bd); border-radius: 4px; background: var(--dim); font-size: 13px; font-weight: 700; color: var(--ink); }
+.hash-table-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.hash-table-counts { min-height: 44px; }
+.hash-table-empty { font-size: 12px; color: var(--muted); }
+.hash-table-entry { display: inline-flex; align-items: stretch; min-height: 44px; max-width: 100%; border: var(--bd); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 14px; overflow: hidden; transition: background-color .15s, border-color .15s; }
+.hash-table-k, .hash-table-v, .hash-table-st { display: flex; align-items: center; padding: 0 8px; overflow-wrap: anywhere; }
+.hash-table-k { font-weight: 700; }
+.hash-table-v { border-left: var(--bd); background: var(--dim); }
+.hash-table-st { border-left: var(--bd); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.hash-table-entry--hot { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); }
+.hash-table-entry--new { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.hash-table-entry--hit { background: var(--ink); color: var(--surface); }
+.hash-table-entry--hit .hash-table-v { background: var(--ink-2); border-left-color: var(--surface); }
+.hash-table-entry--hit .hash-table-st { border-left-color: var(--surface); }
+.hash-table-entry--miss { border-style: dashed; color: var(--orange-dark); }
+.hash-table-entry--evicted { background: var(--dim); color: var(--muted); border-color: var(--line); text-decoration: line-through; }
+.hash-table-entry--evicted .hash-table-st { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .hash-table-entry { transition: none; } }

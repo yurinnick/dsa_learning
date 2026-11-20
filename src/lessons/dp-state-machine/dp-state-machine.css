@@ -1,0 +1,5 @@
+.dp-state-machine-visual { display: flex; flex-direction: column; gap: 14px; }
+.dp-state-machine-trans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 12px; }
+.dp-state-machine-trans li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 44px; padding: 4px 10px; border: var(--bd); border-radius: 4px; color: var(--dim); }
+.dp-state-machine-trans__label { font-family: var(--font-mono); font-size: 13px; }
+.dp-state-machine-trans--used { border-color: var(--orange); color: var(--ink); }

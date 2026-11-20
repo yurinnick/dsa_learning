@@ -1,0 +1,28 @@
+.tree { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tree-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; background: var(--bg); border: var(--bd-soft); border-radius: 4px; }
+.tree-sizer { margin: 0 auto; }
+.tree-scale { transform-origin: 0 0; }
+.tree-canvas { position: relative; }
+.tree-edges { position: absolute; inset: 0; overflow: visible; }
+.tree-edge { stroke: var(--muted); stroke-width: 2; }
+.tree-edge--path { stroke: var(--blue); stroke-width: 4; }
+.tree-edge--active { stroke: var(--orange); stroke-width: 4; }
+.tree-edge-label { position: absolute; transform: translate(-50%, -50%); padding: 0 4px; background: var(--bg); border-radius: 4px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.3; }
+.tree-edge-label--path { color: var(--blue-dark); }
+.tree-edge-label--active { color: var(--orange-dark); }
+
+.tree-node { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; font-family: var(--font-mono); font-weight: 700; font-size: 16px; line-height: 1.15; background: var(--surface); border: 1.5px solid var(--line); color: var(--muted); transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.tree-node--box { border-radius: 4px; }
+.tree-node-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.tree-node-sub { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.tree-node--terminal { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink); }
+
+.tree-node--visited { background: var(--blue-soft); border: 2px solid var(--blue); color: var(--ink); }
+.tree-node--path { background: var(--blue-soft); border: 4px solid var(--blue); color: var(--ink); }
+.tree-node--current { background: var(--orange); border: 2px solid var(--orange); color: #fff; }
+.tree-node--done { background: var(--ink); border: 2px solid var(--ink); color: var(--bg); }
+.tree-node--answer { background: var(--blue); border: 2px solid var(--blue-dark); color: #fff; }
+.tree-node--pruned { background: var(--dim); border: 1.5px dashed var(--muted); color: var(--muted); }
+.tree-node--pruned .tree-node-label { text-decoration: line-through; }
+
+@media (prefers-reduced-motion: reduce) { .tree-node { transition: none; } }

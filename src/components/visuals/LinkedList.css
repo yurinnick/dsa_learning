@@ -1,0 +1,51 @@
+.linkedlist { --ll-node: 48px; --ll-ptr-h: 22px; display: flex; flex-direction: column; gap: 18px; max-width: 100%; overflow-x: auto; }
+.linkedlist-label { font: 600 12px var(--font-mono); color: var(--muted); margin-bottom: 4px; }
+.linkedlist-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; width: max-content; min-width: 100%; padding: 24px 0; align-items: flex-start; }
+.linkedlist-item { flex: none; display: flex; align-items: flex-start; }
+.linkedlist-cell { position: relative; padding-top: var(--ll-ptr-h); min-width: var(--ll-node); }
+.linkedlist-node {
+  min-width: var(--ll-node); height: var(--ll-node); padding: 0 8px; max-width: 100%; overflow-wrap: anywhere; box-sizing: border-box; display: grid; place-items: center;
+  font: 700 16px var(--font-mono); color: var(--ink); background: var(--surface); border: var(--bd); border-radius: 4px;
+}
+.linkedlist-node--hot { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); }
+.linkedlist-node--done { background: var(--ink); color: var(--surface); }
+.linkedlist-node--dim { background: var(--dim); border-color: var(--line); color: var(--muted); }
+.linkedlist-node--detached, .linkedlist-node--dummy { border-style: dashed; background: var(--bg); }
+.linkedlist-node--dummy { color: var(--muted); }
+.linkedlist-ptrs { position: absolute; width: max-content; max-width: 120px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.linkedlist-ptrs--above { bottom: calc(100% - var(--ll-ptr-h) + 2px); flex-direction: column-reverse; }
+.linkedlist-ptrs--below { top: calc(100% + 2px); }
+.linkedlist-ptr {
+  font: 700 11px var(--font-mono); color: var(--blue-dark); background: var(--blue-soft);
+  border: 1px solid var(--blue); border-radius: 4px; padding: 1px 6px;
+  max-width: 96px; overflow-wrap: anywhere; white-space: normal; text-align: center;
+}
+.linkedlist-ptr--hot { color: var(--orange-dark); background: var(--orange-soft); border-color: var(--orange); }
+.linkedlist-link { display: flex; flex-wrap: wrap; align-content: center; width: 40px; height: var(--ll-node); margin-top: var(--ll-ptr-h); padding: 0 2px; gap: 8px 0; }
+.linkedlist-arrow { position: relative; display: block; width: 100%; height: 2px; background: var(--ink); }
+.linkedlist-arrow::after {
+  content: ''; position: absolute; right: 0; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--ink); border-right: 0;
+}
+.linkedlist-arrow--rev::after { right: auto; left: 0; border-left: 0; border-right: 7px solid var(--ink); }
+.linkedlist-arrow--gap { background: transparent; }
+.linkedlist-arrow--gap::after { display: none; }
+.linkedlist-link:has(.linkedlist-null) { width: auto; align-items: center; gap: 0; }
+.linkedlist-link:has(.linkedlist-null) .linkedlist-arrow:not(.linkedlist-arrow--rev) { width: 24px; }
+.linkedlist-link:has(.linkedlist-null) .linkedlist-arrow--rev { width: 28px; }
+.linkedlist-null { font: 600 12px var(--font-mono); color: var(--muted); padding-left: 4px; }
+.linkedlist-arrow--hot { background: var(--orange); }
+.linkedlist-arrow--hot::after { border-left-color: var(--orange); }
+.linkedlist-arrow--rev.linkedlist-arrow--hot::after { border-left-color: transparent; border-right-color: var(--orange); }
+.linkedlist-jump {
+  font: 600 11px var(--font-mono); color: var(--ink-2); border: 1.5px dashed var(--ink-2);
+  border-radius: 4px; padding: 1px 6px; max-width: 120px; overflow-wrap: anywhere; text-align: center;
+  background: var(--surface);
+}
+.linkedlist-jump--back { color: var(--blue-dark); border-color: var(--blue); background: var(--blue-soft); }
+.linkedlist-jump--hot { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); }
+.linkedlist-empty, .linkedlist-nullptrs { font: 600 12px var(--font-mono); color: var(--muted); }
+.linkedlist-nullptrs { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 480px) {
+  .linkedlist { --ll-node: 40px; }
+  .linkedlist-link { width: 26px; }
+}

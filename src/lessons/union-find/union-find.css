@@ -1,0 +1,3 @@
+.union-find-edges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.union-find-edge--done { color: var(--muted); }
+.union-find-edge--now { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); font-weight: 700; }

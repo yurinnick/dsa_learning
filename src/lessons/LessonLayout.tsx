@@ -1,40 +1,33 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Page } from '../components/Layout'
-import { topics, topicHref, type Tier } from '../data/topics'
+import { curriculum, type Category } from '../data/curriculum'
+import { complexityChips, leadOf, pad, partOf, topicPath } from '../data/curriculumView'
 
-interface Props {
-  tier: Tier
-  current: string
-  title: string
-  intro: string
-  chips: string[]
-  prev: string
-  next: string
-  children: ReactNode
-}
-
-export function LessonLayout({ tier, current, title, intro, chips, prev, next, children }: Props) {
-  const list = topics.filter((t) => t.tier === tier)
-  const cur = topics.find((t) => t.name === current)!
+export function LessonLayout({ category, children }: { category: Category; children: ReactNode }) {
+  const part = partOf(category)
+  const siblings = curriculum.filter((c) => c.part === category.part)
+  const at = curriculum.indexOf(category)
+  const prev = curriculum[at - 1]
+  const next = curriculum[at + 1]
   return (
     <Page>
       <div className="wrap wrap--wide lesson">
         <nav aria-label="Breadcrumb" className="crumbs">
           <Link to="/#curriculum">Topics</Link>
           <span aria-hidden="true">/</span>
-          <span>{tier === 'core' ? 'Core' : 'Advanced'}</span>
+          <span>{part.title}</span>
           <span aria-hidden="true">/</span>
-          <b>{cur.n} {cur.name}</b>
+          <b>{pad(category.n)} {category.title}</b>
         </nav>
         <div className="lesson-cols">
           <aside className="side">
-            <span className="label">{tier === 'core' ? 'CORE TOPICS' : 'ADVANCED TOPICS'}</span>
+            <span className="label">{part.title}</span>
             <ul>
-              {list.map((t) => (
-                <li key={t.n}>
-                  <Link to={topicHref(t)} aria-current={t.name === current ? 'page' : undefined}>
-                    <span>{t.n}</span><span>{t.name}</span>
+              {siblings.map((c) => (
+                <li key={c.slug}>
+                  <Link to={topicPath(c)} aria-current={c === category ? 'page' : undefined}>
+                    <span>{pad(c.n)}</span><span>{c.title}</span>
                   </Link>
                 </li>
               ))}
@@ -42,14 +35,18 @@ export function LessonLayout({ tier, current, title, intro, chips, prev, next, c
           </aside>
           <main className="lesson-main">
             <div className="lesson-intro">
-              <h1 className="display h-lesson">{title}</h1>
-              <p className="lead">{intro}</p>
-              <div className="chips">{chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>
+              <h1 className="display h-lesson">{category.title}</h1>
+              <p className="lead">{leadOf(category)}</p>
+              <div className="chips">{complexityChips(category.complexity).map((c) => <span key={c} className="chip">{c}</span>)}</div>
             </div>
+            <section aria-label="When to use" className="callout">
+              <span className="label">WHEN TO USE</span>
+              <p>{category.when}</p>
+            </section>
             {children}
             <nav aria-label="Lesson navigation" className="lesson-nav">
-              <Link className="btn" to="/#curriculum">Previous: {prev}</Link>
-              <Link className="btn btn--dark" to="/#curriculum">Next: {next}</Link>
+              {prev && <Link className="btn" to={topicPath(prev)}>Previous: {pad(prev.n)} {prev.title}</Link>}
+              {next && <Link className="btn btn--dark" to={topicPath(next)}>Next: {pad(next.n)} {next.title}</Link>}
             </nav>
           </main>
         </div>

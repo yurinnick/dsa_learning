@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import { anagramModel, hashOf, runModel, twoSumModel } from './model'
+
+const last = <T,>(a: T[]) => a[a.length - 1]
+
+describe('hashOf', () => {
+  it('wraps negatives into 0..4', () => {
+    expect(hashOf(-2)).toBe(3)
+    expect(hashOf(-5)).toBe(0)
+    expect(hashOf(12)).toBe(2)
+  })
+})
+
+describe('two sum', () => {
+  it('finishes on the return line when a pair exists', () => {
+    const m = twoSumModel(1, 0)
+    expect(last(m.steps).msg).toContain('Return [0, 1]')
+    expect(last(m.steps).cells.filter((c) => c.state === 'answer')).toHaveLength(2)
+  })
+  it('explains a collision without a false hit', () => {
+    const miss = twoSumModel(0, 0).steps.find((s) => s.line === 4 && s.answer === 'miss' && s.msg.includes('different keys'))
+    expect(miss).toBeDefined()
+  })
+  it('handles a single element with no solution', () => {
+    const m = twoSumModel(3, 0)
+    expect(last(m.steps).line).toBe(7)
+    expect(m.verify.ok).toBe(true)
+  })
+  it('agrees with brute force for every typeable target', () => {
+    for (let t = -10; t <= 30; t++) expect(twoSumModel(-1, t).verify.ok).toBe(true)
+  })
+})
+
+describe('group anagrams', () => {
+  it('ends with one bucket per distinct key', () => {
+    const m = anagramModel(0)
+    expect(last(m.steps).buckets.map((b) => b.index)).toEqual(['aet', 'ant', 'abt'])
+    expect(last(m.steps).buckets[0].entries.map((e) => e.key)).toEqual(['eat', 'tea', 'ate'])
+  })
+  it('treats the empty string as its own key', () => {
+    const m = anagramModel(3)
+    expect(last(m.steps).buckets[0].index).toBe('""')
+    expect(last(m.steps).buckets[0].entries).toHaveLength(2)
+  })
+})
+
+describe('longest consecutive', () => {
+  it('finds 4 on the classic input and walks each number once', () => {
+    const m = runModel(0)
+    expect(last(m.steps).stats[0].value).toBe('4')
+    expect(m.steps.filter((s) => s.line === 8)).toHaveLength(3)
+    expect(last(m.steps).stats[2].value).toBe('3')
+  })
+  it('collapses duplicates and handles negatives', () => {
+    const m = runModel(1)
+    expect(last(m.steps).stats[0].value).toBe('4')
+    expect(m.steps[0].msg).toContain('collapse')
+  })
+  it('lookups never exceed two per distinct value', () => {
+    for (let p = 0; p < 4; p++) {
+      const m = runModel(p)
+      const n = m.steps[0].buckets.reduce((s, b) => s + b.entries.length, 0)
+      expect(Number(last(m.steps).stats[1].value)).toBeLessThanOrEqual(2 * n)
+    }
+  })
+})

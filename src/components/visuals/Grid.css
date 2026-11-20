@@ -1,0 +1,30 @@
+/* Grid kit. Colors come from the variables in src/styles/styles.css. */
+.grid-kit { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 12px; max-width: 100%; }
+.grid-kit:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.grid-kit__board { flex: 1 1 130px; min-width: 0; max-width: calc(var(--grid-kit-cols) * var(--grid-kit-max) + 28px); font-size: var(--grid-kit-font); }
+.grid-kit__caption { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.grid-kit__frame { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.grid-kit__board--rh .grid-kit__frame { grid-template-columns: minmax(22px, max-content) 1fr; }
+.grid-kit__cols { display: grid; grid-template-columns: repeat(var(--grid-kit-cols), minmax(0, 1fr)); }
+.grid-kit__rows { display: grid; grid-template-rows: repeat(var(--grid-kit-rows), 1fr); }
+.grid-kit__cols span, .grid-kit__rows span { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+.grid-kit__area { position: relative; }
+.grid-kit__cells { display: grid; grid-template-columns: repeat(var(--grid-kit-cols), minmax(0, 1fr)); gap: 2px; }
+.grid-kit__cell { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; border: var(--bd); border-radius: 3px; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 1em; font-weight: 500; overflow: hidden; transition: background-color .15s, border-color .15s; }
+.grid-kit__cell--mark { font-weight: 700; font-size: 1.2em; }
+.grid-kit__cell--wall { border-color: var(--ink); background: var(--ink); color: #fff; }
+.grid-kit__cell--visiting { border-color: var(--blue); background: var(--blue-soft); }
+.grid-kit__cell--visited { border-color: var(--blue); background: var(--blue); color: #fff; }
+.grid-kit__cell--current { border-color: var(--orange); background: var(--orange); color: #fff; }
+.grid-kit__cell--frontier { border-color: var(--orange); background: var(--orange-soft); }
+.grid-kit__cell--path { border: 3px dashed var(--blue-dark); background: var(--blue-soft); }
+.grid-kit__cell--answer { border-color: var(--blue-dark); background: var(--blue-dark); color: #fff; }
+.grid-kit__cell--dim { border-color: var(--line); background: var(--dim); color: var(--muted); }
+.grid-kit__arrow { position: absolute; top: 1px; right: 3px; font-size: max(0.7em, 10px); line-height: 1; font-weight: 700; }
+
+.grid-kit__outline { position: absolute; box-sizing: border-box; border: 3px solid var(--blue); border-radius: 4px; pointer-events: none; }
+.grid-kit__outline--hot { border-color: var(--orange); }
+.grid-kit__outline--done { border-color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .grid-kit__cell { transition: none; } }

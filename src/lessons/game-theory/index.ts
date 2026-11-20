@@ -1,0 +1,20 @@
+import type { LessonDef } from '../types'
+import { NIM_CUSTOM, nimModel, nimPresets, stoneModel, stonePresets } from './model'
+import Visual from './Visual'
+import { pitfalls, why } from './copy'
+
+const lesson: LessonDef = {
+  slug: 'game-theory',
+  variants: [
+    {
+      key: 'nim', label: 'Memoized minimax, LC 292', presets: nimPresets, inputLabel: 'GAME',
+      custom: { label: 'or type n (take 1-3)', ...NIM_CUSTOM }, build: nimModel,
+    },
+    { key: 'stones', label: 'Score-difference DP, LC 486', presets: stonePresets, inputLabel: 'PILES', build: stoneModel },
+  ],
+  Visual,
+  why,
+  pitfalls,
+}
+
+export default lesson

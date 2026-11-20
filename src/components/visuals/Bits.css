@@ -1,0 +1,37 @@
+/* Bits kit. Colors come from the variables in src/styles/styles.css. */
+.bits { max-width: 100%; display: flex; flex-direction: column; gap: 14px; --bits-cell: 36px; --bits-h: 40px; }
+.bits__scroll:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.bits__scroll { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.bits__table { display: flex; flex-direction: column; gap: 6px; width: max-content; min-width: 100%; }
+.bits__row { position: relative; display: grid; grid-template-columns: 28px minmax(0, auto); grid-template-areas: 'g head' 'g cells'; align-items: end; column-gap: 6px; }
+.bits__row--index { grid-template-areas: 'g cells'; }
+.bits__row--result { margin-top: 6px; padding-top: 8px; border-top: var(--bd); }
+.bits__gutter { grid-area: g; align-self: center; text-align: center; font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--orange-dark); }
+.bits__head { grid-area: head; display: flex; flex-wrap: wrap; min-width: 0; justify-content: space-between; gap: 0 12px; margin-bottom: 3px; font-family: var(--font-mono); font-size: 12px; }
+.bits__name { font-weight: 700; color: var(--ink); }
+.bits__dec { color: var(--muted); }
+.bits__cells { grid-area: cells; display: flex; gap: 9px; }
+.bits__nib { display: grid; grid-template-columns: repeat(4, var(--bits-cell)); gap: 3px; }
+.bits__idx { text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+.bits__cell { display: flex; align-items: center; justify-content: center; height: var(--bits-h); border: var(--bd); border-radius: 3px; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 18px; font-weight: 500; transition: background-color .15s, border-color .15s; }
+.bits__cell--set { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+.bits__cell--cleared { border-color: var(--line); background: var(--dim); color: var(--muted); }
+.bits__cell--toggled { border-color: var(--orange); background: var(--orange); color: #fff; font-weight: 700; }
+.bits__cell--mask { border: 1.5px dashed var(--blue); background: var(--surface); color: var(--blue-dark); font-weight: 700; }
+.bits__cell--carry { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); font-weight: 700; }
+.bits__cell--answer { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 700; }
+
+.bits__subset-label { margin-bottom: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--muted); }
+.bits__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bits__chip { display: flex; flex-direction: column; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; padding: 3px 10px; border: var(--bd); border-radius: 4px; background: var(--surface); font-family: var(--font-mono); font-size: 15px; color: var(--ink); }
+.bits__chip-bit { font-size: 10px; color: var(--muted); }
+.bits__chip:not(.bits__chip--on) { border-color: var(--line); background: var(--dim); color: var(--muted); }
+.bits__chip--on { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 700; }
+.bits__chip--on .bits__chip-bit { color: #fff; }
+
+@media (max-width: 600px) {
+  .bits { --bits-cell: 30px; --bits-h: 36px; }
+  .bits__cell { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .bits__cell { transition: none; } }

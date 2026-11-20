@@ -1,0 +1,15 @@
+/* Lane kit additions. Base .lane / .chipn rules live in styles.css. */
+.lane-item--push .chipn { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--blue); }
+.lane-item--ghost .chipn { background: transparent; border-style: dashed; border-color: var(--muted); color: var(--ink-2); }
+.lane-item--slot .chipn { background: transparent; border: 2px dashed var(--muted); opacity: 0.5; }
+.lane-sub { min-height: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.lane-cap--op { color: var(--ink-2); }
+.lane-count { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.lane .lane-items { flex: 1 0 auto; min-width: min-content; }
+.lane-item { flex: 0 0 auto; }
+.lane-item .chipn { width: auto; min-width: 48px; padding: 0 8px; white-space: nowrap; }
+.lane-track:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lane-item--push .chipn { animation: lane-pop 0.2s ease-out; }
+}
+@keyframes lane-pop { from { transform: scale(0.85); } to { transform: scale(1); } }

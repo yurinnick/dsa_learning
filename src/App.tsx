@@ -1,9 +1,19 @@
-import { Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Route, Routes, useParams } from 'react-router-dom'
 import { ScrollToHash } from './components/Layout'
 import { Home } from './pages/Home'
 import { Patterns } from './pages/Patterns'
-import { BinarySearchLesson } from './lessons/binarySearch/BinarySearchLesson'
-import { GraphLesson } from './lessons/graphs/GraphLesson'
+import { TraceLesson } from './lessons/TraceLesson'
+import { getLesson } from './lessons/registry'
+import { categoryBySlug } from './data/curriculumView'
+
+const KitGallery = import.meta.env.DEV ? lazy(() => import('./pages/KitGallery')) : null
+
+function Topic() {
+  const { slug = '' } = useParams()
+  const category = categoryBySlug(slug)
+  return category ? <TraceLesson category={category} def={getLesson(slug)} /> : <Home />
+}
 
 export default function App() {
   return (
@@ -12,8 +22,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/patterns" element={<Patterns />} />
-        <Route path="/topics/binary-search" element={<BinarySearchLesson />} />
-        <Route path="/topics/graphs" element={<GraphLesson />} />
+        <Route path="/topics/:slug" element={<Topic />} />
+        {KitGallery && <Route path="/__kits" element={<Suspense fallback={null}><KitGallery /></Suspense>} />}
         <Route path="*" element={<Home />} />
       </Routes>
     </>

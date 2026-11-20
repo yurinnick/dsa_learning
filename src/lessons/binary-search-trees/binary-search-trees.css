@@ -1,0 +1,5 @@
+.binary-search-trees-empty { margin: 0; padding: 20px 14px; border: var(--bd); border-radius: 4px; text-align: center; color: var(--dim); }
+.binary-search-trees-bounds { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 12px 14px; border: var(--bd); border-radius: 4px; }
+.binary-search-trees-bounds .label { letter-spacing: 0.06em; }
+.binary-search-trees-bounds .chip { font-size: 13px; }
+.binary-search-trees-val { font-family: var(--font-mono); font-size: 15px; color: var(--orange); }

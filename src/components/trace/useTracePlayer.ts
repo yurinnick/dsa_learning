@@ -35,7 +35,15 @@ export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string
     setPlaying(false)
   }, [])
 
-  useEffect(reset, [resetKey, mode, reset])
+  // Reset during render (not in an effect) so a new trace never paints one frame at the old step.
+  const traceKey = `${resetKey}|${mode}`
+  const [seenKey, setSeenKey] = useState(traceKey)
+  if (seenKey !== traceKey) {
+    setSeenKey(traceKey)
+    setS(0)
+    setAnswers({})
+    setPlaying(false)
+  }
 
   useEffect(() => {
     if (!playing) return

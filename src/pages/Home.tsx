@@ -1,26 +1,30 @@
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
-import { topics, topicHref, type Topic } from '../data/topics'
+import { curriculum, parts, type Part } from '../data/curriculum'
+import { firstSentence, pad, topicPath } from '../data/curriculumView'
+import { getLesson } from '../lessons/registry'
 import { FEATURES } from '../config'
 
 const HERO = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
 
-function TopicGrid({ list }: { list: Topic[] }) {
+function PartBlock({ part, index }: { part: Part; index: number }) {
+  const list = curriculum.filter((c) => c.part === part.id)
   return (
-    <div className="grid grid--topics">
-      {list.map((t) => {
-        const body = (
-          <>
-            <span className="n">{t.n}</span>
-            <span className="name">{t.name}</span>
-            <span className="line">{t.line}</span>
-            <span className="open">{t.path ? 'Open topic' : 'Coming soon'}</span>
-          </>
-        )
-        return t.path
-          ? <Link key={t.n} to={topicHref(t)} className="topic-card">{body}</Link>
-          : <div key={t.n} className="topic-card topic-card--soon">{body}</div>
-      })}
+    <div className="tier-block">
+      <div className="tier-head">
+        <span className={`tier ${index < 2 ? 'tier--core' : 'tier--adv'}`}>{part.id.toUpperCase()}</span>
+        <span>{part.title}</span>
+      </div>
+      <div className="grid grid--topics">
+        {list.map((c) => (
+          <Link key={c.slug} to={topicPath(c)} className="topic-card">
+            <span className="n">{pad(c.n)}</span>
+            <span className="name">{c.title}</span>
+            <span className="line">{firstSentence(c.core)}</span>
+            <span className="open">{getLesson(c.slug) ? 'Open topic' : 'Read notes'}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }
@@ -168,16 +172,9 @@ export function Home() {
       <section id="curriculum" className="wrap curriculum">
         <div className="section-head">
           <h2 className="h-section">From arrays to dynamic programming</h2>
-          <p className="body-lg">Core topics first. The advanced ones build on the pointer and recursion habits you pick up along the way.</p>
+          <p className="body-lg">33 topics in six parts, from arrays to game theory. Every topic has notes, a reference template and a LeetCode list. Interactive lessons are being added part by part.</p>
         </div>
-        <div className="tier-block">
-          <div className="tier-head"><span className="tier tier--core">CORE</span><span>Most interview questions start here</span></div>
-          <TopicGrid list={topics.filter((t) => t.tier === 'core')} />
-        </div>
-        <div className="tier-block">
-          <div className="tier-head"><span className="tier tier--adv">ADVANCED</span><span>For the harder rounds</span></div>
-          <TopicGrid list={topics.filter((t) => t.tier === 'advanced')} />
-        </div>
+        {parts.map((part, i) => <PartBlock key={part.id} part={part} index={i} />)}
       </section>
 
       <Kits />
@@ -218,7 +215,7 @@ export function Home() {
         <div className="wrap">
           <div className="cta-copy">
             <h2 className="h-section">Pick a topic, press Next, watch the pointers move.</h2>
-            <p>Binary Search is the first lesson built out.</p>
+            <p>Interactive lessons are being added part by part. Binary Search and Graph Traversal are ready now.</p>
           </div>
           <Link to="/topics/binary-search" className="btn btn--lg btn--light">Open the lesson</Link>
         </div>

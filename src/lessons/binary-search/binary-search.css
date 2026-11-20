@@ -1,0 +1,4 @@
+.binary-search-work { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border: var(--bd); border-radius: 4px; }
+.binary-search-work .label { letter-spacing: 0.06em; }
+.binary-search-work .chip { font-size: 13px; }
+.binary-search-work b { font-family: var(--font-mono); font-size: 13px; color: var(--orange); }

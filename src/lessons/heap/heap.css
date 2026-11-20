@@ -1,0 +1,8 @@
+.heap-visual { display: flex; flex-direction: column; gap: 18px; }
+.heap-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.heap-trees { display: flex; flex-direction: column; gap: 18px; }
+.heap-empty { margin: 0; padding: 12px 14px; border: var(--bd-soft); border-radius: 4px; color: var(--ink-2); font-size: 15px; }
+@media (min-width: 900px) {
+  .heap-trees--pair { flex-direction: row; }
+  .heap-trees--pair > .heap-block { flex: 1; }
+}

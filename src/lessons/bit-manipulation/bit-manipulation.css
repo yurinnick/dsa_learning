@@ -1,0 +1,5 @@
+.bit-manipulation-visual { display: flex; flex-direction: column; gap: 16px; }
+.bit-manipulation-out { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border: var(--bd); border-radius: 4px; }
+.bit-manipulation-out ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bit-manipulation-out .chip { font-size: 13px; }
+.bit-manipulation-empty { color: var(--muted); font-size: 13px; }

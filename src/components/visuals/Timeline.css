@@ -1,0 +1,43 @@
+/* Timeline kit. Bars are positioned in percent so the whole picture scales to its box. */
+.timeline { --tl-lane-h: 34px; display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
+.timeline-title { font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--ink); }
+.timeline-plot { position: relative; padding: 0 16px; min-width: 0; }
+.timeline-area { position: relative; height: calc(var(--tl-lanes) * var(--tl-lane-h) + 28px); padding-top: 28px; box-sizing: border-box; }
+.timeline-area > .timeline-bar { margin-top: 28px; }
+.timeline-bar {
+  position: absolute; height: 28px; box-sizing: border-box; border: var(--bd); border-radius: 4px;
+  background: var(--surface); color: var(--ink); display: flex; align-items: center; padding: 0 6px; overflow: hidden;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.timeline-bar span { overflow: hidden; text-overflow: ellipsis; }
+.timeline-bar--active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.timeline-bar--conflict { background: var(--orange-soft); border-color: var(--orange); border-style: double; border-width: 4px; color: var(--orange-dark); }
+.timeline-bar--merged, .timeline-bar--chosen { background: var(--ink); color: var(--surface); }
+.timeline-bar--removed { background: var(--dim); border-color: var(--line); color: var(--muted); text-decoration: line-through; border-style: dashed; }
+.timeline-sweep { position: absolute; top: 20px; bottom: 0; width: 0; border-left: 2px solid var(--orange); z-index: 2; pointer-events: none; }
+.timeline-count {
+  position: absolute; top: 0; transform: translateX(-4px); z-index: 3; padding: 1px 8px; background: var(--orange); color: var(--surface);
+  border-radius: 4px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.timeline-count--left { transform: translateX(calc(-100% + 4px)); }
+.timeline-axis { position: relative; height: 24px; border-top: var(--bd); }
+.timeline-tick { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+.timeline-tick i { display: block; width: 0; height: 5px; border-left: 1.5px solid var(--ink); }
+.timeline-events { position: relative; height: calc(var(--tl-ev-rows, 1) * 22px + 4px); }
+.timeline-event {
+  position: absolute; top: 2px; transform: translateX(-50%); min-width: 26px; line-height: 18px; text-align: center; padding: 0 4px; border-radius: 4px;
+  border: 1.5px solid var(--blue); background: var(--blue-soft); color: var(--blue-dark); font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+}
+.timeline-event--down { border-color: var(--ink); background: var(--surface); color: var(--ink); }
+.timeline-event--cur { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); }
+.timeline-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; }
+.timeline-result b { font-family: var(--font-head); margin-right: 4px; }
+.timeline-result .timeline-chip.timeline-bar--merged, .timeline-result .timeline-chip.timeline-bar--chosen { background: var(--ink); color: var(--surface); }
+.timeline-result .timeline-chip.timeline-bar--active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
+.timeline-result .timeline-chip.timeline-bar--conflict { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); }
+.timeline-result .timeline-chip.timeline-bar--removed { background: var(--dim); border-color: var(--line); color: var(--muted); text-decoration: line-through; border-style: dashed; }
+.timeline-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px; border: var(--bd); border-radius: 4px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; background: var(--surface); }
+.timeline-empty { color: var(--muted); font-style: italic; }
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-bar, .timeline-sweep, .timeline-count { transition: left 0.2s, width 0.2s, background-color 0.2s; }
+}

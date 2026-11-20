@@ -1,0 +1,8 @@
+.minimum-spanning-tree-edges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+.minimum-spanning-tree-edges .label { margin-right: 4px; }
+.minimum-spanning-tree-chip b { margin-left: 6px; }
+.minimum-spanning-tree-chip--now { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); font-weight: 700; }
+.minimum-spanning-tree-chip--kept { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); font-weight: 700; }
+.minimum-spanning-tree-chip--cut { background: var(--dim); border-color: var(--line); color: var(--muted); text-decoration: line-through; }
+.minimum-spanning-tree-chip--unused { color: var(--muted); border-style: dashed; }
+.minimum-spanning-tree-strip { margin-top: 12px; }
