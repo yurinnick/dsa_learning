@@ -8,6 +8,12 @@ export const pad = (n: number) => String(n).padStart(2, '0')
 
 const capitalize = (s: string) => s.replace(/^[a-z]{3,}(?=[ ,])/, (w) => w[0].toUpperCase() + w.slice(1))
 
+/** Splits a trailing parenthetical off a title: "Binary Search (including x)" -> ["Binary Search", "Including x"]. */
+export function splitTitle(title: string): [string, string] {
+  const m = title.match(/^([^()]+?)\s*\(([^()]*)\)$/)
+  return m ? [m[1], capitalize(m[2])] : [title, '']
+}
+
 export const leadOf = (c: Category) => capitalize(c.core)
 
 export function firstSentence(text: string) {

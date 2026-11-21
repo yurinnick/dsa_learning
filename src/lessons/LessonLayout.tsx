@@ -2,14 +2,12 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Page } from '../components/Layout'
 import { curriculum, type Category } from '../data/curriculum'
-import { complexityChips, leadOf, pad, partOf, topicPath } from '../data/curriculumView'
+import { complexityChips, leadOf, pad, partOf, splitTitle, topicPath } from '../data/curriculumView'
 
-export function LessonLayout({ category, showWhen = true, children }: { category: Category; showWhen?: boolean; children: ReactNode }) {
+export function LessonLayout({ category, showWhen = true, showLead = true, children }: { category: Category; showWhen?: boolean; showLead?: boolean; children: ReactNode }) {
   const part = partOf(category)
   const siblings = curriculum.filter((c) => c.part === category.part)
-  const m = category.title.match(/^(.*?)\s*\((.*)\)\s*$/)
-  const title = m ? m[1] : category.title
-  const subtitle = m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : ''
+  const [title, subtitle] = splitTitle(category.title)
   const at = curriculum.indexOf(category)
   const prev = curriculum[at - 1]
   const next = curriculum[at + 1]
@@ -24,7 +22,8 @@ export function LessonLayout({ category, showWhen = true, children }: { category
           <b>{pad(category.n)} {category.title}</b>
         </nav>
         <div className="lesson-cols">
-          <details className="side">
+          <nav className="side" aria-label={`Other topics in ${part.title}`}>
+          <details key={category.slug}>
             <summary>Other topics in {part.title}</summary>
             <ul>
               {siblings.map((c) => (
@@ -36,11 +35,11 @@ export function LessonLayout({ category, showWhen = true, children }: { category
               ))}
             </ul>
           </details>
+          </nav>
           <main className="lesson-main">
             <div className="lesson-intro">
-              <h1 className="display h-lesson">{title}</h1>
-              {subtitle && <p className="lesson-sub">{subtitle}</p>}
-              {showWhen && <p className="lead">{leadOf(category)}</p>}
+              <h1 className="display h-lesson">{title}{subtitle && <span className="lesson-sub">{subtitle}</span>}</h1>
+              {showLead && <p className="lead">{leadOf(category)}</p>}
               <div className="chips">{complexityChips(category.complexity).map((c) => <span key={c} className="chip">{c}</span>)}</div>
             </div>
             {showWhen && (

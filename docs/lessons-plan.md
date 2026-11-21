@@ -111,7 +111,7 @@ Ship after each batch so the curriculum grows steadily. Home and Patterns need o
 
 ## Lesson page UX plan (from the UI/UX review, 2026-11-20)
 
-Done in the "small and quick" pass: sibling-topic strip folded into a "Other topics in <part>" disclosure; long titles split into title plus subtitle; doc lead paragraph hidden on lessons that have an explainer; larger pointer, index, tag, step-counter and hint text (13-14px, `--ink-2`); darker progress track; input placeholder; the selected variant tab is blue so it differs from the ink-coloured presets; lesson panel shadow 4px; card text sizes unified; explainer body width 840px; array columns shrink to 26px under 600px so 10 cells fit at 390px.
+Done in the "small and quick" pass: sibling-topic strip folded into a "Other topics in <part>" disclosure; long titles split into title plus subtitle; doc lead paragraph hidden on lessons that have an explainer; larger pointer, index, tag, step-counter and hint text (13-14px, `--ink-2`); darker progress track; input placeholder; the selected variant tab is blue so it differs from the ink-coloured presets; lesson panel shadow 4px; card text sizes unified; explainer body width 840px; array columns shrink to 28px under 600px so about 10 cells fit at 390px (longer strips still scroll horizontally inside the panel).
 
 Still to do, in order:
 

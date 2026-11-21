@@ -135,7 +135,7 @@ function TracePlayer({ def }: { def: LessonDef }) {
                 <label className="field">
                   <span>{variant.custom.label}</span>
                   <input
-                    type="number" placeholder="type" min={variant.custom.min} max={variant.custom.max}
+                    type="number" placeholder={`${variant.custom.min}-${variant.custom.max}`} min={variant.custom.min} max={variant.custom.max}
                     value={typed}
                     onChange={(e) => {
                       setTyped(e.target.value)
@@ -204,7 +204,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
   )
   const showTemplate = !def && (modelCode === undefined || templateDiffers(category.template, modelCode))
   return (
-    <LessonLayout category={category} showWhen={!def}>
+    <LessonLayout category={category} showWhen={!def} showLead={!def?.explainer}>
       {def && <Explainer explainer={def.explainer} />}
       {def ? (
         <TracePlayer key={category.slug} def={def} />
