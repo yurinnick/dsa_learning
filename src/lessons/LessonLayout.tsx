@@ -7,6 +7,9 @@ import { complexityChips, leadOf, pad, partOf, topicPath } from '../data/curricu
 export function LessonLayout({ category, showWhen = true, children }: { category: Category; showWhen?: boolean; children: ReactNode }) {
   const part = partOf(category)
   const siblings = curriculum.filter((c) => c.part === category.part)
+  const m = category.title.match(/^(.*?)\s*\((.*)\)\s*$/)
+  const title = m ? m[1] : category.title
+  const subtitle = m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : ''
   const at = curriculum.indexOf(category)
   const prev = curriculum[at - 1]
   const next = curriculum[at + 1]
@@ -21,8 +24,8 @@ export function LessonLayout({ category, showWhen = true, children }: { category
           <b>{pad(category.n)} {category.title}</b>
         </nav>
         <div className="lesson-cols">
-          <aside className="side">
-            <span className="label">{part.title}</span>
+          <details className="side">
+            <summary>Other topics in {part.title}</summary>
             <ul>
               {siblings.map((c) => (
                 <li key={c.slug}>
@@ -32,11 +35,12 @@ export function LessonLayout({ category, showWhen = true, children }: { category
                 </li>
               ))}
             </ul>
-          </aside>
+          </details>
           <main className="lesson-main">
             <div className="lesson-intro">
-              <h1 className="display h-lesson">{category.title}</h1>
-              <p className="lead">{leadOf(category)}</p>
+              <h1 className="display h-lesson">{title}</h1>
+              {subtitle && <p className="lesson-sub">{subtitle}</p>}
+              {showWhen && <p className="lead">{leadOf(category)}</p>}
               <div className="chips">{complexityChips(category.complexity).map((c) => <span key={c} className="chip">{c}</span>)}</div>
             </div>
             {showWhen && (

@@ -108,3 +108,20 @@ Ship after each batch so the curriculum grows steadily. Home and Patterns need o
 - [ ] Predict mode (`FEATURES.predict`): re-enable and QA once the lesson set is stable.
 - [ ] Spot-check LeetCode numbers, difficulties and URL slugs (the doc says they are from memory; slugs are derived from titles; premium problems have no public page).
 - [ ] Update the Patterns page to the doc's Appendix B signal to technique cheatsheet.
+
+## Lesson page UX plan (from the UI/UX review, 2026-11-20)
+
+Done in the "small and quick" pass: sibling-topic strip folded into a "Other topics in <part>" disclosure; long titles split into title plus subtitle; doc lead paragraph hidden on lessons that have an explainer; larger pointer, index, tag, step-counter and hint text (13-14px, `--ink-2`); darker progress track; input placeholder; the selected variant tab is blue so it differs from the ink-coloured presets; lesson panel shadow 4px; card text sizes unified; explainer body width 840px; array columns shrink to 26px under 600px so 10 cells fit at 390px.
+
+Still to do, in order:
+
+1. **Sticky in-page nav and skip link (medium).** Sections Idea / Example / Run it / Why / Practice, with "Skip to the visualizer" at the top. Sticky bar under the header (below 900px: a horizontal scroller). Use IntersectionObserver for the active section; every section gets an `id` and `scroll-margin-top`.
+2. **Move the growth chart up (medium).** `after` currently renders below "Why it works" (4,000px down). Render it inside the explainer, after the by-hand example, for lessons that define `after`. Fix its labels: drop "(vertical)/(horizontal)", anchor the two line callouts to the line ends.
+3. **Player dead space (medium).** The stage reserves the tallest step, leaving about 120px of blank space on most steps. Options: reserve per round (rows), or put the controls (Back / Next / progress) directly under the picture and let the message area below grow. Must keep the Next button from moving (see `StageSizer`).
+4. **Code panel sticky (medium).** `position: sticky; top: 16px` on the code column while the panel is taller than the viewport; check it never overlaps the sticky nav from item 1.
+5. **Merge "Why it works" into the explainer (medium).** The copy repeats the idea paragraph. Keep only "Where people slip" after the player.
+6. **Collapsible explainer cards (larger).** Cards for how / when / limits / extra collapse into disclosures, with open/closed state remembered per lesson in `localStorage` (wrap in try/catch). Default: the idea and analogy open, the rest closed after the first visit.
+7. **Equal card heights (small, needs a design call).** Analogy and how cards differ in height; decide between stretch and top-aligned.
+8. **Optional:** put the number and title on one line ("1 · The idea: Look in the middle...") if the stacked heading still reads lopsided.
+
+Verification for each: tsc, vitest, build, then the overflow sweep at 390 and 1360 across all 33 lessons and screenshots of binary-search, graph-traversal and one DP lesson.

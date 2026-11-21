@@ -135,7 +135,7 @@ function TracePlayer({ def }: { def: LessonDef }) {
                 <label className="field">
                   <span>{variant.custom.label}</span>
                   <input
-                    type="number" min={variant.custom.min} max={variant.custom.max}
+                    type="number" placeholder="type" min={variant.custom.min} max={variant.custom.max}
                     value={typed}
                     onChange={(e) => {
                       setTyped(e.target.value)
