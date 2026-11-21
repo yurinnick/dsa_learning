@@ -1,0 +1,56 @@
+import type { LessonExplainer } from '../types'
+
+export const explainer: LessonExplainer = {
+  idea: {
+    title: 'Slide a frame instead of starting over',
+    intro: "Many problems ask about a stretch of neighbouring items, such as the best 3 days in a row or the longest piece of text with no repeated letter. A **window** is such a stretch: a block of neighbours you currently care about. Re-checking every possible window from scratch repeats almost the same work each time. The key insight is that when the window moves one step, only one item enters and one leaves, so you can fix up your answer instead of rebuilding it.",
+  },
+  analogy: {
+    title: 'Think of a rolling 3-day rain total',
+    body: [
+      "A weather station reports the rain of the last 3 days. Each morning it does not re-add three numbers. It takes yesterday's total, adds today's rain, and subtracts the rain of the day that just fell out of the 3-day span. Two small changes, and the total is correct.",
+      'Here the 3 most recent days are the window, the new day is the item entering on the right, the oldest day is the item leaving on the left, and the running total is the summary you keep up to date. A sliding window is exactly this bookkeeping.',
+    ],
+  },
+  how: {
+    title: 'How it works',
+    steps: [
+      'Keep two markers, `l` and `r`, around the window. The window is everything from `l` to `r`, and you also keep a summary of it, such as its sum or a count of each letter. (The fixed tab\'s code skips `l` because it is always `r - k + 1`.)',
+      'Move `r` one step right. The new item enters the window, so add it to the summary.',
+      'If the window has become invalid (it breaks the problem\'s rule, such as containing a repeated letter), or has grown past its allowed size, move `l` right. Each item that leaves is taken out of the summary.',
+      'Whenever the window is valid, compare it with the best one so far and keep the better.',
+      'Stop when `r` reaches the end. Every item entered once and left at most once.',
+    ],
+  },
+  when: {
+    title: 'Reach for it when',
+    body: 'The question is about a contiguous stretch, meaning neighbours with no gaps: part of an array or of a string. Look for words like "longest", "shortest", "maximum sum of 3 in a row", "no repeats" or "contains all of these letters".',
+  },
+  limits: {
+    title: 'It only works if',
+    body: 'Moving `l` right must reliably repair or shrink the window. With negative numbers, a rule like "sum at least target" breaks this, because removing an item can raise the sum. Also, start `best` from a real window, not from 0, because with all-negative numbers every window sum is below 0.',
+  },
+  extra: {
+    title: 'The cost, in plain terms',
+    body: [
+      'Re-adding every window of a 1,000-item array with k = 100 means about 900 windows times 100 additions, roughly 90,000 steps. Sliding does 2 updates per move, about 2,000 steps. The window grows or shrinks in the other two tabs, where `l` moves only when the window is invalid or can be shortened, yet the total is still about 2n.',
+    ],
+  },
+  example: {
+    title: 'Best 3 days in a row',
+    intro: 'The list is `[2, 1, 5, 1, 3, 2]` and k = 3. The first window `[2, 1, 5]` is added once. After that, each slide adds the entering number and subtracts the leaving one.',
+    columns: ['WINDOW', 'ENTERS', 'LEAVES', 'SUM'],
+    rows: [
+      ['`2, 1, 5` (start)', 'nothing yet', 'nothing yet', '`8`'],
+      ['`1, 5, 1`', '`1`', '`2`', '`8 + 1 - 2 = 7`'],
+      ['`5, 1, 3`', '`3`', '`1`', '`7 + 3 - 1 = 9`'],
+      ['`1, 3, 2`', '`2`', '`5`', '`9 + 2 - 5 = 6`'],
+      ['**Best window**', 'all seen', 'all seen', '**9**, from 5, 1, 3'],
+    ],
+    outro: 'Three slides, two updates each, and every window was seen. The longer variants work the same way, but the summary is a letter count rather than a sum.',
+  },
+  watch: {
+    title: 'Now watch the window move',
+    notice: 'The blue bracket is the window, with `l` under its left end and `r` under its right end. The orange cell is the item entering or leaving, and the grey cells are left behind. When the best window is found, it turns green. In the two string tabs, the table shows the live letter counts.',
+  },
+}

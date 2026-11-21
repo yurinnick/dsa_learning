@@ -1,6 +1,7 @@
 import type { LessonDef } from '../types'
 import { minCoinModel, minCoinPresets, partitionModel, partitionPresets, waysModel, waysPresets, type KnapModel } from './model'
 import Visual from './Visual'
+import { explainer } from './explain'
 import { pitfalls, why } from './copy'
 
 const lesson: LessonDef<KnapModel> = {
@@ -11,6 +12,7 @@ const lesson: LessonDef<KnapModel> = {
     { key: 'ways', label: 'Unbounded, count ways, LC 518', presets: waysPresets, build: waysModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

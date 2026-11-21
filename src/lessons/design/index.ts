@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import type { DModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 import { buildLru, lruPresets } from './lru'
 import { buildMinStack, minPresets } from './minStack'
 import { buildRandomSet, setPresets } from './randomSet'
@@ -14,6 +15,7 @@ const lesson: LessonDef<DModel> = {
     { key: 'randset', label: 'Random set: map + array', presets: setPresets.map((p) => p.label), build: (i) => buildRandomSet(setPresets[Math.max(i, 0)].ops) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

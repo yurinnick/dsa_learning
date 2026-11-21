@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { coinModel, coinPresets, lisModel, lisPresets, robberModel, robberPresets, type DPModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<DPModel> = {
   slug: 'dp-1d',
@@ -11,6 +12,7 @@ const lesson: LessonDef<DPModel> = {
     { key: 'lis', label: 'Longest increasing subsequence, LC 300', presets: lisPresets, inputLabel: 'SEQUENCE', build: (p) => lisModel(p) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

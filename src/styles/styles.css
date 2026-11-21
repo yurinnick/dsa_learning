@@ -424,7 +424,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .explain-card li { line-height: 1.55; }
 .explain code, .explain-card code { font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
 .hand-scroll { overflow-x: auto; }
-.hand-table { min-width: 560px; background: var(--surface); border: var(--bd); border-radius: 4px; display: grid; grid-template-columns: 1.3fr 0.5fr 1.2fr 1.5fr; }
+.hand-table { --cols: 4; min-width: calc(var(--cols) * 140px); background: var(--surface); border: var(--bd); border-radius: 4px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 .hand-table > div { padding: 14px 16px; font-size: 15px; line-height: 1.45; border-top: 1px solid var(--line); }
 .hand-table > .hand-th { padding: 12px 16px; background: var(--ink); color: var(--bg); border-top: 0; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .hand-table > .mono { font-family: var(--font-mono); }

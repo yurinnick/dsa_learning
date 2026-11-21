@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { gasModel, gasPresets, intervalModel, intervalPresets, jumpModel, jumpPresets, type GreedyModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<GreedyModel> = {
   slug: 'greedy',
@@ -11,6 +12,7 @@ const lesson: LessonDef<GreedyModel> = {
     { key: 'gas', label: 'Gas Station, LC 134', presets: gasPresets, build: (p) => gasModel(p) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { NIM_CUSTOM, nimModel, nimPresets, stoneModel, stonePresets } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef = {
   slug: 'game-theory',
@@ -13,6 +14,7 @@ const lesson: LessonDef = {
     { key: 'stones', label: 'Score-difference DP, LC 486', presets: stonePresets, inputLabel: 'PILES', build: stoneModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

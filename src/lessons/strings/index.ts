@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { repeatModel, repeatPresets, rkModel, rkPresets, searchModel, searchPresets, type StrModel } from './model'
 import Visual, { Work } from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<StrModel> = {
   slug: 'strings',
@@ -11,6 +12,7 @@ const lesson: LessonDef<StrModel> = {
     { key: 'rk', label: 'Rolling hash', presets: rkPresets, build: rkModel },
   ],
   Visual,
+  explainer,
   extra: Work,
   why,
   pitfalls,

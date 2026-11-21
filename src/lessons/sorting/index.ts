@@ -1,6 +1,7 @@
 import type { LessonDef } from '../types'
 import { countModel, countPresets, mergeModel, mergePresets, quickModel, quickPresets, type SortModel } from './model'
 import Visual from './Visual'
+import { explainer } from './explain'
 import { pitfalls, why } from './copy'
 
 const lesson: LessonDef<SortModel> = {
@@ -13,6 +14,7 @@ const lesson: LessonDef<SortModel> = {
     },
     { key: 'count', label: 'Counting sort', presets: countPresets, build: (p) => countModel(p) },
   ],
+  explainer,
   Visual,
   why,
   pitfalls,

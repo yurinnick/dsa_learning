@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { buildDiff, buildRange, buildSubarray, diffPresets, rangePresets, subarrayPresets, type PSModel } from './model'
 import Visual, { Work } from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<PSModel> = {
   slug: 'prefix-sums',
@@ -18,6 +19,7 @@ const lesson: LessonDef<PSModel> = {
   ],
   Visual,
   extra: Work,
+  explainer,
   why,
   pitfalls,
 }

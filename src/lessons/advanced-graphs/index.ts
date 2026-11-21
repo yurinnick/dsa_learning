@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { BRIDGE_GRAPHS, EULER_GRAPHS, buildBridges, buildEuler, type AGModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<AGModel> = {
   slug: 'advanced-graphs',
@@ -10,6 +11,7 @@ const lesson: LessonDef<AGModel> = {
     { key: 'euler', label: 'Hierholzer, LC 332', presets: EULER_GRAPHS.map((g) => g.label), inputLabel: 'TICKETS', build: buildEuler },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

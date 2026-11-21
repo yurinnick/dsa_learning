@@ -60,14 +60,41 @@ export interface Variant<M extends LessonModel<any> = any> {
   build: (presetIndex: number, custom: number) => M
 }
 
+/** A titled card. Give `steps` for a numbered list, `body` for paragraphs, or both. */
+export interface ExplainCardData { title: string; body?: string[]; steps?: string[] }
+
+/**
+ * What a learner reads before they see the visualization. Strings may use `code` and **bold** markup.
+ * Teach in this order: the problem and the key insight in plain words, an everyday analogy, the mechanism,
+ * when to reach for it and when it breaks, then one tiny example worked by hand.
+ */
+export interface LessonExplainer {
+  /** "1 · THE IDEA": a claim as the title, then 2-4 sentences: the problem, the insight, new terms defined. */
+  idea: { title: string; intro: string }
+  /** An everyday scenario with no code. */
+  analogy: ExplainCardData
+  /** The mechanism, as numbered steps (preferred) or paragraphs. */
+  how: ExplainCardData
+  /** Blue card: the signals that tell you to use this technique. */
+  when: { title: string; body: string }
+  /** Orange card: what it requires, or where it goes wrong. */
+  limits: { title: string; body: string }
+  /** Optional wide card: cost, or a variant that surprises people. */
+  extra?: ExplainCardData
+  /** "2 · A TINY EXAMPLE, BY HAND": a table of 3-6 rows with 2-4 columns; the last row is highlighted as the result. */
+  example: { title: string; intro: string; columns: string[]; rows: string[][]; outro: string }
+  /** "3 · WATCH IT RUN": 2-3 sentences on what to look at in the visualization below. */
+  watch: { title: string; notice: string }
+}
+
 export interface LessonDef<M extends LessonModel<any> = any> {
   /** Matches a category slug in src/data/curriculum.ts. */
   slug: string
   variants: Variant<M>[]
   Visual: ComponentType<VisualProps<M>>
   extra?: ComponentType<VisualProps<M>>
-  /** Authored explainer (the idea, a worked example, a "watch it run" heading) shown above the player. Replaces the doc's When to use callout and template card. */
-  before?: ReactNode
+  /** The teaching text shown before the player: the idea, a worked example, what to watch for. */
+  explainer: LessonExplainer
   why?: ReactNode
   pitfalls?: ReactNode[]
   /** Extra section shown after Why it works, before the practice table. */

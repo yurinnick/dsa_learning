@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { heapifyModel, heapifyPresets, medianModel, medianPresets, topKModel, topKPresets, type HModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<HModel> = {
   slug: 'heap',
@@ -14,6 +15,7 @@ const lesson: LessonDef<HModel> = {
     { key: 'median', label: 'Two heaps, LC 295', presets: medianPresets, build: medianModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

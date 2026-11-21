@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { burstModel, burstPresets, robModel, robPresets, tspModel, tspPresets, type DpModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<DpModel> = {
   slug: 'dp-intervals-bitmask',
@@ -11,6 +12,7 @@ const lesson: LessonDef<DpModel> = {
     { key: 'tree', label: 'Tree DP, House Robber III (LC 337)', presets: robPresets, build: (p) => robModel(p) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

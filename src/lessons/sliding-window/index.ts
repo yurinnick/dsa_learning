@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { fixedModel, fixedPresets, minWindowModel, minWindowPresets, uniqueModel, uniquePresets, type SWModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<SWModel> = {
   slug: 'sliding-window',
@@ -14,6 +15,7 @@ const lesson: LessonDef<SWModel> = {
     { key: 'minwin', label: 'Min window, LC 76', presets: minWindowPresets, build: minWindowModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { popModel, popPresets, singleModel, singlePresets, subsetModel, subsetPresets, type BitModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<BitModel> = {
   slug: 'bit-manipulation',
@@ -17,6 +18,7 @@ const lesson: LessonDef<BitModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

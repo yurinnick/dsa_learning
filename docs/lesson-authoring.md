@@ -26,7 +26,7 @@ src/lessons/<slug>/
 | `variants` | Top pills: one per problem or algorithm. Each has `key`, `label`, `presets` (labels of the INPUT row), optional `inputLabel` (default `INPUT`), optional `custom: {label, min, max}` (a number box, clamped to min/max) and `build(presetIndex, custom)`. `presetIndex` is `-1` when the learner typed a custom value. A single variant hides the pills. |
 | `Visual` | Component receiving `{ model, step, index }`: the model, the current step and its index. |
 | `extra?` | Optional component with the same props, rendered below the message (for example a work-out row). |
-| `before?` | Optional authored explainer shown above the player (the idea, a worked example, a "watch it run" heading), built from `ExplainHead` and `ExplainCard` in `src/components/Explain.tsx`. Only the two lessons with a designed explainer (binary-search, graph-traversal) use it. When set, the doc's When to use callout and template card are hidden. |
+| `explainer` | The teaching text shown BEFORE the player: `LessonExplainer` in `src/lessons/types.ts`, written as data in the lesson's `explain.ts` and rendered by `src/components/Explain.tsx`. Required for every lesson (a generic test checks its shape). See "Explainers" below. When present, the doc's When to use callout and template card are not shown. |
 | `why?` | 2-3 sentences of lesson-authored explanation. |
 | `pitfalls?` | 2-4 bullets. |
 | `after?` | Optional extra section after Why it works and before the practice table (binary-search uses it for the growth chart). |
@@ -59,6 +59,10 @@ Extend `LessonModel` with the data your Visual needs (see `BSModel` in `binary-s
 ## Content comes from `curriculum.ts`
 
 Title, Core idea, complexity chips, "When to use", the Python Template and the LeetCode table all come from the category. Do not copy them into the lesson. The template is shown as a static card only when it differs materially from your model code. Write only `why` and `pitfalls` yourself (and `before`/`after` if the design calls for an authored explainer).
+
+## Explainers
+
+A learner should understand the concept before they see an example or the visualization. Every lesson therefore opens with, in this order: **1 · The idea** (the problem and the key insight in plain words, new terms defined where first used), an **analogy** card (an everyday scenario with no code that maps one-to-one onto the algorithm), a **how it works** card (numbered steps using the same names as the code panel), a blue **when** card (signals in a problem statement) and an orange **limits** card (what it requires or where it breaks), an optional wide **extra** card (cost, or a variant), **2 · A tiny example, by hand** (a 3-6 row table whose every cell comes from actually running the algorithm; the last row is the result) and **3 · Watch it run** (what to look at in this lesson's picture, using its real colours and labels). Strings accept `code` and **bold** markup. Reference: `binary-search/explain.ts`, `graph-traversal/explain.ts`. Write for someone meeting the concept for the first time: short sentences, concrete numbers, no jargon before it is defined, no claims the visualization does not show.
 
 ## Player controls
 

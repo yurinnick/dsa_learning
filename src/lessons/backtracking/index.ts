@@ -1,6 +1,7 @@
 import type { LessonDef } from '../types'
 import { COMBO_CANDS, comboLabels, comboModel, queenLabels, queensModel, subsetLabels, subsetsModel, type BTModel } from './model'
 import Visual from './Visual'
+import { explainer } from './explain'
 import { pitfalls, why } from './copy'
 
 const lesson: LessonDef<BTModel> = {
@@ -17,6 +18,7 @@ const lesson: LessonDef<BTModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

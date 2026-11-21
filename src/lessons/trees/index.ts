@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { dfsModel, diameterModel, levelModel, parseTree, type Order, type Shape, type TModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const BST: Shape = [5, 3, 8, 2, 4, 7, 9, 1]
 const CHAIN: Shape = [1, null, 2, null, 3, null, 4]
@@ -44,6 +45,7 @@ const lesson: LessonDef<TModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

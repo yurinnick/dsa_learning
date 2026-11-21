@@ -1,6 +1,7 @@
 import type { LessonDef } from '../types'
 import { editModel, editPresets, lcsModel, lcsPresets, pathModel, pathPresets, type DpModel } from './model'
 import Visual from './Visual'
+import { explainer } from './explain'
 import { pitfalls, why } from './copy'
 
 const lesson: LessonDef<DpModel> = {
@@ -11,6 +12,7 @@ const lesson: LessonDef<DpModel> = {
     { key: 'path', label: 'Grid path, LC 64', presets: pathPresets, build: pathModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

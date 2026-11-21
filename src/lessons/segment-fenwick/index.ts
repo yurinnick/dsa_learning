@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { bitModel, bitPresets, segModel, segPresets, type BitModel, type SegModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<SegModel | BitModel> = {
   slug: 'segment-fenwick',
@@ -10,6 +11,7 @@ const lesson: LessonDef<SegModel | BitModel> = {
     { key: 'fenwick', label: 'Fenwick tree, LC 307', presets: bitPresets, build: (preset) => bitModel(preset) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

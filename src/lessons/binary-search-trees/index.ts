@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { INSERT_PRESETS, KTH_PRESETS, VALIDATE_PRESETS, insertModel, kthModel, validateModel, type BstModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<BstModel> = {
   slug: 'binary-search-trees',
@@ -17,6 +18,7 @@ const lesson: LessonDef<BstModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

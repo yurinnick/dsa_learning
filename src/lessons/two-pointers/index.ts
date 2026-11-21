@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { sumModel, sumPresets, tripleModel, triplePresets, waterModel, waterPresets, type TPModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<TPModel> = {
   slug: 'two-pointers',
@@ -11,6 +12,7 @@ const lesson: LessonDef<TPModel> = {
     { key: 'water', label: 'Most Water, LC 11', presets: waterPresets, build: waterModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

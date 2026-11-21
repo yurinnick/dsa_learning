@@ -1,7 +1,8 @@
 import type { LessonDef } from '../types'
 import { answerModel, answerPresets, arrayModel, arrayPresets, type BSModel } from './model'
+import { explainer } from './explain'
 import Visual, { Work } from './Visual'
-import { after, before, pitfalls, why } from './copy'
+import { after, pitfalls, why } from './copy'
 
 const lesson: LessonDef<BSModel> = {
   slug: 'binary-search',
@@ -17,7 +18,7 @@ const lesson: LessonDef<BSModel> = {
   ],
   Visual,
   extra: Work,
-  before,
+  explainer,
   why,
   pitfalls,
   after,

@@ -1,5 +1,6 @@
 import type { LessonDef } from '../types'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 import {
   MERGE_PRESETS, REMOVE_LIST, REMOVE_PRESETS, REVERSE_PRESETS,
   mergeModel, removeModel, reverseModel, type LLModel,
@@ -27,6 +28,7 @@ const lesson: LessonDef<LLModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

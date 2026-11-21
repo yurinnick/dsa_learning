@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { anagramModel, anagramPresets, runModel, runPresets, twoSumModel, twoSumPresets, type AHModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<AHModel> = {
   slug: 'arrays-hashing',
@@ -14,6 +15,7 @@ const lesson: LessonDef<AHModel> = {
     { key: 'run', label: 'Set and run starts, LC 128', presets: runPresets, build: runModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

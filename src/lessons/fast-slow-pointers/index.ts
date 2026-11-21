@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { cycleModel, cyclePresets, dupModel, dupPresets, middleModel, middlePresets, type FSModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<FSModel> = {
   slug: 'fast-slow-pointers',
@@ -17,6 +18,7 @@ const lesson: LessonDef<FSModel> = {
     { key: 'duplicate', label: 'Duplicate, LC 287', presets: dupPresets, build: (p) => dupModel(p) },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

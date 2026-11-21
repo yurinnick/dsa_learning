@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { COUNT_SCENARIOS, REDUNDANT_SCENARIOS, buildUnionFind, type UFModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<UFModel> = {
   slug: 'union-find',
@@ -16,6 +17,7 @@ const lesson: LessonDef<UFModel> = {
     },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

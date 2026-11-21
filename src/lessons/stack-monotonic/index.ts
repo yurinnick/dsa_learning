@@ -2,6 +2,7 @@ import type { LessonDef, Variant } from '../types'
 import { parensModel, tempsModel, windowModel, type SMModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const PARENS = ['{[()]}', '([)]', '((())', ')(']
 const PARENS_LABELS = ['{[()]} valid', '([)] interleaved', '((()) unclosed', ')( closer first']
@@ -29,6 +30,6 @@ const variants: Variant<SMModel>[] = [
   },
 ]
 
-const lesson: LessonDef<SMModel> = { slug: 'stack-monotonic', variants, Visual, why, pitfalls }
+const lesson: LessonDef<SMModel> = { slug: 'stack-monotonic', variants, Visual, explainer, why, pitfalls }
 
 export default lesson

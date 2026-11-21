@@ -2,6 +2,7 @@ import type { LessonDef } from '../types'
 import { insertModel, insertPresets, mergeModel, mergePresets, roomsModel, roomsPresets, type IvModel } from './model'
 import Visual from './Visual'
 import { pitfalls, why } from './copy'
+import { explainer } from './explain'
 
 const lesson: LessonDef<IvModel> = {
   slug: 'intervals',
@@ -11,6 +12,7 @@ const lesson: LessonDef<IvModel> = {
     { key: 'rooms', label: 'Meeting rooms II, LC 253', presets: roomsPresets, build: roomsModel },
   ],
   Visual,
+  explainer,
   why,
   pitfalls,
 }

@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LessonLayout } from './LessonLayout'
+import { Explainer } from '../components/Explain'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
 import { useTracePlayer } from '../components/trace/useTracePlayer'
@@ -25,11 +26,12 @@ function roundRows(model: LessonModel, index: number) {
   const phase = r?.phase(model.steps[index])
   if (!r || phase === undefined) return null
   let start = index
-  while (start > 0 && r.phase(model.steps[start]) !== 0) start--
+  while (start > 0 && r.phase(model.steps[start]) !== 0 && r.phase(model.steps[start - 1]) !== undefined) start--
   const texts = r.labels.map(() => '')
   for (let j = start; j < Math.min(model.steps.length, start + r.labels.length); j++) {
     const ph = r.phase(model.steps[j])
-    if (ph !== undefined) texts[ph] = model.steps[j].msg
+    if (ph === undefined || (j > start && ph === 0)) break
+    texts[ph] = model.steps[j].msg
   }
   return r.labels.map((label, i) => {
     const state = i < phase ? 'done' : i === phase ? 'active' : 'todo'
@@ -46,8 +48,8 @@ function Stage({ def, model, step, index, label, turn }: StageProps) {
       <def.Visual {...props} />
       {rows ? (
         <div className="rounds" aria-live="polite">
-          {rows.map((r) => (
-            <div key={r.label} className={`round round--${r.state}`} aria-current={r.state === 'active' ? 'step' : undefined}>
+          {rows.map((r, i) => (
+            <div key={i} className={`round round--${r.state}`} aria-current={r.state === 'active' ? 'step' : undefined}>
               <span className="round-mark" aria-hidden="true">{MARK[r.state]}</span>
               <span className="round-label">{r.label}</span>
               <span className="round-text">{r.text}</span>
@@ -74,9 +76,11 @@ const StageSizer = memo(function StageSizer({ def, model, onHeight }: { def: Les
   useLayoutEffect(() => {
     const measure = () => onHeight(Math.max(...Array.from(ref.current!.children, (c) => Math.ceil(c.getBoundingClientRect().height))))
     measure()
+    let alive = true
+    document.fonts?.ready.then(() => { if (alive && ref.current) measure() })
     const ro = new ResizeObserver(measure)
     ro.observe(ref.current!.parentElement!)
-    return () => ro.disconnect()
+    return () => { alive = false; ro.disconnect() }
   }, [model, onHeight])
   return (
     <div ref={ref} className="stage-sizer" aria-hidden="true">
@@ -198,10 +202,10 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
     () => def?.variants.map((v) => v.build(0, 0).code.join('\n')).join('\n'),
     [def],
   )
-  const showTemplate = !def?.before && (modelCode === undefined || templateDiffers(category.template, modelCode))
+  const showTemplate = !def && (modelCode === undefined || templateDiffers(category.template, modelCode))
   return (
-    <LessonLayout category={category} showWhen={!def?.before}>
-      {def?.before}
+    <LessonLayout category={category} showWhen={!def}>
+      {def && <Explainer explainer={def.explainer} />}
       {def ? (
         <TracePlayer key={category.slug} def={def} />
       ) : (
