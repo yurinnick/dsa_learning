@@ -69,4 +69,38 @@ describe('dp-knapsack-family model', () => {
       for (const s of m.steps.filter((x) => x.cur >= 0)) expect(s.cur - s.from).toBe(m.items[s.item])
     }
   })
+
+  it('hints: partition spot checks', () => {
+    const m = partitionModel(0)
+    expect(m.steps[0].hints?.[4]).toBe('T: 11')
+    expect(m.steps[0].hints?.[6]).toBe('dp[0]: True')
+    expect(m.steps[1].hints?.[7]).toBe('x: 1')
+    expect(m.steps[1].hints?.[8]).toBe('t: 11 → 1')
+    // first update of x=1: t = 11, dp[11] stays False; the next round resets it
+    expect(m.steps[2].hints?.[9]).toBe('dp[11]: False')
+    expect(m.steps[3].hints?.[8]).toBe('t: 10')
+    expect(last(m.steps).hints?.[10]).toBe('return: True')
+  })
+
+  it('hints: coin change spot checks', () => {
+    const m = minCoinModel(1)
+    expect(m.steps[0].hints?.[3]).toBe('dp[0]: 0')
+    expect(m.steps[2].hints).toMatchObject({ 4: 'c: 1', 5: 't: 1', 6: 'dp[1]: 1' })
+    expect(last(m.steps).hints?.[7]).toBe('return: 2')
+  })
+
+  it('hints: ways spot checks', () => {
+    const m = waysModel(1)
+    expect(m.steps[2].hints?.[5]).toBe('dp[1]: 1')
+    expect(last(m.steps).hints?.[6]).toBe('return: 4')
+  })
+
+  it('rounds: each cell update is its own round starting at phase 0', () => {
+    const m = partitionModel(0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 4)).toEqual([undefined, undefined, 0, 0])
+    expect(ph[ph.length - 1]).toBeUndefined()
+    const odd = partitionModel(3)
+    expect(odd.steps.map((s) => odd.rounds!.phase(s))).toEqual([0, 1, 2])
+  })
 })

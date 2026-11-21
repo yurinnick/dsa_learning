@@ -76,6 +76,39 @@ describe('counting sort trace', () => {
   })
 })
 
+describe('hints and rounds', () => {
+  it('merge sort notes', () => {
+    const m = mergeModel(0)
+    const split = m.steps[0]
+    expect(split.kind).toBe('split')
+    expect(split.hints![3]).toBe('mid: 3')
+    const w = m.steps.find((s) => s.kind === 'write')!
+    expect(w.hints![9]).toMatch(/^cond: (True|False)$/)
+    expect(w.hints![8]).toBe('k: 1')
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints![13]).toBe('return: 13')
+  })
+  it('quickselect notes', () => {
+    const m = quickModel(0, 0)
+    expect(m.steps[0].hints![1]).toBe('target: 5, lo: 0, hi: 8')
+    expect(m.steps[1].hints![3]).toBe('pivot: 6, store: 0')
+    expect(m.steps[2].hints![5]).toBe('a[0] < pivot: True')
+  })
+  it('counting sort notes', () => {
+    const m = countModel(0)
+    expect(m.steps[1].hints![3]).toBe('count[3]: 1')
+    const place = m.steps.find((s) => s.kind === 'place')!
+    expect(place.hints![8]).toBe('count[2]: 4, out[4]: 2')
+  })
+  it('rounds start at phase 0 and follow the steps', () => {
+    const q = quickModel(0, 0)
+    const ph = q.steps.map((s) => q.rounds!.phase(s))
+    expect(ph.slice(0, 7)).toEqual([undefined, undefined, 0, 1, 0, 1, 0])
+    const c = countModel(0)
+    expect(c.steps.map((s) => c.rounds!.phase(s)).slice(0, 3)).toEqual([undefined, 0, 0])
+  })
+})
+
 describe('fuzz against brute force', () => {
   const next = rng(7)
   const list = (max: number, minLen = 1) => Array.from({ length: minLen + Math.floor(next() * 9) }, () => Math.floor(next() * max))

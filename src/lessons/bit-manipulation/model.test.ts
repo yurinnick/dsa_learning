@@ -50,3 +50,34 @@ describe('subsets', () => {
     expect(last(subsetModel(-1, 9).steps).out).toHaveLength(16)
   })
 })
+
+const phasesOf = (m: ReturnType<typeof singleModel>) => m.steps.map((s) => m.rounds!.phase(s))
+
+describe('hints and rounds', () => {
+  it('single number hints', () => {
+    const m = singleModel(0)
+    expect(m.steps[0].hints).toEqual({ 1: 'res: 0' })
+    expect(m.steps[1].hints).toEqual({ 1: 'res: 0', 2: 'x: 4' })
+    expect(m.steps[2].hints).toEqual({ 1: 'res: 0', 2: 'x: 4', 3: 'res: 4' })
+    expect(last(m.steps).hints?.[4]).toBe('return: 4')
+  })
+  it('popcount hints', () => {
+    const m = popModel(0, 0)
+    expect(m.steps[1].hints).toEqual({ 1: 'c: 0', 2: 'x: 172 -> True' })
+    expect(m.steps[2].hints?.[3]).toBe('x: 168')
+    expect(m.steps[3].hints?.[4]).toBe('c: 1')
+    expect(m.steps[m.steps.length - 2].hints?.[2]).toBe('x: 0 -> False')
+  })
+  it('subset hints', () => {
+    const m = subsetModel(2, 0)
+    expect(m.steps[0].hints).toEqual({ 1: 'n: 3' })
+    expect(m.steps[1].hints?.[3]).toBe('mask: 0')
+    expect(m.steps[5].hints?.[4]).toBe("cur: ['a']")
+    expect(m.steps[6].hints?.[5]).toBe('out: 2 subsets')
+  })
+  it('round phases', () => {
+    expect(phasesOf(singleModel(0)).slice(0, 6)).toEqual([undefined, 0, 1, 0, 1, 0])
+    expect(phasesOf(popModel(0, 0)).slice(0, 8)).toEqual([undefined, 0, 1, 2, 0, 1, 2, 0])
+    expect(phasesOf(subsetModel(2, 0)).slice(0, 8)).toEqual([undefined, 0, 1, 2, 0, 1, 2, 0])
+  })
+})

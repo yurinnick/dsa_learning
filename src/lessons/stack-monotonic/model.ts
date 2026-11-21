@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Mode = 'parens' | 'temps' | 'window'
 
@@ -47,6 +48,15 @@ function recorder(resInit: (number | null)[]) {
 const count = (steps: SMStep[], upTo: number, pred: (s: SMStep) => boolean) => steps.slice(0, upTo + 1).filter(pred).length
 const isWork = (s: SMStep) => s.kind === 'push' || s.kind === 'pop'
 
+/** Python-style list text, shortened after the first few items. */
+const list = (a: (number | string)[], n = 6) => `[${a.slice(0, n).join(', ')}${a.length > n ? ', ...' : ''}]`
+
+const movesRounds = (todoMove: string, todoRecord: string): RoundSpec<SMStep> => ({
+  labels: ['COMPARE', 'MOVE', 'RECORD'],
+  todo: ['', todoMove, todoRecord],
+  phase: (st) => ({ check: 0, pop: 1, push: 1, set: 2 } as Partial<Record<SMStep['kind'], number>>)[st.kind],
+})
+
 const last = (a: number[]): number | undefined => a[a.length - 1]
 
 const OPEN: Record<string, string> = { ')': '(', ']': '[', '}': '{' }
@@ -61,25 +71,28 @@ const bruteParens = (s: string) => {
 export function parensModel(s: string): SMModel {
   const { live, steps, rec } = recorder([])
   const cells = [...s]
-  rec({ kind: 'init', line: 2, msg: 'Start with an empty stack. Every opener waits on it, and the newest opener has to be closed first.' })
+  const note = hintTracker()
+  const stk = () => list(live.stack.map((j) => `'${cells[j]}'`))
+  rec({ kind: 'init', line: 2, hints: note({ 2: 'st: []' }), msg: 'Start with an empty stack. Every opener waits on it, and the newest opener has to be closed first.' })
   let valid = true
   for (let i = 0; i < cells.length && valid; i++) {
     const ch = cells[i]
     const need = OPEN[ch]
     rec({
-      kind: 'read', line: 3, i, decision: true, answer: need ? 'closer' : 'opener',
+      kind: 'read', line: 3, i, decision: true, answer: need ? 'closer' : 'opener', hints: note({ 3: `ch: '${ch}'` }, true),
       prompt: `Predict: is '${ch}' an opener (push) or a closer (check the top)?`,
       msg: `Read '${ch}' at index ${i}. ${need ? `It is a closer, so it must pair with the newest opener, which should be '${need}'.` : 'It is an opener, so it waits on the stack.'}`,
     })
     if (!need) {
       live.stack.push(i)
-      rec({ kind: 'push', line: 9, i, pushed: i, msg: `Push '${ch}'. It is now the newest unclosed bracket, so it sits on top.` })
+      rec({ kind: 'push', line: 9, i, pushed: i, hints: note({ 4: 'ch in pairs: False', 9: `st: ${stk()}` }), msg: `Push '${ch}'. It is now the newest unclosed bracket, so it sits on top.` })
       continue
     }
     const top = last(live.stack)
     const fits = top !== undefined && cells[top] === need
     rec({
       kind: 'check', line: 5, i, cmp: top ?? -1, decision: true, answer: fits ? 'pop' : 'fail',
+      hints: note({ 4: 'ch in pairs: True', 5: `not st or st[-1] != pairs[ch]: ${fits ? 'False' : 'True'}` }),
       prompt: `Predict: does '${ch}' pair with the top of the stack?`,
       msg: top === undefined
         ? `'${ch}' is a closer but the stack is empty: nothing is open to close.`
@@ -89,17 +102,17 @@ export function parensModel(s: string): SMModel {
     })
     if (!fits) {
       valid = false
-      rec({ kind: 'fail', line: 6, i, cmp: top ?? -1, msg: 'Return False. No later character can repair a closer that has nothing matching to close.' })
+      rec({ kind: 'fail', line: 6, i, cmp: top ?? -1, hints: note({ 6: 'return: False' }), msg: 'Return False. No later character can repair a closer that has nothing matching to close.' })
       break
     }
     const j = live.stack.pop()!
     live.matched.push(j, i)
-    rec({ kind: 'pop', line: 7, i, popped: j, msg: `Pop '${cells[j]}'. The pair at ${j} and ${i} is closed, so the stack shrinks back to what is still open.` })
+    rec({ kind: 'pop', line: 7, i, popped: j, hints: note({ 7: `st: ${stk()}` }), msg: `Pop '${cells[j]}'. The pair at ${j} and ${i} is closed, so the stack shrinks back to what is still open.` })
   }
   if (valid) {
     valid = live.stack.length === 0
     rec({
-      kind: 'done', line: 10,
+      kind: 'done', line: 10, hints: note({ 10: `return: ${valid ? 'True' : 'False'}` }),
       msg: valid ? 'The stack is empty, so every opener was closed in the right order. Return True.' : `${live.stack.length} opener${live.stack.length === 1 ? ' is' : 's are'} never closed, so the stack is not empty. Return False.`,
     })
   }
@@ -108,6 +121,11 @@ export function parensModel(s: string): SMModel {
   const peaks = steps.map((st) => (peak = Math.max(peak, st.stack.length)))
   return {
     mode: 'parens', cells, nums: [], k: 0, result: valid ? 'valid' : 'invalid', steps,
+    rounds: {
+      labels: ['READ', 'CHECK', 'UPDATE'],
+      todo: ['', 'Check it against the top of the stack.', 'Push or pop to update the stack.'],
+      phase: (st) => ({ read: 0, check: 1, push: 2, pop: 2, fail: 2 } as Partial<Record<SMStep['kind'], number>>)[st.kind],
+    },
     code: [
       'def is_valid(s):',
       "    pairs = {')': '(', ']': '[', '}': '{'}",
@@ -150,11 +168,13 @@ const bruteWarmer = (a: number[]) => a.map((x, i) => {
 /** LC 739: a decreasing stack of indices; the pop gives the wait time. */
 export function tempsModel(a: number[]): SMModel {
   const { live, steps, rec } = recorder(a.map(() => 0))
-  rec({ kind: 'init', line: 2, msg: 'res starts as all zeros (no warmer day yet). The stack will hold the days still waiting, coldest never above the one beneath it.' })
+  const note = hintTracker([3])
+  const rounds = movesRounds('Pop the day or push the new one.', 'Record how long the popped day waited.')
+  rec({ kind: 'init', line: 2, hints: note({ 2: `res: ${list(live.res as number[])}, st: []` }), msg: 'res starts as all zeros (no warmer day yet). The stack will hold the days still waiting, coldest never above the one beneath it.' })
   a.forEach((x, i) => {
     const wouldPop = live.stack.length > 0 && a[last(live.stack)!] < x
     rec({
-      kind: 'read', line: 3, i, decision: true, answer: wouldPop ? 'pop' : 'push',
+      kind: 'read', line: 3, i, decision: true, answer: wouldPop ? 'pop' : 'push', hints: note({ 3: `i: ${i}, x: ${x}` }, true),
       prompt: live.stack.length ? `Predict: is day ${last(live.stack)} colder than ${x}, so it pops?` : `Predict: the stack is empty, so does day ${i} simply push?`,
       msg: `Read day ${i}: ${x}. Every waiting day colder than ${x} has just found its first warmer day.`,
     })
@@ -163,6 +183,7 @@ export function tempsModel(a: number[]): SMModel {
       const pops = top !== undefined && a[top] < x
       rec({
         kind: 'check', line: 4, i, cmp: top ?? -1, decision: true, answer: pops ? 'pop' : 'push',
+        hints: note({ 4: top === undefined ? 'st is empty: False' : `${a[top]} < ${x}: ${pops ? 'True' : 'False'}` }, true),
         prompt: top === undefined ? `Predict: the stack is empty, so does day ${i} simply push?` : `Predict: pop day ${top} or push day ${i}?`,
         msg: top === undefined
           ? 'The stack is empty, so no day is waiting.'
@@ -172,15 +193,15 @@ export function tempsModel(a: number[]): SMModel {
       })
       if (!pops) break
       live.stack.pop()
-      rec({ kind: 'pop', line: 5, i, popped: top, msg: `Pop day ${top}. It is resolved now and never needs to be looked at again.` })
+      rec({ kind: 'pop', line: 5, i, popped: top, hints: note({ 5: `j: ${top}` }), msg: `Pop day ${top}. It is resolved now and never needs to be looked at again.` })
       live.res[top] = i - top
-      rec({ kind: 'set', line: 6, i, popped: top, msg: `res[${top}] = ${i} - ${top} = ${i - top}: day ${top} waits ${i - top} day${i - top === 1 ? '' : 's'}.` })
+      rec({ kind: 'set', line: 6, i, popped: top, hints: note({ 6: `res[${top}]: ${i - top}` }), msg: `res[${top}] = ${i} - ${top} = ${i - top}: day ${top} waits ${i - top} day${i - top === 1 ? '' : 's'}.` })
     }
     live.stack.push(i)
-    rec({ kind: 'push', line: 7, i, pushed: i, msg: `Push day ${i}. It waits for something warmer than ${x}.` })
+    rec({ kind: 'push', line: 7, i, pushed: i, hints: note({ 7: `st: ${list(live.stack)}` }), msg: `Push day ${i}. It waits for something warmer than ${x}.` })
   })
   const left = live.stack.length
-  rec({ kind: 'done', line: 8, msg: left ? `${left} day${left === 1 ? '' : 's'} left on the stack never meet a warmer day, so ${left === 1 ? 'its' : 'their'} res stays 0.` : 'The stack ended empty: every day found a warmer one.' })
+  rec({ kind: 'done', line: 8, hints: note({ 8: `return: ${list(live.res as number[])}` }), msg: left ? `${left} day${left === 1 ? '' : 's'} left on the stack never meet a warmer day, so ${left === 1 ? 'its' : 'their'} res stays 0.` : 'The stack ended empty: every day found a warmer one.' })
   const result = live.res as number[]
   const ok = JSON.stringify(result) === JSON.stringify(bruteWarmer(a))
   const rescan = a.reduce((s, x, i) => {
@@ -188,7 +209,7 @@ export function tempsModel(a: number[]): SMModel {
     return s + (j < 0 ? a.length - 1 - i : j - i)
   }, 0)
   return {
-    mode: 'temps', cells: a.map(String), nums: a, k: 0, result: JSON.stringify(result), steps,
+    mode: 'temps', cells: a.map(String), nums: a, k: 0, result: JSON.stringify(result), steps, rounds,
     code: [
       'def daily_temperatures(a):',
       '    n = len(a)',
@@ -229,11 +250,13 @@ const bruteWindowMax = (a: number[], k: number) =>
 export function windowModel(a: number[], k: number): SMModel {
   const { live, steps, rec } = recorder(a.map(() => null))
   const dq = live.stack
-  rec({ kind: 'init', line: 2, msg: `The deque holds indices of values that could still become a window max (window size k = ${k}). Values stay in decreasing order, so the front is the max.` })
+  const note = hintTracker([3])
+  const out = () => list(live.res.filter((v): v is number => v !== null))
+  rec({ kind: 'init', line: 2, hints: note({ 2: 'dq: [], out: []' }), msg: `The deque holds indices of values that could still become a window max (window size k = ${k}). Values stay in decreasing order, so the front is the max.` })
   a.forEach((x, i) => {
     const lo = Math.max(0, i - k + 1)
     rec({
-      kind: 'read', line: 3, i, decision: true, answer: dq.length && a[last(dq)!] <= x ? 'pop' : 'push',
+      kind: 'read', line: 3, i, decision: true, answer: dq.length && a[last(dq)!] <= x ? 'pop' : 'push', hints: note({ 3: `i: ${i}, x: ${x}` }, true),
       prompt: `Predict: is the back of the deque at most ${x}?`,
       msg: `Read a[${i}] = ${x}. The window is now indices ${lo} to ${i}.`,
     })
@@ -242,6 +265,7 @@ export function windowModel(a: number[], k: number): SMModel {
       const pops = back !== undefined && a[back] <= x
       rec({
         kind: 'check', line: 4, i, cmp: back ?? -1, decision: true, answer: pops ? 'pop' : 'push',
+        hints: note({ 4: back === undefined ? 'dq is empty: False' : `${a[back]} <= ${x}: ${pops ? 'True' : 'False'}` }, true),
         prompt: `Predict: drop the back of the deque or push index ${i}?`,
         msg: back === undefined
           ? 'The deque is empty, so nothing can be dominated.'
@@ -251,27 +275,33 @@ export function windowModel(a: number[], k: number): SMModel {
       })
       if (!pops) break
       dq.pop()
-      rec({ kind: 'pop', line: 5, i, popped: back, popEnd: 'back', msg: `Pop index ${back} from the back; it is dominated by index ${i}.` })
+      rec({ kind: 'pop', line: 5, i, popped: back, popEnd: 'back', hints: note({ 5: `dq: ${list(dq)}` }), msg: `Pop index ${back} from the back; it is dominated by index ${i}.` })
     }
     dq.push(i)
-    rec({ kind: 'push', line: 6, i, pushed: i, msg: `Push index ${i} at the back. Values in the deque now decrease from front to back.` })
-    if (dq[0] <= i - k) {
-      rec({ kind: 'expire', line: 7, i, cmp: dq[0], msg: `The front index ${dq[0]} is at most i - k = ${i - k}, so it has slid out of the window.` })
+    rec({ kind: 'push', line: 6, i, pushed: i, hints: note({ 6: `dq: ${list(dq)}` }), msg: `Push index ${i} at the back. Values in the deque now decrease from front to back.` })
+    const expired = dq[0] <= i - k
+    if (expired) {
+      rec({ kind: 'expire', line: 7, i, cmp: dq[0], hints: note({ 7: `${dq[0]} <= ${i - k}: True` }), msg: `The front index ${dq[0]} is at most i - k = ${i - k}, so it has slid out of the window.` })
       const f = dq.shift()!
-      rec({ kind: 'pop', line: 8, i, popped: f, popEnd: 'front', msg: `Pop index ${f} from the front. Only indices ${lo} to ${i} may stay.` })
+      rec({ kind: 'pop', line: 8, i, popped: f, popEnd: 'front', hints: note({ 8: `dq: ${list(dq)}` }), msg: `Pop index ${f} from the front. Only indices ${lo} to ${i} may stay.` })
     }
     if (i >= k - 1) {
       live.res[i] = a[dq[0]]
-      rec({ kind: 'emit', line: 10, i, cmp: dq[0], msg: `The window is full. Its max is the front: a[${dq[0]}] = ${a[dq[0]]}, appended to the output.` })
+      rec({ kind: 'emit', line: 10, i, cmp: dq[0], hints: note({ ...(expired ? {} : { 7: `${dq[0] ?? ''} <= ${i - k}: False` }), 9: 'i >= k - 1: True', 10: `out: ${out()}` }), msg: `The window is full. Its max is the front: a[${dq[0]}] = ${a[dq[0]]}, appended to the output.` })
     } else {
-      rec({ kind: 'wait', line: 9, i, msg: `Only ${i + 1} of ${k} elements seen, so there is no complete window to report yet.` })
+      rec({ kind: 'wait', line: 9, i, hints: note({ ...(expired ? {} : { 7: `${dq[0] ?? ''} <= ${i - k}: False` }), 9: 'i >= k - 1: False' }), msg: `Only ${i + 1} of ${k} elements seen, so there is no complete window to report yet.` })
     }
   })
-  rec({ kind: 'done', line: 11, msg: `Every window has reported its max: ${a.length - k + 1} outputs from ${a.length} elements.` })
+  rec({ kind: 'done', line: 11, hints: note({ 11: `return: ${out()}` }), msg: `Every window has reported its max: ${a.length - k + 1} outputs from ${a.length} elements.` })
   const result = live.res.filter((v): v is number => v !== null)
   const ok = JSON.stringify(result) === JSON.stringify(bruteWindowMax(a, k))
   return {
     mode: 'window', cells: a.map(String), nums: a, k, result: JSON.stringify(result), steps,
+    rounds: {
+      labels: ['COMPARE', 'BACK', 'EXPIRE', 'FRONT'],
+      todo: ['', 'Pop the back or push the new index.', 'Check whether the front has left the window.', 'Drop the expired front.'],
+      phase: (st) => st.kind === 'pop' && st.popEnd === 'front' ? 3 : ({ check: 0, pop: 1, push: 1, expire: 2 } as Partial<Record<SMStep['kind'], number>>)[st.kind],
+    },
     code: [
       'from collections import deque',
       'def max_sliding_window(a, k):',

@@ -1,5 +1,6 @@
 import type { HashEntry, HashEntryState } from '../../components/visuals/HashTable'
-import { mkStep, program, type DModel, type DStep, type Pair, type Probe } from './model'
+import { hintTracker } from '../hints'
+import { mkStep, program, roundsOf, short, type DModel, type DStep, type Pair, type Probe } from './model'
 
 export type LruOp = { t: 'put'; k: number; v: number } | { t: 'get'; k: number }
 
@@ -69,10 +70,15 @@ export function buildLru(cap: number, ops: LruOp[]): DModel {
   const gets: number[] = []
   const steps: DStep[] = []
 
+  const note = hintTracker()
+  let fresh = false
+  const list = () => `list: ${chain.length ? short(chain.map((p) => p.k), ' > ') : 'empty'}`
   const emit = (
-    line: number, msg: string,
-    o: { focus?: number; mapKey?: number; state?: HashEntryState; lruPtr?: boolean; probe?: Probe } = {},
+    line: number, msg: string, hint: string, extra: Record<number, string> = {},
+    o: { focus?: number; mapKey?: number; state?: HashEntryState; lruPtr?: boolean; probe?: Probe; phase?: number } = {},
   ) => {
+    const hints = note({ ...extra, [line]: hint }, fresh)
+    fresh = false
     const entries: HashEntry[] = [...map].map(([key, value]) => ({ key: String(key), value, state: key === o.mapKey ? o.state : undefined }))
     steps.push(mkStep(line, msg, cur, {
       kind: 'lru', chain: chain.map((p) => ({ ...p })), held: held && { ...held }, map: entries,
@@ -80,18 +86,21 @@ export function buildLru(cap: number, ops: LruOp[]): DModel {
     }, [
       { label: 'SIZE', value: `${map.size} / ${cap}` }, { label: 'GET HITS', value: String(hits) },
       { label: 'GET MISSES', value: String(misses) }, { label: 'EVICTIONS', value: String(evictions) },
-    ]))
+    ], { hints, phase: o.phase }))
   }
   const take = (k: number) => chain.splice(chain.findIndex((p) => p.k === k), 1)[0]
   const pushFront = (k: number) => {
-    emit(P.at.pushSet, `n.prev = head and n.next = ${chain.length ? `node ${chain[0].k}` : 'tail'}: the node knows its place, but the list does not point at it yet.`, { focus: k })
+    emit(P.at.pushSet, `n.prev = head and n.next = ${chain.length ? `node ${chain[0].k}` : 'tail'}: the node knows its place, but the list does not point at it yet.`,
+    `n.next: ${chain.length ? `node ${chain[0].k}` : 'tail'}`, {}, { focus: k, phase: 1 })
     chain.unshift(held!)
     held = null
-    emit(P.at.pushLink, `Node ${k} is now head.next: the most recently used entry sits next to the head.`, { focus: k })
+    emit(P.at.pushLink, `Node ${k} is now head.next: the most recently used entry sits next to the head.`,
+      list(), {}, { focus: k, phase: 2 })
   }
 
-  emit(P.at.link, `Empty cache with capacity ${cap}. The head and tail sentinels point at each other, so no later step has to special-case an empty list.`)
+  emit(P.at.link, `Empty cache with capacity ${cap}. The head and tail sentinels point at each other, so no later step has to special-case an empty list.`, 'head <-> tail')
   for (const op of ops) {
+    fresh = true
     cur = label(op)
     const { k } = op
     const probe = { key: String(k), label: op.t }
@@ -100,41 +109,45 @@ export function buildLru(cap: number, ops: LruOp[]): DModel {
       gets.push(v ?? -1)
       if (v === undefined) {
         misses++
-        emit(P.at.getMiss, `Key ${k} is not in the map, so get returns -1. A miss is not a use: the list order does not change.`, { probe })
+        emit(P.at.getMiss, `Key ${k} is not in the map, so get returns -1. A miss is not a use: the list order does not change.`,
+          'key in map: False, return: -1', {}, { probe })
         continue
       }
       hits++
-      emit(P.at.getNode, `The map jumps straight to node ${k} in O(1), no list walk. It now has to become the most recent.`, { focus: k, mapKey: k, state: 'hit', probe })
+      emit(P.at.getNode, `The map jumps straight to node ${k} in O(1), no list walk. It now has to become the most recent.`,
+        `n: node ${k}`, { [P.at.getMiss]: 'key in map: True' }, { focus: k, mapKey: k, state: 'hit', probe })
       held = take(k)
-      emit(P.at.unlink, `Unlink: the neighbours point at each other, closing the gap in O(1) because the node knows both its prev and next.`, { focus: k })
+      emit(P.at.unlink, `Unlink: the neighbours point at each other, closing the gap in O(1) because the node knows both its prev and next.`,
+        list(), {}, { focus: k, phase: 0 })
       pushFront(k)
-      emit(P.at.getRet, `Return ${v}. Reading a key made it the newest, so it is the last to be evicted.`, { focus: k })
+      emit(P.at.getRet, `Return ${v}. Reading a key made it the newest, so it is the last to be evicted.`, `return: ${v}`, {}, { focus: k })
       continue
     }
     const has = map.has(k)
     emit(P.at.putHas, has
       ? `Key ${k} already exists: update it in place and count it as a use. The size will not change, so nothing is evicted.`
-      : `Key ${k} is new, so the cache may be full.`, { mapKey: has ? k : undefined, state: 'hit', probe })
+      : `Key ${k} is new, so the cache may be full.`, `key in map: ${has ? 'True' : 'False'}`, {}, { mapKey: has ? k : undefined, state: 'hit', probe })
     if (has) {
       held = take(k)
-      emit(P.at.putOld, `Unlink the old node for ${k}. A fresh node with the new value replaces it.`, { focus: k })
+      emit(P.at.putOld, `Unlink the old node for ${k}. A fresh node with the new value replaces it.`, list(), {}, { focus: k })
     } else {
       const full = map.size === cap
-      emit(P.at.putFull, full ? `The map holds ${map.size} = capacity keys, so one must go.` : `The map holds ${map.size} of ${cap} keys: there is room, nothing is evicted.`)
+      emit(P.at.putFull, full ? `The map holds ${map.size} = capacity keys, so one must go.` : `The map holds ${map.size} of ${cap} keys: there is room, nothing is evicted.`,
+        `${map.size} == ${cap}: ${full ? 'True' : 'False'}`)
       if (full) {
         const lru = chain[chain.length - 1]
-        emit(P.at.putLru, `tail.prev is the least recently used entry: key ${lru.k}. The list order makes it findable in O(1).`, { focus: lru.k, lruPtr: true })
+        emit(P.at.putLru, `tail.prev is the least recently used entry: key ${lru.k}. The list order makes it findable in O(1).`, `lru: node ${lru.k}`, {}, { focus: lru.k, lruPtr: true })
         held = chain.pop()!
-        emit(P.at.putEvict, `Unlink node ${lru.k} from the list. The map still points at it.`, { focus: lru.k, mapKey: lru.k, state: 'evicted' })
+        emit(P.at.putEvict, `Unlink node ${lru.k} from the list. The map still points at it.`, list(), {}, { focus: lru.k, mapKey: lru.k, state: 'evicted' })
         map.delete(lru.k)
         held = null
         evictions++
-        emit(P.at.putDel, `Delete ${lru.k} from the map too. Both structures must lose the key together, or the map keeps a dangling node.`)
+        emit(P.at.putDel, `Delete ${lru.k} from the map too. Both structures must lose the key together, or the map keeps a dangling node.`, `map keys: ${short([...map.keys()])}`)
       }
     }
     held = { k, v: op.v }
     map.set(k, op.v)
-    emit(P.at.putNew, `Create the node for ${k}: ${op.v} and point the map at it.`, { focus: k, mapKey: k, state: 'new' })
+    emit(P.at.putNew, `Create the node for ${k}: ${op.v} and point the map at it.`, `n: Node(${k}, ${op.v})`, {}, { focus: k, mapKey: k, state: 'new', phase: 0 })
     pushFront(k)
   }
 
@@ -144,6 +157,7 @@ export function buildLru(cap: number, ops: LruOp[]): DModel {
     && [...map].every(([k, v]) => chain.some((p) => p.k === k && p.v === v)) && map.size === chain.length
   return {
     steps, code: P.code, fileName: 'lru_cache.py',
+    rounds: roundsOf(['TAKE NODE', 'POINT', 'LINK IN'], ['', 'Point the node at its new neighbours.', 'Make the neighbours point back at it.']),
     problem: `LC 146: capacity ${cap}: ${ops.map(label).join(', ')}`,
     status: (s) => ({ label: s.op || 'start', invariant: 'List order = recency (head side newest). Map and list always hold the same keys.' }),
     stats: (i) => steps[i].tiles,

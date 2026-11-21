@@ -65,4 +65,29 @@ describe('dp-1d', () => {
       expect(coinBrute(coins, amount)).toBe(d[amount])
     }
   })
+
+  it('hint spot checks', () => {
+    const r = robberModel(0).steps
+    expect(r[0].hints?.[1]).toBe('dp[0]: 0')
+    // loop for house 1 (x=2), then skip, take, write
+    expect(r[1].hints).toEqual({ 1: 'dp[0]: 0', 2: 'i: 1' })
+    expect(r[4].hints?.[5]).toBe('dp[1]: 2')
+    expect(r[4].hints?.[3]).toBe('skip: 0')
+    expect(r[r.length - 1].hints).toEqual({ 1: 'dp[0]: 0', 6: 'return: 12' })
+    const c = coinModel(0, 0).steps
+    // amount 1: coin 1 fits, coin 3 and 4 are too big
+    expect(c[2].hints).toMatchObject({ 3: 'a: 1', 4: 'c: 1', 5: 'c <= a: True', 6: 'dp[1]: 1' })
+    expect(c[3].hints).toMatchObject({ 4: 'c: 3', 5: 'c <= a: False' })
+    expect(c[3].hints?.[6]).toBeUndefined()
+    const l = lisModel(0).steps
+    // i=1 (9) vs j=0 (10)
+    expect(l[3].hints).toMatchObject({ 2: 'i: 1', 3: 'j: 0', 4: '10 < 9: False' })
+  })
+
+  it('round phases', () => {
+    const phases = (m: { steps: DPStep[], rounds?: { phase: (s: DPStep) => number | undefined } }) => m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases(robberModel(0)).slice(0, 9)).toEqual([undefined, 0, 1, 2, 3, 0, 1, 2, 3])
+    expect(phases(coinModel(0, 0)).slice(0, 8)).toEqual([undefined, 0, 1, 2, 3, 0, 1, 2])
+    expect(phases(lisModel(0)).slice(0, 7)).toEqual([undefined, 0, 0, 1, 0, 1, 2])
+  })
 })

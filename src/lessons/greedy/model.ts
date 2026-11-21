@@ -1,5 +1,11 @@
 import type { BarState } from '../../components/visuals/Timeline'
-import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+
+const roundSpec = <S extends TraceStep & { line: number }>(labels: string[], todo: string[], map: Record<number, number>): RoundSpec<S> => ({
+  labels, todo, phase: (s) => map[s.line],
+})
+const short = (xs: (string | number)[], n = 6) => xs.slice(0, n).join(', ') + (xs.length > n ? ', ...' : '')
 
 const base = { decision: false, answer: null, prompt: '' }
 const LEGEND_ARRAY: LessonModel['legend'] = [
@@ -58,38 +64,40 @@ export function intervalModel(preset: number, input?: Interval[]): IntervalModel
   const push = (line: number, msg: string, extra: Partial<IntervalStep> = {}, end: number | null = null) =>
     steps.push({ ...base, view: 'intervals', line, msg, states: [...states], end, ...extra })
 
+  const note = hintTracker([1, 2])
   let end = -Infinity
   let keep = 0
   let lastKept = ''
-  push(1, `Sort by end time: ${items.map((x) => x.id).join(', ')}. The interval that finishes first leaves the most room for everything after it.`)
-  push(2, 'Nothing is kept yet, so end is minus infinity and the first interval always fits.')
+  push(1, `Sort by end time: ${items.map((x) => x.id).join(', ')}. The interval that finishes first leaves the most room for everything after it.`, { hints: note({ 1: `order: ${short(items.map((x) => x.id))}` }) })
+  push(2, 'Nothing is kept yet, so end is minus infinity and the first interval always fits.', { hints: note({ 2: 'end: -inf, keep: 0' }) })
   items.forEach((it, k) => {
     states[k] = 'conflict'
-    push(3, `Next by end time: ${it.id} [${it.start}, ${it.end}].`, {}, keep ? end : null)
+    push(3, `Next by end time: ${it.id} [${it.start}, ${it.end}].`, { hints: note({ 3: `(s, e): (${it.start}, ${it.end})` }, true) }, keep ? end : null)
     const fits = it.start >= end
     if (fits) {
       push(4, keep
         ? `${it.id} starts at ${it.start}, not before end = ${end}, so it does not overlap ${lastKept}. Touching at a single point is allowed.`
         : `${it.id} fits: no interval is kept yet.`,
-      { decision: true, answer: 'keep', prompt: `Does ${it.id} start at or after end?` }, keep ? end : null)
+      { decision: true, answer: 'keep', prompt: `Does ${it.id} start at or after end?`, hints: note({ 4: 's >= end: True' }) }, keep ? end : null)
       states[k] = 'chosen'
       keep++
       lastKept = it.id
-      push(5, `Keep ${it.id}: keep = ${keep}.`, {}, keep > 1 ? end : null)
+      push(5, `Keep ${it.id}: keep = ${keep}.`, { hints: note({ 5: `keep: ${keep}` }) }, keep > 1 ? end : null)
       end = it.end
-      push(6, `end = ${end}. Of all intervals still compatible, ${it.id} finishes first, so any other choice would only block more of the timeline.`, {}, end)
+      push(6, `end = ${end}. Of all intervals still compatible, ${it.id} finishes first, so any other choice would only block more of the timeline.`, { hints: note({ 6: `end: ${end}` }) }, end)
     } else {
       states[k] = 'removed'
       push(4, `${it.id} starts at ${it.start}, before end = ${end}, so it overlaps ${lastKept}. It ends at ${it.end}, no earlier than ${lastKept}, so swapping it in could never free room. Remove it.`,
-        { decision: true, answer: 'skip', prompt: `Does ${it.id} start at or after end?` }, end)
+        { decision: true, answer: 'skip', prompt: `Does ${it.id} start at or after end?`, hints: note({ 4: 's >= end: False' }) }, end)
     }
   })
-  push(7, `Keep ${keep} of ${n}, so remove ${n - keep}. Each skipped interval overlapped a kept one that finishes no later.`, {}, keep ? end : null)
+  push(7, `Keep ${keep} of ${n}, so remove ${n - keep}. Each skipped interval overlapped a kept one that finishes no later.`, { hints: note({ 7: `return: ${keep}` }, true) }, keep ? end : null)
 
   const brute = bruteMaxKeep(items.map((x): Interval => [x.start, x.end]))
   const count = (i: number, s: BarState) => steps[i].states.filter((x) => x === s).length
   return {
     view: 'intervals', items, steps,
+    rounds: roundSpec<IntervalStep>(['NEXT', 'CHECK', 'KEEP'], ['', 'Check whether it overlaps the last kept interval.', 'Keep it and move end.'], { 3: 0, 4: 1, 5: 2, 6: 2 }),
     code: [
       'def max_non_overlapping(intervals):',
       '    intervals.sort(key=lambda x: x[1])      # earliest end first',
@@ -165,18 +173,19 @@ export function jumpModel(preset: number, input?: number[]): JumpModel {
   const push = (line: number, msg: string, s: Pick<JumpStep, 'i' | 'reach' | 'applied'> & Partial<JumpStep>) =>
     steps.push({ ...base, view: 'jump', line, msg, stuck: false, finished: false, ...s })
 
+  const note = hintTracker()
   let reach = 0
-  push(1, 'reach = 0: before looking at anything, only index 0 is certain.', { i: -1, reach, applied: 0 })
+  push(1, 'reach = 0: before looking at anything, only index 0 is certain.', { i: -1, reach, applied: 0, hints: note({ 1: 'reach: 0' }) })
   let result = true
   for (let i = 0; i < n; i++) {
-    push(2, `Visit index ${i}, which allows a jump of up to ${nums[i]}.`, { i, reach, applied: i })
+    push(2, `Visit index ${i}, which allows a jump of up to ${nums[i]}.`, { i, reach, applied: i, hints: note({ 2: `i, jump: ${i}, ${nums[i]}` }, true) })
     const stuck = i > reach
     push(3, stuck
       ? `Index ${i} is past reach ${reach}: every earlier cell was reachable only up to ${reach}, so nothing can land here.`
       : `Index ${i} is within reach ${reach}, so it can be stood on.`,
-    { i, reach, applied: i, decision: true, answer: stuck ? 'stuck' : 'go', prompt: `Is index ${i} beyond reach?` })
+    { i, reach, applied: i, decision: true, answer: stuck ? 'stuck' : 'go', prompt: `Is index ${i} beyond reach?`, hints: note({ 3: `i > reach: ${stuck ? 'True' : 'False'}` }) })
     if (stuck) {
-      push(4, `Return False: the cells after ${reach} are cut off, including the last index ${n - 1}.`, { i, reach, applied: i, stuck: true, finished: true })
+      push(4, `Return False: the cells after ${reach} are cut off, including the last index ${n - 1}.`, { i, reach, applied: i, stuck: true, finished: true, hints: note({ 4: 'return: False' }) })
       result = false
       break
     }
@@ -184,14 +193,15 @@ export function jumpModel(preset: number, input?: number[]): JumpModel {
     push(5, next > reach
       ? `From ${i} you can get as far as ${i} + ${nums[i]} = ${i + nums[i]}, beating ${reach}. Every cell up to ${next} is reachable, because each shorter jump is allowed too.`
       : `From ${i} you can only get to ${i + nums[i]}, which does not beat reach ${reach}, so reach stays.`,
-    { i, reach: next, applied: i + 1 })
+    { i, reach: next, applied: i + 1, hints: note({ 5: `reach: ${next}` }) })
     reach = next
   }
-  if (result) push(6, `The loop finished without being stranded, so index ${n - 1} is reachable (reach = ${reach}).`, { i: n - 1, reach, applied: n, finished: true })
+  if (result) push(6, `The loop finished without being stranded, so index ${n - 1} is reachable (reach = ${reach}).`, { i: n - 1, reach, applied: n, finished: true, hints: note({ 6: 'return: True' }, true) })
 
   const brute = bruteCanJump(nums)
   return {
     view: 'jump', nums, steps,
+    rounds: roundSpec<JumpStep>(['VISIT', 'CHECK', 'UPDATE'], ['', 'Check whether this index is past reach.', 'Extend reach with this jump.'], { 2: 0, 3: 1, 5: 2 }),
     code: [
       'def can_jump(nums):',
       '    reach = 0',
@@ -273,43 +283,45 @@ export function gasModel(preset: number, input?: { gas: number[]; cost: number[]
   const n = gas.length
   const steps: GasStep[] = []
   const tanks: (number | null)[] = gas.map(() => null)
+  const note = hintTracker()
   let total = 0, tank = 0, start = 0
   const push = (line: number, msg: string, i: number, extra: Partial<GasStep> = {}) =>
     steps.push({ ...base, view: 'gas', line, msg, i, start, tank, total, tanks: [...tanks], failed: false, finished: false, ...extra })
 
-  push(1, 'total, tank and start all begin at 0. total measures the whole lap, tank only the current attempt.', -1)
+  push(1, 'total, tank and start all begin at 0. total measures the whole lap, tank only the current attempt.', -1, { hints: note({ 1: 'total, tank, start: 0, 0, 0' }) })
   for (let i = 0; i < n; i++) {
     const gain = gas[i] - cost[i]
-    push(2, `Visit station ${i}.`, i)
-    push(3, `gain = ${gas[i]} - ${cost[i]} = ${gain}: fuel taken here minus fuel needed to reach the next station.`, i)
+    push(2, `Visit station ${i}.`, i, { hints: note({ 2: `i: ${i}` }, true) })
+    push(3, `gain = ${gas[i]} - ${cost[i]} = ${gain}: fuel taken here minus fuel needed to reach the next station.`, i, { hints: note({ 3: `gain: ${gain}` }) })
     total += gain
-    push(4, `total = ${total}. This ignores restarts, because a full lap needs the sum over every station to be at least 0.`, i)
+    push(4, `total = ${total}. This ignores restarts, because a full lap needs the sum over every station to be at least 0.`, i, { hints: note({ 4: `total: ${total}` }) })
     tank += gain
     tanks[i] = tank
     const fail = tank < 0
-    push(5, `tank = ${tank} after driving the leg from ${start} to station ${i + 1}.`, i)
+    push(5, `tank = ${tank} after driving the leg from ${start} to station ${i + 1}.`, i, { hints: note({ 5: `tank: ${tank}` }) })
     push(6, fail
       ? `tank is below 0: the car cannot leave station ${i}. No start between ${start} and ${i} works either, since each of them reaches ${i} with less fuel than the run from ${start}.`
       : `tank is not negative, so the run from ${start} still works.`,
-    i, { decision: true, answer: fail ? 'restart' : 'continue', prompt: `Is the tank below 0 at station ${i}?`, failed: fail })
+    i, { decision: true, answer: fail ? 'restart' : 'continue', prompt: `Is the tank below 0 at station ${i}?`, failed: fail, hints: note({ 6: `tank < 0: ${fail ? 'True' : 'False'}` }) })
     if (fail) {
       const from = start
       start = i + 1
-      push(7, `Rule out stations ${from} to ${i}: start = ${start}.`, i, { failed: true })
+      push(7, `Rule out stations ${from} to ${i}: start = ${start}.`, i, { failed: true, hints: note({ 7: `start: ${start}` }) })
       tank = 0
-      push(8, 'Begin a fresh attempt with an empty tank.', i)
+      push(8, 'Begin a fresh attempt with an empty tank.', i, { hints: note({ 8: 'tank: 0' }) })
     }
   }
   const result = total >= 0 ? start : -1
   push(9, result >= 0
     ? `total = ${total} is not negative, so start = ${result}. The run from ${result} to the end never dips below 0, and the surplus covers the stretch before it that failed.`
     : `total = ${total} is negative: the whole circuit burns more fuel than it supplies, so no start can work.`,
-  n - 1, { finished: true })
+  n - 1, { finished: true, hints: note({ 9: `return: ${result}` }, true) })
 
   const brute = bruteGas(gas, cost)
   const ok = (brute === -1) === (result === -1) && (result === -1 || bruteGas(gas.slice(result).concat(gas.slice(0, result)), cost.slice(result).concat(cost.slice(0, result))) === 0)
   return {
     view: 'gas', gas, cost, result, steps,
+    rounds: roundSpec<GasStep>(['VISIT', 'GAIN', 'ADD', 'CHECK'], ['', 'Work out fuel gained minus fuel needed.', 'Add the gain to total and tank.', 'Restart if the tank went negative.'], { 2: 0, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 3 }),
     code: [
       'def can_complete_circuit(gas, cost):',
       '    total = tank = start = 0',

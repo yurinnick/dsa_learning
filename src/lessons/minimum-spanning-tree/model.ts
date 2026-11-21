@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Algo = 'kruskal' | 'prim'
 
@@ -87,6 +88,22 @@ const verdict = (n: number, result: number, edgesUsed: number) =>
     ? `The tree has ${edgesUsed} edges and total weight ${result}.`
     : `Only ${edgesUsed} of the ${n - 1} edges needed were found: the graph is not connected, so no spanning tree exists.`
 
+/** Shortens a long list to its first few items plus an ellipsis. */
+const brief = (items: string[], max = 4) => (items.length > max ? [...items.slice(0, max), '…'] : items).join(', ')
+
+export const ROUNDS: Record<Algo, RoundSpec<MStep>> = {
+  kruskal: {
+    labels: ['TAKE', 'FIND', 'DECIDE', 'KEEP'],
+    todo: ['', 'Find the root of each end.', 'Skip it on a cycle, otherwise union the sets.', 'Count the edge and add its weight.'],
+    phase: (s) => ({ consider: 0, find: 1, skip: 2, union: 2, add: 3 } as Record<string, number>)[s.kind],
+  },
+  prim: {
+    labels: ['POP', 'CHECK', 'EXPAND'],
+    todo: ['', 'Skip it if its node is already in the tree, otherwise keep it.', 'Push the new node\'s edges.'],
+    phase: (s) => (s.kind === 'push' && s.line === 6 ? undefined : ({ pop: 0, skip: 1, add: 1, push: 2 } as Record<string, number>)[s.kind]),
+  },
+}
+
 const KRUSKAL_CODE = [
   'def kruskal(n, edges):',
   '    parent = list(range(n))',
@@ -144,7 +161,7 @@ function describe(algo: Algo, g: Graph, edges: Edge[], steps: MStep[], result: n
     ]
   }
   return {
-    steps, algo, graph: g, edges, result, stats, code: algo === 'kruskal' ? KRUSKAL_CODE : PRIM_CODE,
+    steps, algo, graph: g, edges, result, stats, rounds: ROUNDS[algo], code: algo === 'kruskal' ? KRUSKAL_CODE : PRIM_CODE,
     fileName: algo === 'kruskal' ? 'kruskal.py' : 'prim.py',
     problem: `Weighted graph with ${n} node${n === 1 ? '' : 's'} and ${edges.length} edge${edges.length === 1 ? '' : 's'}, find a minimum spanning tree`,
     legend: algo === 'kruskal' ? LEGEND_KRUSKAL : LEGEND_PRIM,
@@ -177,16 +194,18 @@ export function kruskalModel(g: Graph): MstModel {
   const rejected: number[] = []
   let total = 0
   const steps: MStep[] = []
+  const note = hintTracker([5])
+  const eName = (i: number) => `${edgeName(edges[i])}(${edges[i].w})`
   const at = (o: Pick<MStep, 'kind' | 'line' | 'msg'> & Partial<MStep>) =>
     steps.push({ ...blank(), ...o, accepted: accepted.slice(), rejected: rejected.slice(), parent: parent.slice(), total })
 
-  at({ kind: 'init', line: 1, msg: `Every node starts as its own set: parent[i] = i, so ${n} separate set${n === 1 ? '' : 's'}.` })
-  at({ kind: 'sort', line: 5, msg: edges.length ? `Sort the edges by weight: ${edges.map((e) => `${edgeName(e)} (${e.w})`).join(', ')}. Cheapest first is what makes greedy safe.` : 'There are no edges to sort.' })
+  at({ kind: 'init', line: 1, msg: `Every node starts as its own set: parent[i] = i, so ${n} separate set${n === 1 ? '' : 's'}.`, hints: note({ 1: `parent: [${brief(parent.map(String), 6)}]` }) })
+  at({ kind: 'sort', line: 5, msg: edges.length ? `Sort the edges by weight: ${edges.map((e) => `${edgeName(e)} (${e.w})`).join(', ')}. Cheapest first is what makes greedy safe.` : 'There are no edges to sort.', hints: note({ 5: `edges: ${brief(edges.map((_, i) => eName(i)), 3) || 'none'}` }) })
   let broke = false
   for (let i = 0; i < edges.length && !broke; i++) {
     const e = edges[i]
     const nm = edgeName(e)
-    at({ kind: 'consider', line: 7, edge: i, msg: `Next cheapest edge: ${nm}, weight ${e.w}.` })
+    at({ kind: 'consider', line: 7, edge: i, msg: `Next cheapest edge: ${nm}, weight ${e.w}.`, hints: note({ 7: `w: ${e.w}, a: ${nodeName(e.a)}, b: ${nodeName(e.b)}` }, true) })
     const ra = find(e.a)
     const rb = find(e.b)
     const same = ra === rb
@@ -196,25 +215,26 @@ export function kruskalModel(g: Graph): MstModel {
       msg: same
         ? `find(${nodeName(e.a)}) = ${nodeName(ra)} and find(${nodeName(e.b)}) = ${nodeName(rb)}: the same root, so ${nodeName(e.a)} and ${nodeName(e.b)} are already connected.`
         : `find(${nodeName(e.a)}) = ${nodeName(ra)} and find(${nodeName(e.b)}) = ${nodeName(rb)}: different roots, so ${nm} joins two separate sets.`,
+      hints: note({ 8: `ra: ${nodeName(ra)}, rb: ${nodeName(rb)}` }),
     })
     if (same) {
       rejected.push(i)
-      at({ kind: 'skip', line: 9, edge: i, msg: `Skip ${nm}: adding it would close a cycle, and the cheaper edges already connect these nodes.` })
+      at({ kind: 'skip', line: 9, edge: i, msg: `Skip ${nm}: adding it would close a cycle, and the cheaper edges already connect these nodes.`, hints: note({ 9: 'ra == rb: True' }) })
       continue
     }
     parent[ra] = rb
-    at({ kind: 'union', line: 10, edge: i, changed: ra, msg: `Union: parent[${nodeName(ra)}] = ${nodeName(rb)}. The two sets are now one.` })
+    at({ kind: 'union', line: 10, edge: i, changed: ra, msg: `Union: parent[${nodeName(ra)}] = ${nodeName(rb)}. The two sets are now one.`, hints: note({ 9: 'ra == rb: False', 10: `parent[${nodeName(ra)}]: ${nodeName(rb)}` }) })
     accepted.push(i)
     total += e.w
-    at({ kind: 'add', line: 11, edge: i, msg: `Keep ${nm}: total becomes ${total} with ${accepted.length} of ${n - 1} edges.` })
+    at({ kind: 'add', line: 11, edge: i, msg: `Keep ${nm}: total becomes ${total} with ${accepted.length} of ${n - 1} edges.`, hints: note({ 11: `total: ${total}, used: ${accepted.length}` }) })
     if (accepted.length === n - 1) {
       broke = true
-      at({ kind: 'break', line: 12, msg: i < edges.length - 1 ? `${n - 1} edges connect all ${n} nodes, so stop. The ${edges.length - 1 - i} remaining edge${edges.length - 1 - i === 1 ? '' : 's'} could only add cycles.` : `${n - 1} edges connect all ${n} nodes.` })
+      at({ kind: 'break', line: 12, msg: i < edges.length - 1 ? `${n - 1} edges connect all ${n} nodes, so stop. The ${edges.length - 1 - i} remaining edge${edges.length - 1 - i === 1 ? '' : 's'} could only add cycles.` : `${n - 1} edges connect all ${n} nodes.`, hints: note({ 12: `used == ${n - 1}: True` }) })
     }
   }
   const result = accepted.length === n - 1 ? total : -1
   const sets = parent.filter((p, k) => p === k).length
-  at({ kind: 'done', line: 13, msg: result >= 0 ? verdict(n, result, accepted.length) : `${verdict(n, result, accepted.length)} ${sets} sets remain.` })
+  at({ kind: 'done', line: 13, msg: result >= 0 ? verdict(n, result, accepted.length) : `${verdict(n, result, accepted.length)} ${sets} sets remain.`, hints: note({ 13: `return: ${result}` }, true) })
   return describe('kruskal', g, edges, steps, result, bruteForceMst(n, edges))
 }
 
@@ -231,6 +251,7 @@ export function primModel(g: Graph, start = 0): MstModel {
   const rejected: number[] = []
   let total = 0
   const steps: MStep[] = []
+  const note = hintTracker()
   const at = (o: Pick<MStep, 'kind' | 'line' | 'msg'> & Partial<MStep>) =>
     steps.push({
       ...blank(), ...o, accepted: accepted.slice(), rejected: rejected.slice(), inTree: [...seen], heap: heap.slice(), total,
@@ -241,14 +262,15 @@ export function primModel(g: Graph, start = 0): MstModel {
     heap = [...heap, ...fresh].sort(cmp)
     const last = fresh.length ? label(fresh[fresh.length - 1]) : ''
     at({
-      kind: 'push', line, joined: u, op: last ? { type: 'push', id: last } : undefined,
+      kind: 'push', line, joined: u,
+      hints: note({ 5: fresh.length ? `pushed: ${brief(fresh.map((h) => `${label(h)}(${edges[h.edge].w})`), 3)}` : 'pushed: none', [line]: `heap size: ${heap.length}` }), op: last ? { type: 'push', id: last } : undefined,
       msg: fresh.length
         ? `Push the edges from ${nodeName(u)} to nodes outside the tree: ${fresh.map((h) => `${label(h)} (${edges[h.edge].w})`).join(', ')}.`
         : `${nodeName(u)} has no edges to nodes outside the tree, so nothing is pushed.`,
     })
   }
 
-  at({ kind: 'init', line: 1, joined: start, msg: `The tree starts as just node ${nodeName(start)}.` })
+  at({ kind: 'init', line: 1, joined: start, msg: `The tree starts as just node ${nodeName(start)}.`, hints: note({ 1: `seen: {${nodeName(start)}}`, 2: 'heap: []' }) })
   expand(start, 6)
   while (heap.length) {
     const top = heap[0]
@@ -260,21 +282,22 @@ export function primModel(g: Graph, start = 0): MstModel {
       kind: 'pop', line: 9, edge: top.edge, decision: next.length > 0, answer: label(top),
       prompt: `Predict: which edge leaves the heap first?`, op: { type: 'pop', id: label(top) },
       msg: `Pop ${label(top)}, weight ${e.w}: the cheapest edge that may leave the tree.`,
+      hints: note({ 9: `w: ${e.w}, u: ${nodeName(top.from)}, v: ${nodeName(top.to)}` }, true),
     })
     if (stale) {
       rejected.push(top.edge)
-      at({ kind: 'skip', line: 10, edge: top.edge, msg: `${nodeName(top.to)} joined the tree after this edge was pushed, so ${label(top)} would close a cycle. Skip it.` })
+      at({ kind: 'skip', line: 10, edge: top.edge, msg: `${nodeName(top.to)} joined the tree after this edge was pushed, so ${label(top)} would close a cycle. Skip it.`, hints: note({ 10: 'v in seen: True' }) })
       continue
     }
     seen.add(top.to)
     accepted.push(top.edge)
     total += e.w
-    at({ kind: 'add', line: 11, edge: top.edge, joined: top.to, msg: `${nodeName(top.to)} was outside the tree, so ${label(top)} is the cheapest way to reach it. Total becomes ${total}.` })
+    at({ kind: 'add', line: 11, edge: top.edge, joined: top.to, msg: `${nodeName(top.to)} was outside the tree, so ${label(top)} is the cheapest way to reach it. Total becomes ${total}.`, hints: note({ 10: 'v in seen: False', 11: `total: ${total}, used: ${accepted.length}` }) })
     expand(top.to, 12)
   }
   const result = seen.size === n ? total : -1
   at({
-    kind: 'done', line: 13,
+    kind: 'done', line: 13, hints: note({ 13: `return: ${result}` }, true),
     msg: result >= 0 ? `The heap is empty and all ${n} nodes are in the tree. ${verdict(n, result, accepted.length)}`
       : `The heap is empty but only ${seen.size} of ${n} nodes are reachable from ${nodeName(start)}. ${verdict(n, result, accepted.length)}`,
   })
@@ -304,7 +327,7 @@ export const GRAPHS: { label: string; graph: Graph }[] = [
       edges: [[0, 1, 1], [1, 2, 2], [0, 2, 3], [3, 4, 4], [4, 5, 1], [3, 5, 5]],
     },
   },
-  { label: 'Single node', graph: { pos: [[280, 180]], edges: [] } },
+  { label: 'Single edge', graph: { pos: [[160, 180], [400, 180]], edges: [[0, 1, 4]] } },
 ]
 
 export const presetLabels = GRAPHS.map((g) => g.label)

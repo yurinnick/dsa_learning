@@ -1,4 +1,5 @@
-import { fmt, mkStep, program, type DModel, type DStep } from './model'
+import { hintTracker } from '../hints'
+import { fmt, mkStep, program, roundsOf, short, type DModel, type DStep } from './model'
 
 export type MinOp = { t: 'push'; v: number } | { t: 'pop' } | { t: 'top' } | { t: 'min' }
 
@@ -36,7 +37,11 @@ export function buildMinStack(ops: MinOp[]): DModel {
   const answers: number[] = []
   const steps: DStep[] = []
   let cur = ''
-  const emit = (line: number, msg: string, o: { fresh?: boolean; pop?: number } = {}) => {
+  const note = hintTracker()
+  let fresh = false
+  const emit = (line: number, msg: string, hint: string, extra: Record<number, string> = {}, o: { fresh?: boolean; pop?: number; phase?: number } = {}) => {
+    const hints = note({ ...extra, [line]: hint }, fresh)
+    fresh = false
     const top = stack[stack.length - 1]
     steps.push(mkStep(line, msg, cur, {
       kind: 'min', stack: stack.map((s) => ({ ...s })), fresh: !!o.fresh,
@@ -45,31 +50,33 @@ export function buildMinStack(ops: MinOp[]): DModel {
       { label: 'SIZE', value: String(stack.length) },
       { label: 'MIN', value: top ? String(top.low) : '-' },
       { label: 'TOP', value: top ? String(top.v) : '-' },
-    ]))
+    ], { hints, phase: o.phase }))
   }
 
-  emit(P.at.stack, 'Empty stack. Every slot will carry its own copy of the running minimum, so the minimum never needs a scan.')
+  emit(P.at.stack, 'Empty stack. Every slot will carry its own copy of the running minimum, so the minimum never needs a scan.', 'stack: []')
+  const pairs = () => `stack: ${stack.length ? short(stack.map((s) => `(${s.v},${s.low})`)) : '[]'}`
   for (const op of ops) {
+    fresh = true
     cur = label(op)
     const top = stack[stack.length - 1]
     if (op.t === 'push') {
       const low = top ? Math.min(op.v, top.low) : op.v
       emit(P.at.low, top
         ? `Compare ${op.v} with the minimum below it (${top.low}). The new minimum is ${low}${low === top.low ? ': the old one still wins' : ': the new value takes over'}.`
-        : `The stack is empty, so ${op.v} is the minimum of the only element.`)
+        : `The stack is empty, so ${op.v} is the minimum of the only element.`, `low: ${low}`, {}, { phase: 0 })
       stack.push({ v: op.v, low })
-      emit(P.at.append, `Store the pair (${op.v}, ${low}). While this slot exists, the minimum of the stack is ${low}.`, { fresh: true })
+      emit(P.at.append, `Store the pair (${op.v}, ${low}). While this slot exists, the minimum of the stack is ${low}.`, pairs(), {}, { fresh: true, phase: 1 })
     } else if (op.t === 'pop') {
       const gone = stack.pop()!
       emit(P.at.pop, stack.length
         ? `Pop ${gone.v}. The slot below still holds its own minimum ${stack[stack.length - 1].low}, so the minimum is restored with no recomputation.`
-        : `Pop ${gone.v}. The stack is empty again.`, { pop: gone.v })
+        : `Pop ${gone.v}. The stack is empty again.`, pairs(), {}, { pop: gone.v })
     } else if (op.t === 'top') {
       answers.push(top.v)
-      emit(P.at.top, `top() returns the value half of the top pair: ${top.v}.`)
+      emit(P.at.top, `top() returns the value half of the top pair: ${top.v}.`, `return: ${top.v}`)
     } else {
       answers.push(top.low)
-      emit(P.at.min, `getMin() reads the second half of the top pair: ${top.low}. It is O(1) because the top slot already summarises everything below it.`)
+      emit(P.at.min, `getMin() reads the second half of the top pair: ${top.low}. It is O(1) because the top slot already summarises everything below it.`, `return: ${top.low}`)
     }
   }
 
@@ -77,6 +84,7 @@ export function buildMinStack(ops: MinOp[]): DModel {
   const ok = JSON.stringify(answers) === JSON.stringify(want.answers) && JSON.stringify(stack.map((s) => s.v)) === JSON.stringify(want.vals)
   return {
     steps, code: P.code, fileName: 'min_stack.py',
+    rounds: roundsOf(['COMPARE', 'STORE'], ['', 'Store the value with that minimum.']),
     problem: `LC 155 (extra classic pairing): ${ops.map(label).join(', ')}`,
     status: (s) => ({ label: s.op || 'start', invariant: 'Slot i stores min(values[0..i]). Slots are only added or removed at the top.' }),
     stats: (i) => steps[i].tiles,

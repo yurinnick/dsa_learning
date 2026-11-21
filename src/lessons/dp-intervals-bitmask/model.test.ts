@@ -92,3 +92,53 @@ describe('house robber III', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const phases = (m: { steps: { kind: string }[]; rounds?: { phase: (s: any) => number | undefined } }) =>
+    m.steps.map((s) => m.rounds!.phase(s))
+  const firstTwoRounds = (ph: (number | undefined)[]) => {
+    const rounds: number[][] = []
+    for (const p of ph) {
+      if (p === undefined) continue
+      if (p === 0 || rounds.length === 0) rounds.push([])
+      rounds[rounds.length - 1].push(p)
+    }
+    return rounds.slice(0, 2)
+  }
+
+  it('burst: hints on interval, try and settle steps', () => {
+    const m = burstModel(0)
+    const iv = m.steps.find((s) => s.kind === 'interval')!
+    expect(iv.hints).toMatchObject({ 4: 'length: 2', 5: 'l: 0', 6: 'r: 2', 7: 'best: 0' })
+    const t = m.steps.find((s) => s.kind === 'try')!
+    expect(t.hints![8]).toBe('k: 1')
+    expect(t.hints![9]).toBe('gain: 3, best: 3')
+    const st = m.steps.find((s) => s.kind === 'settle')!
+    expect(st.hints![10]).toBe('dp[0][2]: 3')
+    expect(last(m.steps).hints![11]).toBe('return: 167')
+  })
+  it('burst: round phases', () => {
+    expect(firstTwoRounds(phases(burstModel(0)))).toEqual([[0, 1, 2], [0, 1, 2]])
+  })
+  it('tsp: hints on init, state and relax', () => {
+    const m = tspModel(0)
+    expect(m.steps[0].hints![4]).toBe('dp[0001][A]: 0')
+    const st = m.steps.find((s) => s.kind === 'state')!
+    expect(st.hints![7]).toBe('skip: False, dp: 0')
+    const rx = m.steps.find((s) => s.kind === 'relax')!
+    expect(rx.hints![11]).toBe('dp[0011][B]: 10')
+    expect(last(m.steps).hints![13]).toBe('return: 80')
+  })
+  it('tsp: round phases', () => {
+    expect(firstTwoRounds(phases(tspModel(0)))[0].slice(0, 2)).toEqual([0, 1])
+  })
+  it('rob: hints keep per-call values and rounds are rob/skip/return', () => {
+    const m = robModel(0)
+    const first = m.steps.find((s) => s.kind === 'rob')!
+    expect(first.hints![6]).toMatch(/^rob: /)
+    const ret = m.steps.find((s) => s.kind === 'return')!
+    expect(ret.hints![8]).toMatch(/^return: \(\d+, \d+\)$/)
+    expect(firstTwoRounds(phases(m))).toEqual([[0, 1, 2], [0, 1, 2]])
+    expect(last(m.steps).hints![9]).toBe('return: 7')
+  })
+})

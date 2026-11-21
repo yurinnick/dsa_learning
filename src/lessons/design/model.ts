@@ -1,6 +1,6 @@
 import type { HashEntry } from '../../components/visuals/HashTable'
 import type { LaneOp } from '../../components/visuals/Lane'
-import type { LessonModel, StatTile, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, StatTile, TraceStep } from '../types'
 
 export interface Pair { k: number; v: number }
 export interface Probe { key: string; label: string }
@@ -43,13 +43,24 @@ export interface DStep extends TraceStep {
   op: string
   snap: Snap
   tiles: StatTile[]
+  /** Row of the round this step belongs to (undefined: plain message bar). */
+  phase?: number
 }
 
 export type DModel = LessonModel<DStep>
 
-export const mkStep = (line: number, msg: string, op: string, snap: Snap, tiles: StatTile[]): DStep => ({
-  line, msg, op, snap, tiles, decision: false, answer: null,
+export const mkStep = (
+  line: number, msg: string, op: string, snap: Snap, tiles: StatTile[],
+  extra: { hints?: Record<number, string>; phase?: number } = {},
+): DStep => ({
+  line, msg, op, snap, tiles, decision: false, answer: null, ...extra,
 })
+
+/** Rounds spec whose rows follow each step's own `phase` field. */
+export const roundsOf = (labels: string[], todo: string[]): RoundSpec<DStep> => ({ labels, todo, phase: (s) => s.phase })
+
+/** At most six items, then an ellipsis. */
+export const short = (xs: (string | number)[], sep = ', ') => (xs.length > 6 ? [...xs.slice(0, 6), '...'] : xs).join(sep)
 
 /** Numbers the lines of a Python program so steps can refer to them by name. */
 export function program<K extends string>(src: Record<K, string>) {

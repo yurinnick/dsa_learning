@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { AHModel } from './model'
 import { anagramModel, hashOf, runModel, twoSumModel } from './model'
 
 const last = <T,>(a: T[]) => a[a.length - 1]
@@ -62,5 +63,52 @@ describe('longest consecutive', () => {
       const n = m.steps[0].buckets.reduce((s, b) => s + b.entries.length, 0)
       expect(Number(last(m.steps).stats[1].value)).toBeLessThanOrEqual(2 * n)
     }
+  })
+})
+
+const phases = (m: AHModel, n: number) => {
+  const out: number[][] = []
+  let cur: number[] = []
+  m.steps.forEach((s) => {
+    const p = m.rounds!.phase(s)
+    if (p === 0 && cur.length) { out.push(cur); cur = [] }
+    if (p === undefined) { if (cur.length) out.push(cur); cur = [] } else cur.push(p)
+  })
+  if (cur.length) out.push(cur)
+  return out.slice(0, n)
+}
+
+describe('hints', () => {
+  it('two sum shows need and the lookup result', () => {
+    const m = twoSumModel(0, 0)
+    const at = (line: number, k = 0) => m.steps.filter((s) => s.line === line)[k]
+    expect(at(3).hints![3]).toBe('need: 4')
+    expect(at(4).hints![4]).toBe('need in seen: False')
+    expect(at(2, 1).hints![2]).toBe('x: 3, i: 1')
+    expect(at(2, 1).hints![3]).toBeUndefined()
+    expect(last(m.steps).hints![5]).toBe('return: [1, 5]'.replace('1, 5', last(m.steps).msg.match(/\[(\d, \d)\]/)![1]))
+  })
+  it('anagram notes the key and group', () => {
+    const m = anagramModel(0)
+    const s = m.steps.filter((x) => x.line === 6)[1]
+    expect(s.hints![6]).toBe('groups[aet]: [eat, tea]')
+    expect(m.steps.find((x) => x.line === 4)!.hints![4]).toBe('key not in groups: True')
+  })
+  it('longest consecutive notes membership and best', () => {
+    const m = runModel(0)
+    expect(m.steps.find((x) => x.line === 4)!.hints![4]).toBe('x - 1 in s: False')
+    expect(last(m.steps).hints![10]).toBe('return: 4')
+  })
+})
+
+describe('rounds', () => {
+  it('two sum rounds are TAKE/NEED/CHECK/STORE', () => {
+    expect(phases(twoSumModel(0, 0), 2)).toEqual([[0, 1, 2, 3], [0, 1, 2, 3]])
+  })
+  it('anagram first round creates a group', () => {
+    expect(phases(anagramModel(0), 2)).toEqual([[0, 1, 2, 3], [0, 1, 3]])
+  })
+  it('longest consecutive splits start test and walk', () => {
+    expect(phases(runModel(0), 3)).toEqual([[0, 1], [0], [0, 1]])
   })
 })

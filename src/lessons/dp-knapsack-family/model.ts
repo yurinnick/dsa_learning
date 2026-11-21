@@ -1,4 +1,5 @@
 import type { LessonModel, StatTile, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export interface KnapStep extends TraceStep {
   /** dp row as display text, after this step. */
@@ -34,6 +35,7 @@ const mk = (o: Partial<KnapStep> & Pick<KnapStep, 'line' | 'msg' | 'dp'>): KnapS
 })
 
 const INF = Infinity
+const py = (v: number | boolean) => (v === true ? 'True' : v === false ? 'False' : v === Infinity ? '∞' : String(v))
 const show = (v: number | boolean) => (v === true ? 'T' : v === false ? 'F' : v === INF ? '∞' : String(v))
 
 const LEGEND: KnapModel['legend'] = [
@@ -71,24 +73,43 @@ interface Spec {
   expected: Cell
   checkedAgainst: string
   note: string
+  /** Loop variable of the outer loop, and the notes for the setup lines (they stay for the whole trace). */
+  loopVar: string
+  setupHints: Record<number, string>
 }
 
 const sweepUp = (target: number, x: number) => Array.from({ length: Math.max(0, target - x + 1) }, (_, i) => x + i)
+
+/** Each cell update is one round; setup, the per-item header and the result use the message bar. */
+const updateRounds = (loopLine: number): NonNullable<KnapModel['rounds']> => ({
+  labels: ['COMPUTE', 'NEXT CELL'],
+  todo: ['', 'Move on to the next cell.'],
+  phase: (st) => {
+    const k = st as KnapStep
+    // An item no cell can use has no updates, so its skip step is a round of its own.
+    return k.cur >= 0 || (k.item >= 0 && k.line === loopLine) ? 0 : undefined
+  },
+})
 
 function trace(s: Spec): KnapModel {
   const { items, target, lines } = s
   const dp = [...s.init]
   const rows: Cell[][] = []
   const steps: KnapStep[] = []
-  const push = (o: Partial<KnapStep> & Pick<KnapStep, 'line' | 'msg'>) => {
+  const note = hintTracker([...Object.keys(s.setupHints).map(Number), lines.loop])
+  const push = (o: Partial<KnapStep> & Pick<KnapStep, 'line' | 'msg' | 'hints'>) => {
     rows.push([...dp])
     steps.push(mk({ dp: dp.map(show), ...o }))
   }
-  push({ line: lines.start, msg: s.setup })
+  push({ line: lines.start, msg: s.setup, hints: note(s.setupHints) })
   items.forEach((x, k) => {
     const ts = s.sweep(x)
     const [first, last] = [ts[0], ts[ts.length - 1]]
     push({
+      hints: note({
+        [lines.loop]: ts.length ? `${s.loopVar}: ${x}` : `${s.loopVar}: ${x}, no cell fits`,
+        ...(ts.length ? { [lines.sweep]: `t: ${first} → ${last}` } : {}),
+      }, true),
       item: k, line: ts.length ? lines.sweep : lines.loop,
       msg: ts.length
         ? `Take ${s.itemName} ${x}. Sweep t from ${first} ${first <= last ? 'up' : 'down'} to ${last}; smaller cells cannot use it.`
@@ -102,13 +123,14 @@ function trace(s: Spec): KnapModel {
         item: k, cur: t, from: t - x, line: lines.update, decision: true, answer: r.answer,
         prompt: `Predict: what does dp[${t}] become?`, skip: show(skip), take: show(r.take), picked: r.picked,
         recurrence: s.recurrence(t, x), msg: r.why,
+        hints: note({ [lines.sweep]: `t: ${t}`, [lines.update]: `dp[${t}]: ${py(r.value)}` }, true),
       })
     }
   })
-  push({ line: lines.ret, done: true, msg: s.finish(dp) })
+  push({ line: lines.ret, done: true, msg: s.finish(dp), hints: note({ [lines.loop]: undefined, [lines.ret]: `return: ${py(s.result(dp))}` }, true) })
   const done = (st: KnapStep) => (st.done ? items.length : Math.max(0, st.item))
   return {
-    steps, code: s.code, fileName: s.fileName, problem: s.problem, legend: LEGEND,
+    steps, code: s.code, fileName: s.fileName, problem: s.problem, legend: LEGEND, rounds: updateRounds(lines.loop),
     items, itemName: s.itemName, tableLabel: s.tableLabel, target, skipLabel: s.skipLabel, takeLabel: s.takeLabel,
     status: (st) => ({ label: st.item >= 0 ? `${s.itemName} ${items[st.item]}` : undefined, invariant: s.invariant(done(st)) }),
     stats: (i) => [{ label: `${s.itemName.toUpperCase()}S DONE`, value: `${done(steps[i])} / ${items.length}` }, ...s.tiles(rows[i])],
@@ -156,13 +178,19 @@ export function partitionFor(nums: number[]): KnapModel {
   const checkedAgainst = `Checked against trying all ${2 ** nums.length} subsets for one that sums to half the total.`
   const note = 'The answer is yes exactly when some subset reaches total / 2.'
   if (total % 2) {
+    const hn = hintTracker()
     const steps: KnapStep[] = [
-      mk({ dp: [], line: 1, msg: `The total is ${total}.` }),
-      mk({ dp: [], line: 2, decision: true, answer: 'odd', prompt: `Predict: can a total of ${total} split into two equal halves?`, msg: `${total} is odd, but two equal halves would make an even total, so no split exists.` }),
-      mk({ dp: [], line: 3, done: true, msg: 'Return False without building the table.' }),
+      mk({ dp: [], line: 1, hints: hn({ 1: `total: ${total}` }), msg: `The total is ${total}.` }),
+      mk({ dp: [], line: 2, hints: hn({ 2: 'total % 2: True' }), decision: true, answer: 'odd', prompt: `Predict: can a total of ${total} split into two equal halves?`, msg: `${total} is odd, but two equal halves would make an even total, so no split exists.` }),
+      mk({ dp: [], line: 3, hints: hn({ 3: 'return: False' }), done: true, msg: 'Return False without building the table.' }),
     ]
     return {
       steps, code: PARTITION_CODE, fileName: 'can_partition.py', problem, legend: LEGEND,
+      rounds: {
+        labels: ['SUM', 'CHECK', 'RETURN'],
+        todo: ['', 'Check whether the total is even.', 'Return the answer.'],
+        phase: (st) => steps.indexOf(st as KnapStep),
+      },
       items: nums, itemName: 'number', tableLabel: 'Reachable sums', target: -1, skipLabel: '', takeLabel: '',
       stats: (i) => [{ label: 'TOTAL', value: String(total) }, { label: 'TOTAL IS ODD', value: i >= 1 ? 'yes' : '?' }],
       verify: { ok: !canSplitBrute(nums), text: checkedAgainst, note },
@@ -171,6 +199,8 @@ export function partitionFor(nums: number[]): KnapModel {
   return trace({
     fileName: 'can_partition.py', code: PARTITION_CODE, lines: { start: 6, loop: 7, sweep: 8, update: 9, ret: 10 },
     itemName: 'number', tableLabel: 'Reachable sums', skipLabel: 'skip: dp[t]', takeLabel: 'take: dp[t - x]',
+    loopVar: 'x',
+    setupHints: { 4: `T: ${T}`, 5: `dp: ${T + 1} cells, all False`, 6: 'dp[0]: True' },
     problem, items: nums, target: T, init: [true, ...Array<boolean>(T).fill(false)],
     setup: `Half the total is T = ${T}. dp[s] says whether some subset sums to s; only dp[0] (the empty subset) is True.`,
     sweep: (x) => Array.from({ length: Math.max(0, T - x + 1) }, (_, i) => T - i),
@@ -233,6 +263,8 @@ export function minCoinFor(coins: number[], amount: number): KnapModel {
       '            dp[t] = min(dp[t], dp[t - c] + 1)',
       '    return dp[amount] if dp[amount] != INF else -1',
     ],
+    loopVar: 'c',
+    setupHints: { 1: 'INF: ∞', 2: `dp: ${amount + 1} cells of ∞`, 3: 'dp[0]: 0' },
     itemName: 'coin', tableLabel: 'Fewest coins per amount', skipLabel: 'keep: dp[t]', takeLabel: 'use coin: dp[t - c] + 1',
     problem: `coins = [${coins.join(', ')}], amount = ${amount}. Fewest coins that sum to the amount, reusing coins freely?`,
     items: coins, target: amount, init: [0, ...Array<number>(amount).fill(INF)],
@@ -293,6 +325,8 @@ export function waysFor(coins: number[], amount: number): KnapModel {
       '            dp[t] += dp[t - c]',
       '    return dp[amount]',
     ],
+    loopVar: 'c',
+    setupHints: { 1: `dp: ${amount + 1} cells of 0`, 2: 'dp[0]: 1' },
     itemName: 'coin', tableLabel: 'Ways to make each amount', skipLabel: 'ways so far: dp[t]', takeLabel: 'add: dp[t - c]',
     problem: `coins = [${coins.join(', ')}], amount = ${amount}. How many different combinations of coins make the amount?`,
     items: coins, target: amount, init: [1, ...Array<number>(amount).fill(0)],

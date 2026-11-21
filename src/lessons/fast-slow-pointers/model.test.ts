@@ -73,3 +73,37 @@ describe('runFloyd fuzz', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const phases = (m: { steps: any[]; rounds?: { phase: (s: any) => number | undefined } }) =>
+    m.steps.map((s) => m.rounds!.phase(s))
+
+  it('cycle list: notes accumulate within a round and reset on the next', () => {
+    const m = cycleModel(0, 0)
+    // steps: 0 init, 1 check, 2 slow, 3 fast, 4 cmp, 5 check (round 2)
+    expect(m.steps[0].hints![1]).toBe('slow = fast = node 4')
+    expect(m.steps[1].hints![2]).toBe('fast and fast.next: True')
+    expect(m.steps[2].hints![3]).toBe('slow: node 8')
+    expect(m.steps[3].hints![4]).toBe('fast: node 15')
+    expect(m.steps[4].hints![5]).toBe('slow is fast: False')
+    expect(m.steps[4].hints![3]).toBe('slow: node 8')
+    expect(m.steps[5].hints![3]).toBeUndefined()
+    expect(m.steps[5].hints![1]).toBe('slow = fast = node 4')
+  })
+  it('middle returns the middle node note', () => {
+    const m = middleModel(0, 0)
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints![5]).toBe('return: node 16')
+  })
+  it('duplicate: array hints use indices', () => {
+    const m = dupModel(0)
+    expect(m.steps[1].hints![3]).toBe('slow: 1')
+    expect(m.steps[2].hints![4]).toBe('fast: 3')
+    expect(lastOf(m.steps).hints![11]).toBe('return: 2')
+  })
+  it('round phases of the first two rounds', () => {
+    expect(phases(cycleModel(0, 0)).slice(0, 9)).toEqual([undefined, 0, 1, 2, 3, 0, 1, 2, 3])
+    expect(phases(middleModel(0, 0)).slice(0, 7)).toEqual([undefined, 0, 1, 2, 0, 1, 2])
+    expect(phases(dupModel(0)).slice(0, 7)).toEqual([undefined, 0, 1, 2, 0, 1, 2])
+  })
+})

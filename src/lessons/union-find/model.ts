@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Mode = 'count' | 'redundant'
 export type Edge = [number, number]
@@ -84,6 +85,20 @@ const LEGEND: UFModel['legend'] = [
   { label: 'Pointer just changed', kind: 'line' },
 ]
 
+// The shell shows one step per row (the first steps of a round), so a round is only the edge step
+// and the first find step; the many steps of a find, compare and merge use the plain message bar.
+const ROUNDS: RoundSpec<UFStep> = {
+  labels: ['TAKE EDGE', 'FIND ROOTS'],
+  todo: ['', 'Find the root of each end.'],
+  phase: (st) => (st.kind === 'edge' ? 0 : st.kind === 'find' && st.line === 0 && st.roots.length === 0 ? 1 : undefined),
+}
+// With no edges there is no loop: start and result form the only round.
+const NO_EDGE_ROUNDS: RoundSpec<UFStep> = {
+  labels: ['START', 'RETURN'],
+  todo: ['', 'Return the count.'],
+  phase: (st) => (st.kind === 'init' ? 0 : st.kind === 'done' ? 1 : undefined),
+}
+
 const rootOf = (p: number[], x: number) => { while (p[x] !== x) x = p[x]; return x }
 
 export function setsText(p: number[]): string {
@@ -109,9 +124,10 @@ export function traceUnionFind(mode: Mode, n: number, edges: Edge[]): UFModel {
   const s = { count: n, hops: 0, shortcuts: 0, edge: null as Edge | null, edgeIdx: -1, processed: 0 }
   let view = { x: -1, path: [] as number[], roots: [] as number[], changed: -1, rankUp: -1 }
 
-  const push = (kind: UFStep['kind'], line: number, msg: string, extra: Partial<UFStep> = {}) => {
+  const note = hintTracker(mode === 'count' ? [TAIL.count.init] : [])
+  const push = (kind: UFStep['kind'], line: number, msg: string, h: Record<number, string | undefined>, extra: Partial<UFStep> = {}, reset = false) => {
     steps.push({
-      kind, line, msg, decision: false, answer: null, prompt: '', ...view, ...extra,
+      kind, line, msg, decision: false, answer: null, prompt: '', hints: note(h, reset), ...view, ...extra,
       parent: p.slice(), rank: rank.slice(), edge: s.edge, edgeIdx: s.edgeIdx, count: s.count, hops: s.hops, shortcuts: s.shortcuts,
     })
     view = { ...view, changed: -1, rankUp: -1 }
@@ -120,41 +136,41 @@ export function traceUnionFind(mode: Mode, n: number, edges: Edge[]): UFModel {
   const find = (start: number): number => {
     let x = start
     view = { ...view, x, path: [x] }
-    push('find', 0, `find(${start}): climb parent pointers until a node is its own parent.`)
+    push('find', 0, `find(${start}): climb parent pointers until a node is its own parent.`, { 0: `x: ${x}`, 1: undefined, 2: undefined, 3: undefined, 4: undefined })
     while (true) {
       if (p[x] === x) {
-        push('find', 1, `p[${x}] == ${x}, so leave the loop.`)
+        push('find', 1, `p[${x}] == ${x}, so leave the loop.`, { 1: 'p[x] != x: False', 2: undefined, 3: undefined })
         break
       }
-      push('find', 1, `p[${x}] = ${p[x]} is not ${x}, so keep climbing.`)
+      push('find', 1, `p[${x}] = ${p[x]} is not ${x}, so keep climbing.`, { 1: 'p[x] != x: True', 2: undefined, 3: undefined })
       const old = p[x]
       const grand = p[old]
       if (old === grand) {
-        push('climb', 2, `${x} is not a root, but its parent ${old} is, so p[p[${x}]] is ${old} and nothing changes.`)
+        push('climb', 2, `${x} is not a root, but its parent ${old} is, so p[p[${x}]] is ${old} and nothing changes.`, { 2: `p[${x}]: ${old} (same)` })
       } else {
         p[x] = grand
         s.shortcuts++
         view = { ...view, changed: x }
-        push('climb', 2, `Point ${x} at its grandparent ${grand}, skipping ${old}. Every later find through ${x} is one hop shorter.`)
+        push('climb', 2, `Point ${x} at its grandparent ${grand}, skipping ${old}. Every later find through ${x} is one hop shorter.`, { 2: `p[${x}]: ${grand}` })
       }
       x = p[x]
       s.hops++
       view = { ...view, x, path: [...view.path, x] }
-      push('climb', 3, `Step up to ${x}.`)
+      push('climb', 3, `Step up to ${x}.`, { 3: `x: ${x}` })
     }
     view = { ...view, roots: [...view.roots, x] }
-    push('root', 4, `${x} is its own parent, so it is the root and the name of ${start}'s set.`)
+    push('root', 4, `${x} is its own parent, so it is the root and the name of ${start}'s set.`, { 4: `return: ${x}` })
     return x
   }
 
-  const done = (line: number, msg: string, result: number | Edge | null) => {
+  const done = (line: number, msg: string, result: number | Edge | null, ret: string) => {
     view = { x: -1, path: [], roots: [], changed: -1, rankUp: -1 }
-    push('done', line, msg)
+    push('done', line, msg, { [line]: `return: ${ret}` })
     return result
   }
 
   let result: number | Edge | null = null
-  if (mode === 'count') push('init', TAIL.count.init, `Start with ${n} separate sets: every node is its own parent, so the count is ${n}.`)
+  if (mode === 'count') push('init', TAIL.count.init, `Start with ${n} separate sets: every node is its own parent, so the count is ${n}.`, { [TAIL.count.init]: `count: ${n}` })
   let stopped = false
   for (let i = 0; i < edges.length && !stopped; i++) {
     const [a, b] = edges[i]
@@ -162,61 +178,61 @@ export function traceUnionFind(mode: Mode, n: number, edges: Edge[]): UFModel {
     s.edgeIdx = i
     s.processed = i + 1
     view = { x: -1, path: [], roots: [], changed: -1, rankUp: -1 }
-    push('edge', L.loop, `Edge (${a}, ${b}): union asks whether the two ends already share a root.`)
+    push('edge', L.loop, `Edge (${a}, ${b}): union asks whether the two ends already share a root.`, { [L.loop]: `a, b: ${a}, ${b}` }, {}, true)
     let ra = find(a)
     let rb = find(b)
     view = { ...view, x: -1, path: [] }
-    push('compare', 6, `ra = ${ra} and rb = ${rb}: the roots of ${a} and ${b}.`)
+    push('compare', 6, `ra = ${ra} and rb = ${rb}: the roots of ${a} and ${b}.`, { 6: `ra: ${ra}, rb: ${rb}` })
     let merged = false
     if (ra === rb) {
-      push('compare', 7, `ra == rb: ${a} and ${b} were already connected, so this edge changes nothing.`)
-      push('compare', 8, 'union returns False.')
+      push('compare', 7, `ra == rb: ${a} and ${b} were already connected, so this edge changes nothing.`, { 7: 'ra == rb: True' })
+      push('compare', 8, 'union returns False.', { 8: 'return: False' })
     } else {
-      push('compare', 7, `ra != rb: ${a} and ${b} are in different sets, so they must be joined.`)
+      push('compare', 7, `ra != rb: ${a} and ${b} are in different sets, so they must be joined.`, { 7: 'ra == rb: False' })
       const swap = rank[ra] < rank[rb]
-      push('compare', 9, `rank[${ra}] = ${rank[ra]}, rank[${rb}] = ${rank[rb]}: hang the shorter tree under the taller one so depth stays small.`, {
+      push('compare', 9, `rank[${ra}] = ${rank[ra]}, rank[${rb}] = ${rank[rb]}: hang the shorter tree under the taller one so depth stays small.`, { 9: `rank[ra] < rank[rb]: ${swap ? 'True' : 'False'}` }, {
         decision: true, answer: String(swap ? rb : ra), prompt: 'Which root becomes the parent?',
       })
       if (swap) {
         ;[ra, rb] = [rb, ra]
-        push('compare', 10, `rank[ra] < rank[rb], so swap: ${ra} will be the parent.`)
+        push('compare', 10, `rank[ra] < rank[rb], so swap: ${ra} will be the parent.`, { 10: `ra: ${ra}, rb: ${rb}`, 6: `ra: ${ra}, rb: ${rb}` })
       }
       p[rb] = ra
       view = { ...view, changed: rb, roots: [ra, rb] }
-      push('link', 11, `p[${rb}] = ${ra}: the two sets are now one tree rooted at ${ra}.`)
+      push('link', 11, `p[${rb}] = ${ra}: the two sets are now one tree rooted at ${ra}.`, { 11: `p[${rb}]: ${ra}` })
       if (rank[ra] === rank[rb]) {
-        push('link', 12, `Ranks are equal (${rank[ra]}), so the merged tree is one level taller.`)
+        push('link', 12, `Ranks are equal (${rank[ra]}), so the merged tree is one level taller.`, { 12: 'rank[ra] == rank[rb]: True' })
         rank[ra]++
         view = { ...view, rankUp: ra }
-        push('link', 13, `rank[${ra}] becomes ${rank[ra]}.`)
+        push('link', 13, `rank[${ra}] becomes ${rank[ra]}.`, { 13: `rank[${ra}]: ${rank[ra]}` })
       } else {
-        push('link', 12, `Ranks differ, so the taller tree's height is unchanged.`)
+        push('link', 12, `Ranks differ, so the taller tree's height is unchanged.`, { 12: 'rank[ra] == rank[rb]: False' })
       }
-      push('link', 14, 'union returns True.')
+      push('link', 14, 'union returns True.', { 14: 'return: True' })
       merged = true
     }
     if (mode === 'count') {
-      push('compare', L.check, merged ? 'union returned True: the edge joined two sets.' : 'union returned False: nothing to count.')
+      push('compare', L.check, merged ? 'union returned True: the edge joined two sets.' : 'union returned False: nothing to count.', { [L.check]: `union(a, b): ${merged ? 'True' : 'False'}` })
       if (merged) {
         s.count--
-        push('compare', TAIL.count.count, `count -= 1: ${s.count} ${s.count === 1 ? 'set remains' : 'sets remain'}.`)
+        push('compare', TAIL.count.count, `count -= 1: ${s.count} ${s.count === 1 ? 'set remains' : 'sets remain'}.`, { [TAIL.count.count]: `count: ${s.count}` })
       }
     } else if (merged) {
-      push('compare', L.check, 'union returned True, so the edge is useful. Keep going.')
+      push('compare', L.check, 'union returned True, so the edge is useful. Keep going.', { [L.check]: 'not union(a, b): False' })
     } else {
-      push('compare', L.check, 'union returned False: this edge closes a cycle.')
-      result = done(TAIL.redundant.ret, `Return [${a}, ${b}]: the first edge whose ends already shared a root.`, [a, b])
+      push('compare', L.check, 'union returned False: this edge closes a cycle.', { [L.check]: 'not union(a, b): True' })
+      result = done(TAIL.redundant.ret, `Return [${a}, ${b}]: the first edge whose ends already shared a root.`, [a, b], `[${a}, ${b}]`)
       stopped = true
     }
   }
-  if (mode === 'count') result = done(TAIL.count.ret, `Return ${s.count}: ${n} nodes minus ${n - s.count} successful unions.`, s.count)
-  else if (!stopped) result = done(TAIL.redundant.end, 'Every edge joined two different sets, so there is no redundant edge. Return [].', null)
+  if (mode === 'count') result = done(TAIL.count.ret, `Return ${s.count}: ${n} nodes minus ${n - s.count} successful unions.`, s.count, String(s.count))
+  else if (!stopped) result = done(TAIL.redundant.end, 'Every edge joined two different sets, so there is no redundant edge. Return [].', null, '[]')
 
   const used = edges.slice(0, s.processed)
   const verify = check(mode, n, edges, used, p, result)
   const tileEdges = (i: number) => String(Math.max(0, steps[i].edgeIdx + (steps[i].kind === 'done' ? 1 : 0)))
   return {
-    steps, code: CODE[mode], fileName: 'union_find.py', mode, n, edges, result, legend: LEGEND, verify,
+    steps, code: CODE[mode], fileName: 'union_find.py', mode, n, edges, result, legend: LEGEND, verify, rounds: edges.length ? ROUNDS : NO_EDGE_ROUNDS,
     problem: `${n} node${n === 1 ? '' : 's'} (0 to ${n - 1}), edges ${edges.length ? edges.map(([a, b]) => `(${a},${b})`).join(' ') : 'none'}`,
     status: (st) => ({
       label: st.edge ? `Edge ${st.edgeIdx + 1} of ${edges.length}` : 'Before the first edge',

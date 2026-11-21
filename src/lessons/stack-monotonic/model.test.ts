@@ -72,3 +72,36 @@ describe('windowModel', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  it('parens: notes follow the algorithm', () => {
+    const m = parensModel('(]')
+    expect(m.steps[0].hints).toEqual({ 2: 'st: []' })
+    expect(m.steps[1].hints).toEqual({ 3: "ch: '('" })
+    expect(m.steps[2].hints).toEqual({ 3: "ch: '('", 4: 'ch in pairs: False', 9: "st: ['(']" })
+    expect(m.steps[4].hints).toEqual({ 3: "ch: ']'", 4: 'ch in pairs: True', 5: 'not st or st[-1] != pairs[ch]: True' })
+    expect(m.steps[5].hints?.[6]).toBe('return: False')
+  })
+  it('temps: pop, set and reset per round', () => {
+    const m = tempsModel([3, 5])
+    expect(m.steps[2].hints?.[4]).toBe('st is empty: False')
+    expect(m.steps[5].hints).toEqual({ 3: 'i: 1, x: 5', 4: '3 < 5: True' })
+    expect(m.steps[6].hints?.[5]).toBe('j: 0')
+    expect(m.steps[7].hints?.[6]).toBe('res[0]: 1')
+    expect(m.steps[8].hints).toEqual({ 3: 'i: 1, x: 5', 4: 'st is empty: False' })
+    expect(m.steps[9].hints?.[7]).toBe('st: [1]')
+    expect(m.steps[10].hints?.[8]).toBe('return: [1, 0]')
+  })
+  it('window: expiry and emit notes', () => {
+    const m = windowModel([3, 2, 1], 2)
+    const exp = m.steps.find((s) => s.kind === 'expire')!
+    expect(exp.hints?.[7]).toBe('0 <= 0: True')
+    expect(m.steps.find((s) => s.kind === 'emit')!.hints?.[10]).toBe("out: [3]")
+  })
+  it('round phases of the first two rounds (temps)', () => {
+    const m = tempsModel([3, 5])
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 4)).toEqual([undefined, undefined, 0, 1])
+    expect(ph.slice(4, 10)).toEqual([undefined, 0, 1, 2, 0, 1])
+  })
+})

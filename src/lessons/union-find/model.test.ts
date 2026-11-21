@@ -56,4 +56,39 @@ describe('union-find model', () => {
     expect(m.steps.map((s) => s.kind)).toEqual(['init', 'done'])
     expect(m.verify.ok).toBe(true)
   })
+
+  it('shows value hints on specific lines', () => {
+    const m = buildUnionFind('count', 0)
+    expect(m.steps[0].hints).toEqual({ 15: 'count: 6' })
+    expect(m.steps[1].hints).toEqual({ 15: 'count: 6', 16: 'a, b: 0, 1' })
+    const find0 = m.steps[2]
+    expect(find0.hints?.[0]).toBe('x: 0')
+    const roots = m.steps.find((s) => s.line === 6)!
+    expect(roots.hints?.[6]).toBe('ra: 0, rb: 1')
+    const link = m.steps.find((s) => s.line === 11)!
+    expect(link.hints?.[11]).toBe('p[1]: 0')
+    expect(link.hints?.[9]).toBe('rank[ra] < rank[rb]: False')
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints?.[19]).toBe('return: 1')
+  })
+
+  it('resets hints at each new edge but keeps the setup note', () => {
+    const m = buildUnionFind('count', 0)
+    const second = m.steps.filter((s) => s.kind === 'edge')[1]
+    expect(second.hints).toEqual({ 15: 'count: 6', 16: 'a, b: 2, 3' })
+  })
+
+  it('makes a round of the edge step and the first find step', () => {
+    const m = buildUnionFind('count', 0)
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases.filter((p) => p === 0).length).toBe(5)
+    expect(phases.filter((p) => p === 1).length).toBe(5)
+    expect(phases.slice(0, 4)).toEqual([undefined, 0, 1, undefined])
+  })
+
+  it('clears the loop notes of the previous find iteration', () => {
+    const m = buildUnionFind('count', 0)
+    const check = m.steps.filter((s) => s.line === 1)
+    check.forEach((s) => { expect(s.hints?.[2]).toBeUndefined(); expect(s.hints?.[3]).toBeUndefined() })
+  })
 })

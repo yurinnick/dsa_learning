@@ -68,3 +68,33 @@ describe('euler', () => {
     })
   })
 })
+
+describe('hints and rounds', () => {
+  it('bridges: notes on specific lines', () => {
+    const m = buildBridges(0)
+    expect(m.steps[1].hints?.[1]).toBe('disc[A] = low[A]: 1')
+    const t = m.steps.find((s) => s.line === 9)!
+    expect(t.hints?.[9]).toMatch(/^\d+ > \d+: (True|False)$/)
+    expect(m.steps.find((s) => s.line === 7)!.hints).toMatchObject({ 4: 'v in disc: False', 7: 'dfs(B, A)' })
+    expect(m.steps[m.steps.length - 1].hints?.[11]).toBe('bridges: [F-G, C-D]')
+  })
+  it('bridges: round phases', () => {
+    const m = buildBridges(0)
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    const first = phases.indexOf(0)
+    expect(phases.slice(first, first + 4)).toEqual([0, 1, 2, 0])
+  })
+  it('euler: notes on specific lines', () => {
+    const m = buildEuler(0)
+    expect(m.steps[0].hints).toEqual({ 2: '3 tickets sorted' })
+    expect(m.steps[2].hints?.[8]).toBe('u: A')
+    expect(m.steps[3].hints?.[5]).toBe('adj[A]: [C, B]')
+    expect(m.steps[4].hints).toMatchObject({ 5: 'adj[A]: [C, B]', 6: 'pop: B' })
+    expect(m.steps[m.steps.length - 1].hints?.[9]).toBe('return: [A, C, A, B]')
+  })
+  it('euler: round phases', () => {
+    const m = buildEuler(0)
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases.slice(0, 7)).toEqual([undefined, undefined, undefined, 0, 1, 0, 1])
+  })
+})

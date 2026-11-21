@@ -77,3 +77,49 @@ describe('seeded fuzz against brute force', () => {
     }
   })
 })
+
+describe('code hints and rounds', () => {
+  it('fenwick update shows the cell and the next index', () => {
+    const st = bitModel(0).steps
+    expect(st[0].hints![2]).toBe('tree[3]: 9')
+    expect(st[0].hints![1]).toBe('i <= n: True')
+    expect(st[1].hints![3]).toBe('i: 4')
+    expect(st[1].hints![2]).toBe('tree[3]: 9')
+    expect(st[2].hints![2]).toBe('tree[4]: 14')
+    expect(st[2].hints![3]).toBeUndefined()
+  })
+
+  it('fenwick prefix keeps setup and resets per pass', () => {
+    const st = bitModel(0).steps
+    const k = st.findIndex((s) => s.phase === 'query')
+    expect(st[k].hints).toEqual({ 4: 'i: 6', 5: 's: 0' })
+    expect(st[k + 1].hints![7]).toBe('s: 14')
+    expect(st[k + 1].hints![5]).toBe('s: 0')
+    expect(st[k + 2].hints![8]).toBe('i: 4')
+    expect(st[k + 3].hints![7]).toBe('s: 28')
+    expect(st[k + 3].hints![8]).toBeUndefined()
+  })
+
+  it('segment tree build and query notes', () => {
+    const st = segModel(0).steps
+    expect(st[0].hints![1]).toBe('leaves copied: 8')
+    expect(st[1].hints![4]).toBe('t[4]: 4')
+    expect(st[1].hints![1]).toBe('leaves copied: 8')
+    const q = st.filter((s) => s.phase === 'query')
+    expect(q[0].hints![15]).toBe('halves: [0,3] + [4,7]')
+  })
+
+  it('fenwick rounds alternate USE CELL / JUMP', () => {
+    const m = bitModel(0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 7)).toEqual([0, 1, 0, 1, 0, 1, undefined])
+  })
+
+  it('segment rounds start with phase 0 and begin at the update', () => {
+    const m = segModel(0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    const k = m.steps.findIndex((s) => s.phase === 'update')
+    expect(ph.slice(0, k)).toEqual(Array(k).fill(undefined))
+    expect(ph.slice(k, k + 4)).toEqual([0, 0, 0, 1])
+  })
+})

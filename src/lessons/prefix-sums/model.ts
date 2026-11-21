@@ -1,4 +1,5 @@
-import type { LessonModel, StatTile, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, StatTile, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export interface Span { from: number; to: number }
 export interface MapEntry { key: number; value: number; state?: 'hit' | 'new' | 'hot' }
@@ -21,6 +22,8 @@ export interface PSStep extends TraceStep {
   probe: number | null
   work: string
   prompt?: string
+  /** Row of the round this step belongs to; undefined = plain message bar. */
+  phase?: number
 }
 
 export interface PSModel extends LessonModel<PSStep> {
@@ -41,6 +44,8 @@ const mk = (o: StepInit): PSStep => ({
 })
 
 const pad = (v: number[], n: number): (number | null)[] => [...v, ...Array<null>(n - v.length).fill(null)]
+const show = (v: readonly number[]) => (v.length > 6 ? `[${v.slice(0, 6).join(', ')}, ...]` : `[${v.join(', ')}]`)
+const roundsOf = (labels: string[], todo: string[]): RoundSpec<PSStep> => ({ labels, todo: ['', ...todo], phase: (s) => s.phase })
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 
 const finish = (steps: PSStep[], counts: number[], base: Omit<PSModel, 'steps' | 'stats' | 'lanes'>, stats: (i: number, c: number) => StatTile[]): PSModel => ({
@@ -58,22 +63,25 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
   const steps: PSStep[] = []
   const counts: number[] = []
   const rec = (s: PSStep, adds: number) => { steps.push(s); counts.push(adds) }
+  const note = hintTracker()
   const p = [0]
   const low = (k: number) => pad(p.slice(1, k + 1), n)
-  rec(mk({ line: 1, top: nums, low: low(0), msg: 'Start with prefix = [0]. Entry prefix[i] will hold the sum of the first i numbers, so prefix[0] is the empty sum.' }), 0)
+  rec(mk({ line: 1, top: nums, low: low(0), hints: note({ 1: 'prefix: [0]' }), msg: 'Start with prefix = [0]. Entry prefix[i] will hold the sum of the first i numbers, so prefix[0] is the empty sum.' }), 0)
   nums.forEach((x, i) => {
     p.push(p[i] + x)
     rec(mk({
       line: 3, top: nums, low: low(i + 1), cur: i, hotLow: [i],
+      hints: note({ 2: `x: ${x}`, 3: `prefix[${i + 1}]: ${p[i + 1]}` }, true),
       msg: `prefix[${i + 1}] = prefix[${i}] + a[${i}] = ${p[i]} + ${x} = ${p[i + 1]}. One new addition reuses everything already summed.`,
     }), i + 1)
   })
   const total = p[n]
   const marks = [{ col: l, name: 'l' }, { col: r, name: 'r' }]
   const view = { top: nums, low: low(n), marks, spans: [{ from: l, to: r }], line: 4 }
-  rec(mk({ ...view, hotLow: [r], msg: `Query a[${l}..${r}]. prefix[${r + 1}] = ${p[r + 1]} is the sum of a[0..${r}], everything up to and including the range.`, work: `prefix[${r + 1}] = ${p[r + 1]}` }), n)
+  rec(mk({ ...view, hotLow: [r], phase: 0, hints: note({ 4: `prefix[${r + 1}]: ${p[r + 1]}` }, true), msg: `Query a[${l}..${r}]. prefix[${r + 1}] = ${p[r + 1]} is the sum of a[0..${r}], everything up to and including the range.`, work: `prefix[${r + 1}] = ${p[r + 1]}` }), n)
   rec(mk({
-    ...view, hotLow: l > 0 ? [l - 1] : [],
+    ...view, hotLow: l > 0 ? [l - 1] : [], phase: 1,
+    hints: note({ 4: `prefix[${r + 1}] - prefix[${l}]: ${p[r + 1]} - ${p[l]}` }),
     msg: l > 0
       ? `prefix[${l}] = ${p[l]} is the sum of a[0..${l - 1}], everything before the range.`
       : 'prefix[0] = 0: nothing comes before index 0, so there is nothing to remove.',
@@ -81,7 +89,8 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
   }), n)
   const got = p[r + 1] - p[l]
   rec(mk({
-    ...view, done: true,
+    ...view, done: true, phase: 2,
+    hints: note({ 4: `return: ${got}` }),
     msg: `${p[r + 1]} - ${p[l]} = ${got}. ${l > 0 ? `The shared part a[0..${l - 1}] cancels, leaving` : 'Nothing was removed, leaving'} a[${l}..${r}]. One subtraction, however long the range.`,
     work: `${p[r + 1]} - ${p[l]} = ${got}`,
   }), n)
@@ -91,6 +100,7 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
   return finish(steps, counts, {
     mode: 'bars', topLabel: 'Numbers', lowLabel: 'prefix[i+1]', scale: { max: Math.max(1, ...nums), lineMax: Math.max(1, total) },
     fileName: 'range_sum.py',
+    rounds: roundsOf(['END', 'START', 'SUBTRACT'], ['Look up the prefix before the range.', 'Subtract the two prefixes.']),
     problem: `nums = [${nums.join(', ')}]   query sum(nums[${l}..${r}])`,
     code: [
       'def range_sum(nums, l, r):',
@@ -126,18 +136,19 @@ export function subarrayModel(nums: number[], k: number): PSModel {
   const entries = (state?: MapEntry['state'], key?: number): MapEntry[] =>
     [...freq].map(([k2, v]) => ({ key: k2, value: v, state: k2 === key ? state : undefined }))
   const rec = (s: PSStep) => { steps.push(s); counts.push(count) }
-  rec(mk({ line: 1, top: nums, low: pad([], n), map: entries(), msg: `Start with count = 0, pre = 0 and freq = {0: 1}. The 0 stands for "the subarray starts at index 0". Looking for sums of exactly k = ${k}.` }))
+  const note = hintTracker()
+  rec(mk({ line: 1, top: nums, low: pad([], n), map: entries(), hints: note({ 1: 'count: 0, pre: 0, freq: {0: 1}' }), msg: `Start with count = 0, pre = 0 and freq = {0: 1}. The 0 stands for "the subarray starts at index 0". Looking for sums of exactly k = ${k}.` }))
   nums.forEach((x, i) => {
     const pre = p[i] + x
     p.push(pre)
     const base = { top: nums, low: pad(p.slice(1), n), cur: i, hotLow: [i] }
-    rec(mk({ ...base, line: 3, map: entries(), msg: `pre += ${x} gives ${pre}: the sum of nums[0..${i}].`, work: `pre = ${p[i]} + ${x} = ${pre}` }))
+    rec(mk({ ...base, line: 3, phase: 0, hints: note({ 2: `x: ${x}`, 3: `pre: ${pre}` }, true), map: entries(), msg: `pre += ${x} gives ${pre}: the sum of nums[0..${i}].`, work: `pre = ${p[i]} + ${x} = ${pre}` }))
     const need = pre - k
     const hits = freq.get(need) ?? 0
     const spans = p.slice(0, i + 1).flatMap((v, j) => (v === need ? [{ from: j, to: i }] : []))
     count += hits
     rec(mk({
-      ...base, line: 4, spans, decision: true, answer: hits ? 'hit' : 'miss', probe: need,
+      ...base, line: 4, spans, phase: 1, hints: note({ 4: `pre - k: ${need}, count: ${count}` }), decision: true, answer: hits ? 'hit' : 'miss', probe: need,
       prompt: `Predict: has the prefix ${need} (pre - k) been seen before?`,
       map: entries('hit', need),
       msg: hits
@@ -147,12 +158,12 @@ export function subarrayModel(nums: number[], k: number): PSModel {
     }))
     freq.set(pre, (freq.get(pre) ?? 0) + 1)
     rec(mk({
-      ...base, line: 5, map: entries(freq.get(pre) === 1 ? 'new' : 'hot', pre),
+      ...base, line: 5, phase: 2, hints: note({ 5: `freq[${pre}]: ${freq.get(pre)}` }), map: entries(freq.get(pre) === 1 ? 'new' : 'hot', pre),
       msg: `Record pre = ${pre} (seen ${plural(freq.get(pre)!, 'time')} now) for later elements. It goes in after the lookup, so the empty subarray is never counted.`,
       work: `count = ${count}`,
     }))
   })
-  rec(mk({ line: 6, top: nums, low: pad(p.slice(1), n), map: entries(), done: true, msg: `Return count = ${count}. The array was scanned once; each element cost one lookup.`, work: `count = ${count}` }))
+  rec(mk({ line: 6, top: nums, low: pad(p.slice(1), n), map: entries(), done: true, hints: note({ 6: `return: ${count}` }, true), msg: `Return count = ${count}. The array was scanned once; each element cost one lookup.`, work: `count = ${count}` }))
 
   let brute = 0
   for (let i = 0; i < n; i++) {
@@ -162,6 +173,7 @@ export function subarrayModel(nums: number[], k: number): PSModel {
   return finish(steps, counts, {
     mode: 'cells', topLabel: 'Numbers', lowLabel: 'pre', scale: { max: 1, lineMax: 1 },
     fileName: 'subarray_sum.py',
+    rounds: roundsOf(['ADD', 'LOOK UP', 'RECORD'], ['Look up pre - k among earlier prefixes.', 'Record this prefix for later elements.']),
     problem: `nums = [${nums.join(', ')}]   k = ${k}   count subarrays with sum k`,
     code: [
       'def subarray_sum(nums, k):',
@@ -201,17 +213,18 @@ export function diffModel(trips: readonly Trip[], capacity: number): PSModel {
   let updates = 0
   const rec = (s: PSStep) => { steps.push(s); counts.push(updates) }
   const noLoad = Array<null>(STOPS).fill(null)
-  rec(mk({ line: 1, top: [...diff], low: noLoad, msg: `diff starts as ${STOPS} zeros, one per stop. A trip adds passengers on stops from..to-1; instead of touching each, mark where the load changes.` }))
+  const note = hintTracker()
+  rec(mk({ line: 1, top: [...diff], low: noLoad, hints: note({ 1: `diff: ${show(diff)}` }), msg: `diff starts as ${STOPS} zeros, one per stop. A trip adds passengers on stops from..to-1; instead of touching each, mark where the load changes.` }))
   trips.forEach(([pax, a, b], t) => {
     const span = [{ from: a, to: b - 1 }]
     diff[a] += pax
     updates++
-    rec(mk({ line: 3, top: [...diff], low: noLoad, cur: a, spans: span, msg: `Trip ${t + 1}: ${plural(pax, 'passenger')} board at stop ${a}. diff[${a}] += ${pax}: from here on the running sum rises by ${pax}.`, work: `diff[${a}] = ${diff[a]}` }))
+    rec(mk({ line: 3, top: [...diff], low: noLoad, cur: a, spans: span, hints: note({ 2: `pax: ${pax}, a: ${a}, b: ${b}`, 3: `diff[${a}]: ${diff[a]}` }, true), msg: `Trip ${t + 1}: ${plural(pax, 'passenger')} board at stop ${a}. diff[${a}] += ${pax}: from here on the running sum rises by ${pax}.`, work: `diff[${a}] = ${diff[a]}` }))
     diff[b] -= pax
     updates++
-    rec(mk({ line: 4, top: [...diff], low: noLoad, cur: b, spans: span, msg: `They leave at stop ${b} (the end is exclusive). diff[${b}] -= ${pax}: the running sum drops back by ${pax} there.`, work: `diff[${b}] = ${diff[b]}` }))
+    rec(mk({ line: 4, top: [...diff], low: noLoad, cur: b, spans: span, hints: note({ 4: `diff[${b}]: ${diff[b]}` }), msg: `They leave at stop ${b} (the end is exclusive). diff[${b}] -= ${pax}: the running sum drops back by ${pax} there.`, work: `diff[${b}] = ${diff[b]}` }))
   })
-  rec(mk({ line: 5, top: [...diff], low: noLoad, msg: `Two point updates per trip are done. Now scan once with load = 0: the running sum of diff is the number of passengers on board at each stop. Capacity is ${capacity}.` }))
+  rec(mk({ line: 5, top: [...diff], low: noLoad, hints: note({ 5: 'load: 0' }, true), msg: `Two point updates per trip are done. Now scan once with load = 0: the running sum of diff is the number of passengers on board at each stop. Capacity is ${capacity}.` }))
   const load: number[] = []
   let cur = 0
   let ok = true
@@ -219,18 +232,18 @@ export function diffModel(trips: readonly Trip[], capacity: number): PSModel {
     cur += diff[s]
     load.push(cur)
     const view = { top: [...diff], low: pad(load, STOPS), cur: s, hotLow: [s] }
-    rec(mk({ ...view, line: 7, msg: `load += diff[${s}] (${diff[s]}) gives ${cur} passengers on board at stop ${s}.`, work: `load = ${load[s - 1] ?? 0} + ${diff[s]} = ${cur}` }))
+    rec(mk({ ...view, line: 7, phase: 0, hints: note({ 6: `d: ${diff[s]}`, 7: `load: ${cur}` }, true), msg: `load += diff[${s}] (${diff[s]}) gives ${cur} passengers on board at stop ${s}.`, work: `load = ${load[s - 1] ?? 0} + ${diff[s]} = ${cur}` }))
     ok = cur <= capacity
     rec(mk({
-      ...view, line: 8, decision: true, answer: ok ? 'fits' : 'over', prompt: `Predict: does a load of ${cur} fit in capacity ${capacity}?`,
+      ...view, line: 8, decision: true, phase: 1, hints: note({ 8: `load > capacity: ${ok ? 'False' : 'True'}` }), answer: ok ? 'fits' : 'over', prompt: `Predict: does a load of ${cur} fit in capacity ${capacity}?`,
       msg: ok ? `${cur} <= ${capacity}: the car holds everyone, move on.` : `${cur} > ${capacity}: the car is overloaded at stop ${s}.`,
       work: `${cur} ${ok ? '<=' : '>'} ${capacity}`,
     }))
     if (!ok) {
-      rec(mk({ ...view, line: 9, dimFrom: s + 1, done: true, msg: 'Return False. No later stop needs checking, because one overloaded stop already breaks the plan.' }))
+      rec(mk({ ...view, line: 9, hints: note({ 9: 'return: False' }), dimFrom: s + 1, done: true, msg: 'Return False. No later stop needs checking, because one overloaded stop already breaks the plan.' }))
     }
   }
-  if (ok) rec(mk({ line: 10, top: [...diff], low: pad(load, STOPS), done: true, msg: `Every stop is within capacity ${capacity} (peak load ${Math.max(...load)}). Return True.` }))
+  if (ok) rec(mk({ line: 10, top: [...diff], low: pad(load, STOPS), done: true, hints: note({ 10: 'return: True' }), msg: `Every stop is within capacity ${capacity} (peak load ${Math.max(...load)}). Return True.` }))
 
   let brute = true
   for (let s = 0; s < STOPS; s++) {
@@ -241,6 +254,7 @@ export function diffModel(trips: readonly Trip[], capacity: number): PSModel {
   return finish(steps, counts, {
     mode: 'cells', topLabel: 'diff', lowLabel: 'load', scale: { max: 1, lineMax: 1 },
     fileName: 'car_pooling.py',
+    rounds: roundsOf(['ADD', 'CHECK'], ['Compare the load with the capacity.']),
     problem: `trips = [${trips.map((t) => `(${t.join(', ')})`).join(', ')}]  as (passengers, from, to)   capacity = ${capacity}`,
     code: [
       'def car_pooling(trips, capacity):',

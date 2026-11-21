@@ -62,4 +62,25 @@ describe('prefix sums models', () => {
     expect(last(bad).dimFrom).toBe(4)
     expect(last(bad).msg).toContain('Return False')
   })
+
+  it('hints show the values each line just evaluated', () => {
+    const r = rangeModel([3, 1, 4, 1, 5], 1, 3)
+    expect(r.steps[0].hints?.[1]).toBe('prefix: [0]')
+    expect(r.steps[2].hints?.[3]).toBe('prefix[2]: 4')
+    expect(last(r).hints?.[4]).toBe('return: 6')
+    const s = subarrayModel([1, -1, 0], 0)
+    expect(s.steps[1].hints).toEqual({ 2: 'x: 1', 3: 'pre: 1' })
+    expect(s.steps[2].hints?.[4]).toBe('pre - k: 1, count: 0')
+    const d = diffModel([[2, 1, 5]], 5)
+    expect(d.steps[1].hints?.[3]).toBe('diff[1]: 2')
+    expect(d.steps.find((x) => x.line === 8)?.hints?.[8]).toBe('load > capacity: False')
+    expect(last(d).hints?.[10]).toBe('return: True')
+  })
+
+  it('rounds: phases of the first two rounds', () => {
+    const phases = (m: PSModel) => m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases(subarrayModel([1, -1, 0], 0)).slice(0, 7)).toEqual([undefined, 0, 1, 2, 0, 1, 2])
+    expect(phases(diffModel([[2, 1, 5]], 5)).slice(4, 8)).toEqual([0, 1, 0, 1])
+    expect(phases(rangeModel([3, 1, 4], 0, 1)).slice(-3)).toEqual([0, 1, 2])
+  })
 })

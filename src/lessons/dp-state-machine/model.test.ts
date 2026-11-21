@@ -50,4 +50,33 @@ describe('dp-state-machine', () => {
     expect(cooldownFor([]).steps.length).toBe(2)
     expect(twoTransactionsFor([]).steps[1].best).toBe(0)
   })
+
+  it('cooldown hints follow the code lines', () => {
+    const m = cooldownModel(0) // prices 1 2 3 0 2
+    expect(m.steps[0].hints![1]).toBe('hold, sold, rest: -inf, 0, 0')
+    expect(m.steps[1].hints![2]).toBe('p: 1')
+    expect(m.steps[2].hints![3]).toBe('new_hold: -1')
+    expect(m.steps[4].hints![5]).toBe('new_rest: 0')
+    expect(m.steps[5].hints![6]).toBe('hold, sold, rest: -1, -inf, 0')
+    // a new day resets the notes of the previous round but keeps setup
+    expect(m.steps[6].hints![3]).toBeUndefined()
+    expect(m.steps[6].hints![1]).toBe('hold, sold, rest: -inf, 0, 0')
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints![7]).toBe('return: 3')
+  })
+
+  it('two transactions hints and rounds', () => {
+    const m = twoTransactionsModel(0)
+    expect(m.steps[0].hints![2]).toBe('sell1, sell2: 0')
+    expect(m.steps[2].hints![4]).toBe('buy1: -3')
+    expect(m.steps[3].hints![5]).toBe('sell1: 0')
+  })
+
+  it('rounds: day step is plain, then one row per update and commit', () => {
+    const m = cooldownModel(0)
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases.slice(0, 10)).toEqual([undefined, undefined, 0, 1, 2, 3, undefined, 0, 1, 2])
+    const t = twoTransactionsModel(0)
+    expect(t.steps.map((s) => t.rounds!.phase(s)).slice(0, 7)).toEqual([undefined, undefined, 0, 1, 2, 3, undefined])
+  })
 })

@@ -95,3 +95,33 @@ describe('stone game', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  it('nim n = 5: exact notes and round phases', () => {
+    const m = nimModel(0, 0)
+    expect(m.steps[0].hints?.[3]).toBe('n = 5, in memo: False')
+    const t = m.steps.find((x) => x.kind === 'try' && x.cur === 'r')!
+    expect(t.hints?.[4]).toMatch(/^m = 1, win\(4\) is [WL]: (True|False)$/)
+    const ret = last(m.steps)
+    expect(ret.hints?.[4]).toBe('memo[5]: W')
+    expect(ret.hints?.[5]).toBe('return: W')
+    expect(m.steps.slice(0, 4).map((s) => m.rounds!.phase(s))).toEqual([0, 0, 0, 0])
+    expect(m.steps.slice(0, 8).map((s) => s.kind)).toEqual(['call', 'call', 'call', 'call', 'call', 'call', 'try', 'return'])
+  })
+
+  it('nim n = 0: call, try, return are one round of phases 0, 1, 2', () => {
+    const m = nimModel(2, 0)
+    expect(m.steps.map((s) => m.rounds!.phase(s))).toEqual([0, 1, 2])
+    expect(m.steps[1].hints?.[4]).toBe('any(): False')
+  })
+
+  it('stone game 1 5 2: hints and phases', () => {
+    const m = stoneModel(0)
+    expect(m.steps[0].hints).toEqual({ 3: 'i: 0', 4: 'dp[0][0]: 1' })
+    const pick = m.steps.find((s) => s.kind === 'pick')!
+    expect(pick.hints).toEqual({ 5: 'length: 2', 6: 'l: 0', 7: 'r: 1', 8: 'take_l: -4, take_r: 4' })
+    expect(last(m.steps).hints?.[10]).toBe('return: False')
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(3, 8)).toEqual([undefined, 0, 1, 0, 1])
+  })
+})

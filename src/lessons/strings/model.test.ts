@@ -61,3 +61,30 @@ describe('Rabin-Karp', () => {
   })
   it('all presets verify', () => rkPresets.forEach((_, i) => expect(rkModel(i).verify.ok).toBe(true)))
 })
+
+describe('hints and rounds', () => {
+  it('KMP search hints', () => {
+    const st = searchModel(0).steps
+    expect(st[0].hints?.[1]).toBe('m: 7, k: 0')
+    const cmp = st.find((s) => s.kind === 'cmp')!
+    expect(cmp.hints?.[4]).toBe('p[i] == p[k]: True, k: 1')
+    const store = st.find((s) => s.kind === 'store')!
+    expect(store.hints?.[5]).toBe('lps[1]: 1')
+    expect(st.find((s) => s.kind === 'found')!.hints?.[10]).toBe('k == m: True, return: 3')
+    expect(st.find((s) => s.kind === 'phase')!.hints?.[5]).toBeUndefined()
+  })
+  it('KMP search rounds', () => {
+    const m = searchModel(0)
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases.slice(0, 6)).toEqual([undefined, 0, 1, undefined, 0, 1])
+  })
+  it('Rabin-Karp hints and rounds', () => {
+    const m = rkModel(0)
+    const cmp = m.steps.find((s) => s.kind === 'cmp')!
+    expect(cmp.hints?.[8]).toMatch(/^hs == hp: (True|False)$/)
+    expect(cmp.hints?.[7]).toBe('i: 0')
+    expect(m.steps[0].hints?.[1]).toBe('n: 9, m: 3')
+    const phases = m.steps.map((s) => m.rounds!.phase(s))
+    expect(phases.slice(0, 8)).toEqual([undefined, undefined, undefined, undefined, 0, 2, 0, 2])
+  })
+})

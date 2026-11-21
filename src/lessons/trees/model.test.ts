@@ -109,3 +109,50 @@ describe('level-order model', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const runs = (m: { steps: any[]; rounds?: { phase: (s: any) => number | undefined } }) => {
+    const out: number[][] = []
+    let cur: number[] | null = null
+    for (const s of m.steps) {
+      const p = m.rounds!.phase(s)
+      if (p === undefined) cur = null
+      else if (p === 0 || !cur) out.push((cur = [p]))
+      else cur.push(p)
+    }
+    return out
+  }
+
+  it('dfs hints show the call argument and the growing output', () => {
+    const m = dfsModel(parseTree([5, 3, 8, 2, 4, 7, 9, 1])!, 'pre')
+    expect(m.steps[0].hints![0]).toBe('node: 5')
+    expect(m.steps[1].hints![2]).toBe('out: [5]')
+    expect(m.steps[2].hints![3]).toBe('node.left: 3')
+  })
+
+  it('diameter hints carry l, r and best', () => {
+    const m = diameterModel(parseTree([1, 2, 3, 4, 5])!)
+    expect(m.steps[0].hints![1]).toBe('best: 0')
+    expect(last(m.steps).hints![10]).toBe('return: 3')
+    const bend = m.steps.find((s) => s.line === 7 && s.msg.includes('record'))!
+    expect(bend.hints![5]).toMatch(/^l: \d$/)
+    expect(bend.hints![1]).toBe('best: 0')
+  })
+
+  it('level hints track the queue and the result', () => {
+    const m = levelModel(parseTree([3, 9, 20, null, null, 15, 7]))
+    expect(m.steps[0].hints![2]).toBe('res: [], q: [3]')
+    expect(m.steps[1].hints![5]).toBe('len(q): 1')
+    expect(m.steps[2].hints![6]).toBe('node: 3')
+    expect(last(m.steps).hints![11]).toBe('return: [[3], [9, 20], [15, 7]]')
+  })
+
+  it('level rounds: one per popped node', () => {
+    const m = levelModel(parseTree([3, 9, 20, null, null, 15, 7]))
+    expect(runs(m).slice(0, 3)).toEqual([[0, 1, 2], [0, 1], [0, 1, 2]])
+  })
+
+  it('diameter rounds: a single node: the root call, two None calls, then the combine', () => {
+    expect(runs(diameterModel(parseTree([7])!))).toEqual([[0], [0], [0, 1]])
+  })
+})

@@ -1,5 +1,6 @@
 import type { EdgeState, NodeState, TreeNodeData } from '../../components/visuals/Tree'
-import type { LessonModel, Option, StatTile, TraceStep } from '../types'
+import type { LessonModel, Option, RoundSpec, StatTile, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export interface TreeStep extends TraceStep {
   view: 'tree'
@@ -43,6 +44,11 @@ export type Algo = 'subsets' | 'combo' | 'queens'
 export const fmt = (a: number[]) => `[${a.join(', ')}]`
 const sorted = (a: number[]) => [...a].sort((x, y) => x - y)
 
+/** One round = a branch attempt (row 0) and, when it ends the call, the recorded result (row 1). Undo and the final return show the plain bar. */
+const roundsOf = (kinds: Record<string, number>, labels: string[], todoResult: string): RoundSpec<BTStep> => ({
+  labels, todo: ['', todoResult], phase: (s) => kinds[s.kind],
+})
+
 const OPTIONS: Option[] = [{ k: 'take', label: 'Take it' }, { k: 'skip', label: 'Skip it' }]
 
 // ---- decision-tree variants (subsets, combination sum) ----
@@ -61,7 +67,7 @@ function recorder() {
   let calls = 0
 
   const snap = (
-    s: Pick<TreeStep, 'kind' | 'line' | 'msg'> & Partial<Pick<TreeStep, 'decision' | 'answer' | 'prompt'>>,
+    s: Pick<TreeStep, 'kind' | 'line' | 'msg'> & Partial<Pick<TreeStep, 'decision' | 'answer' | 'prompt' | 'hints'>>,
     current: string | null, remain: number | null,
   ) => {
     const states = { ...kept }
@@ -98,9 +104,9 @@ function recorder() {
 
 type Recorder = ReturnType<typeof recorder>
 
-const treeModel = (r: Recorder, o: Pick<BTModel, 'code' | 'fileName' | 'problem' | 'legend' | 'verify'> & { tiles: (s: TreeStep) => StatTile[] }): BTModel => ({
+const treeModel = (r: Recorder, o: Pick<BTModel, 'code' | 'fileName' | 'problem' | 'legend' | 'verify'> & { tiles: (s: TreeStep) => StatTile[]; rounds: RoundSpec<BTStep> }): BTModel => ({
   steps: r.steps, tree: r.root,
-  code: o.code, fileName: o.fileName, problem: o.problem, legend: o.legend, verify: o.verify, options: OPTIONS,
+  code: o.code, fileName: o.fileName, problem: o.problem, legend: o.legend, verify: o.verify, options: OPTIONS, rounds: o.rounds,
   status: (s) => {
     const path = s.view === 'tree' ? s.path : []
     return {
@@ -110,6 +116,17 @@ const treeModel = (r: Recorder, o: Pick<BTModel, 'code' | 'fileName' | 'problem'
   },
   stats: (i) => o.tiles(r.steps[i]),
 })
+
+const SUBSET_KINDS = { skip: 0, choose: 0, record: 1 }
+const SUBSET_ROUNDS: RoundSpec<BTStep> = {
+  ...roundsOf(SUBSET_KINDS, ['BRANCH', 'RECORD'], 'Record the new path as a subset.'),
+  // The root's record is not preceded by a branch, so it shows the plain bar.
+  phase: (s) => (s.kind === 'record' && (s as TreeStep).path.length === 0 ? undefined : SUBSET_KINDS[s.kind as keyof typeof SUBSET_KINDS]),
+}
+/** With no elements the root record is the only call, so it is the whole round. */
+const EMPTY_SUBSET_ROUNDS = roundsOf({ record: 0 }, ['RECORD', 'BRANCH'], 'No elements are left, so there is nothing to branch on.')
+const COMBO_ROUNDS = roundsOf({ prune: 0, choose: 0, solution: 1 }, ['TRY', 'RECORD'], 'Record the path if remain reached 0.')
+const QUEEN_ROUNDS = roundsOf({ conflict: 0, place: 0, solution: 1 }, ['TRY', 'RECORD'], 'Record the board if every row has a queen.')
 
 export const subsetPresets = [[1, 2, 3], [], [1, 2, 2], [1, 2, 3, 4]]
 export const subsetLabels = ['[1, 2, 3]', '[ ] (empty)', '[1, 2, 2] (duplicates)', '[1, 2, 3, 4]']
@@ -144,13 +161,14 @@ export const subsetsModel = (preset: number) => subsetsFor(subsetPresets[preset]
 export function subsetsFor(input: number[]): BTModel {
   const nums = sorted(input)
   const r = recorder()
-  r.snap({ kind: 'init', line: 1, msg: `Sort the input to ${fmt(nums)} so equal values sit next to each other. The tree below will have one node per subset.` }, null, null)
+  const note = hintTracker([1])
+  r.snap({ kind: 'init', line: 1, hints: note({ 1: `nums: ${fmt(nums)}` }), msg: `Sort the input to ${fmt(nums)} so equal values sit next to each other. The tree below will have one node per subset.` }, null, null)
 
   const bt = (node: Mut, start: number) => {
     const path = fmt(r.values)
     r.results.push(path)
     r.snap({
-      kind: 'record', line: 4,
+      kind: 'record', line: 4, hints: note({ 4: `path: ${path}` }, true),
       msg: node.id === 'r'
         ? 'Record the empty path as a subset. Every node of this tree is one subset, recorded when the call begins.'
         : `Record ${path}. Each call records its own path before extending it.`,
@@ -162,7 +180,7 @@ export function subsetsFor(input: number[]): BTModel {
         const dup = r.add(node, i, String(v))
         r.prune(dup)
         r.snap({
-          kind: 'skip', line: 7, decision: true, answer: 'skip', prompt,
+          kind: 'skip', line: 7, hints: note({ 5: `i: ${i}`, 6: 'dup: True', 7: `skip i = ${i}` }, true), decision: true, answer: 'skip', prompt,
           msg: `${v} equals the sibling before it. A branch starting with this ${v} would repeat every subset the first ${v} branch already produced, so skip it.`,
         }, null, null)
         continue
@@ -170,13 +188,13 @@ export function subsetsFor(input: number[]): BTModel {
       const child = r.add(node, i, String(v))
       r.enter(child, v)
       r.snap({
-        kind: 'choose', line: 8, decision: true, answer: 'take', prompt,
+        kind: 'choose', line: 8, hints: note({ 5: `i: ${i}`, 6: 'dup: False', 8: `path: ${fmt(r.values)}`, 9: `start: ${i + 1}` }, i > start), decision: true, answer: 'take', prompt,
         msg: `Add ${v} to the path. Recurse with start = ${i + 1}, so only later elements can follow and no subset is built twice in a different order.`,
       }, child.id, null)
       bt(child, i + 1)
       r.leave(child)
       r.snap({
-        kind: 'undo', line: 10,
+        kind: 'undo', line: 10, hints: note({ 5: `i: ${i}`, 10: `path: ${fmt(r.values)}` }, true),
         msg: `Undo: pop ${v}. The path is ${fmt(r.values)} again, exactly as before the branch, so the next sibling starts from clean state.`,
       }, null, null)
     }
@@ -184,7 +202,7 @@ export function subsetsFor(input: number[]): BTModel {
   r.enter(r.root)
   bt(r.root, 0)
   r.leave(r.root)
-  r.snap({ kind: 'done', line: 12, msg: `Return all ${r.results.length} subsets. The recursion returned to the root: every branch was explored or skipped.` }, null, null)
+  r.snap({ kind: 'done', line: 12, hints: note({ 12: `return: ${r.results.length} subsets` }, true), msg: `Return all ${r.results.length} subsets. The recursion returned to the root: every branch was explored or skipped.` }, null, null)
 
   const expected = bruteSubsets(nums)
   const got = [...r.results].sort()
@@ -199,6 +217,7 @@ export function subsetsFor(input: number[]): BTModel {
       text: `Matches bitmask enumeration: ${got.length} distinct subset${got.length === 1 ? '' : 's'}`,
       note: `Checked against all 2^${nums.length} bitmask subsets, deduplicated by sorted contents.`,
     },
+    rounds: nums.length ? SUBSET_ROUNDS : EMPTY_SUBSET_ROUNDS,
     tiles: (s) => [
       { label: 'SUBSETS', value: String(s.results.length) }, { label: 'DEPTH', value: String(s.path.length) },
       { label: 'DUPLICATES SKIPPED', value: String(s.pruned) }, { label: 'CALLS', value: String(s.calls) },
@@ -251,13 +270,14 @@ export function comboModel(preset: number, custom: number): BTModel {
 export function comboFor(input: number[], target: number): BTModel {
   const cands = sorted(input)
   const r = recorder()
-  r.snap({ kind: 'init', line: 1, msg: `Sort the candidates to ${fmt(cands)}. Sorted order lets one failed test cut off all larger siblings at once.` }, null, target)
+  const note = hintTracker([1])
+  r.snap({ kind: 'init', line: 1, hints: note({ 1: `cands: ${fmt(cands)}` }), msg: `Sort the candidates to ${fmt(cands)}. Sorted order lets one failed test cut off all larger siblings at once.` }, null, target)
 
   const bt = (node: Mut, start: number, remain: number) => {
     if (remain === 0) {
       r.mark(node, 'answer')
       r.results.push(fmt(r.values))
-      r.snap({ kind: 'solution', line: 5, msg: `remain is 0, so ${fmt(r.values)} adds up to ${target}. Record a copy.` }, null, 0)
+      r.snap({ kind: 'solution', line: 5, hints: note({ 4: 'remain == 0: True', 5: `res: +${fmt(r.values)}` }, true), msg: `remain is 0, so ${fmt(r.values)} adds up to ${target}. Record a copy.` }, null, 0)
       return
     }
     for (let i = start; i < cands.length; i++) {
@@ -268,7 +288,7 @@ export function comboFor(input: number[], target: number): BTModel {
         r.prune(dead)
         const more = i < cands.length - 1
         r.snap({
-          kind: 'prune', line: 9, decision: true, answer: 'skip', prompt,
+          kind: 'prune', line: 9, hints: note({ ...(i === start ? { 4: 'remain == 0: False' } : {}), 7: `i: ${i}`, 8: `${v} > ${remain}: True`, 9: more ? 'break: stop loop' : 'loop ends' }, true), decision: true, answer: 'skip', prompt,
           msg: `${v} is bigger than remain = ${remain}. ${more ? 'Candidates are sorted and positive, so every later one is too big as well: break and cut off all of them.' : 'It is the last candidate: the loop ends here.'}`,
         }, null, remain)
         break
@@ -276,19 +296,19 @@ export function comboFor(input: number[], target: number): BTModel {
       const child = r.add(node, i, String(v))
       r.enter(child, v)
       r.snap({
-        kind: 'choose', line: 10, decision: true, answer: 'take', prompt,
+        kind: 'choose', line: 10, hints: note({ ...(i === start ? { 4: 'remain == 0: False' } : {}), 7: `i: ${i}`, 8: `${v} > ${remain}: False`, 10: `path: ${fmt(r.values)}`, 11: `remain: ${remain - v}` }, true), decision: true, answer: 'take', prompt,
         msg: `Take ${v}: remain becomes ${remain - v}. Recurse with the same start = ${i}, because a candidate may be reused.`,
       }, child.id, remain - v)
       bt(child, i, remain - v)
       r.leave(child)
-      r.snap({ kind: 'undo', line: 12, msg: `Undo: pop ${v}. Back at remain = ${remain} with path ${fmt(r.values)}; try the next larger candidate.` }, null, remain)
+      r.snap({ kind: 'undo', line: 12, hints: note({ 7: `i: ${i}`, 12: `path: ${fmt(r.values)}` }, true), msg: `Undo: pop ${v}. Back at remain = ${remain} with path ${fmt(r.values)}; try the next larger candidate.` }, null, remain)
     }
   }
   r.enter(r.root)
   bt(r.root, 0, target)
   r.leave(r.root)
   r.snap({
-    kind: 'done', line: 14,
+    kind: 'done', line: 14, hints: note({ 14: `return: ${r.results.length} found` }, true),
     msg: r.results.length
       ? `Return ${r.results.length} combination${r.results.length === 1 ? '' : 's'} that sum to ${target}.`
       : `Return an empty list: no combination of ${fmt(cands)} sums to ${target}, and pruning proved it without trying every sum.`,
@@ -307,6 +327,7 @@ export function comboFor(input: number[], target: number): BTModel {
       text: `Matches exhaustive count search: ${got.length} combination${got.length === 1 ? '' : 's'}`,
       note: 'Checked against trying every count of every candidate (0 up to target / candidate) and keeping the ones that sum to the target.',
     },
+    rounds: COMBO_ROUNDS,
     tiles: (s) => [
       { label: 'SOLUTIONS', value: String(s.results.length) }, { label: 'REMAINING', value: s.remain === null ? '-' : String(s.remain) },
       { label: 'PRUNED', value: String(s.pruned) }, { label: 'CALLS', value: String(s.calls) },
@@ -368,16 +389,17 @@ export function queensModel(preset: number, custom: number): BTModel {
   const steps: BoardStep[] = []
   let checks = 0
   let undone = 0
-  const snap = (s: Pick<BoardStep, 'kind' | 'line' | 'msg'> & Partial<Pick<BoardStep, 'decision' | 'answer' | 'prompt'>>, tried: [number, number] | null) =>
+  const note = hintTracker([13])
+  const snap = (s: Pick<BoardStep, 'kind' | 'line' | 'msg'> & Partial<Pick<BoardStep, 'decision' | 'answer' | 'prompt' | 'hints'>>, tried: [number, number] | null) =>
     steps.push({ decision: false, answer: null, prompt: '', ...s, view: 'board', queens: [...queens], tried, solutions: solutions.map((q) => [...q]), checks, undone })
 
   const cols = new Set<number>(), d1 = new Set<number>(), d2 = new Set<number>()
-  snap({ kind: 'init', line: 13, msg: `Start on row 0 of an empty ${n} by ${n} board. cols, d1 and d2 will hold the columns and the two diagonal directions that queens already attack.` }, null)
+  snap({ kind: 'init', line: 13, hints: note({ 13: `n: ${n}` }), msg: `Start on row 0 of an empty ${n} by ${n} board. cols, d1 and d2 will hold the columns and the two diagonal directions that queens already attack.` }, null)
 
   const bt = (r: number) => {
     if (r === n) {
       solutions.push([...queens])
-      snap({ kind: 'solution', line: 5, msg: `All ${n} rows have a queen, none attacking another. Record the solution ${fmt(queens)}.` }, null)
+      snap({ kind: 'solution', line: 5, hints: note({ 4: 'r == n: True', 5: `res: +${fmt(queens)}` }, true), msg: `All ${n} rows have a queen, none attacking another. Record the solution ${fmt(queens)}.` }, null)
       return
     }
     for (let c = 0; c < n; c++) {
@@ -385,20 +407,20 @@ export function queensModel(preset: number, custom: number): BTModel {
       const prompt = `Can a queen go on row ${r}, column ${c}?`
       if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) {
         const last = c === n - 1 ? ` Column ${c} was the last one: row ${r} has no safe square left, so the call returns.` : ''
-        snap({ kind: 'conflict', line: 9, decision: true, answer: 'skip', prompt, msg: `Row ${r}, column ${c} is attacked: ${attacker(queens, r, c)}. Skip it.${last}` }, [r, c])
+        snap({ kind: 'conflict', line: 9, hints: note({ ...(c === 0 ? { 4: 'r == n: False' } : {}), 7: `c: ${c}`, 8: 'attacked: True', 9: `skip c = ${c}` }, true), decision: true, answer: 'skip', prompt, msg: `Row ${r}, column ${c} is attacked: ${attacker(queens, r, c)}. Skip it.${last}` }, [r, c])
         continue
       }
       cols.add(c); d1.add(r - c); d2.add(r + c); queens.push(c)
-      snap({ kind: 'place', line: 10, decision: true, answer: 'take', prompt, msg: `Row ${r}, column ${c} is safe, so place a queen and mark its column and both diagonals. Move on to row ${r + 1}.` }, [r, c])
+      snap({ kind: 'place', line: 10, hints: note({ ...(c === 0 ? { 4: 'r == n: False' } : {}), 7: `c: ${c}`, 8: 'attacked: False', 10: `queens: ${fmt(queens)}`, 11: `r: ${r + 1}` }, true), decision: true, answer: 'take', prompt, msg: `Row ${r}, column ${c} is safe, so place a queen and mark its column and both diagonals. Move on to row ${r + 1}.` }, [r, c])
       bt(r + 1)
       queens.pop(); cols.delete(c); d1.delete(r - c); d2.delete(r + c)
       undone++
-      snap({ kind: 'undo', line: 12, msg: `Lift the queen from row ${r}, column ${c} and free its column and diagonals. Row ${r} continues with column ${c + 1}${c + 1 >= n ? ', which does not exist, so this call returns too' : ''}.` }, [r, c])
+      snap({ kind: 'undo', line: 12, hints: note({ 7: `c: ${c}`, 12: `queens: ${fmt(queens)}` }, true), msg: `Lift the queen from row ${r}, column ${c} and free its column and diagonals. Row ${r} continues with column ${c + 1}${c + 1 >= n ? ', which does not exist, so this call returns too' : ''}.` }, [r, c])
     }
   }
   bt(0)
   snap({
-    kind: 'done', line: 14,
+    kind: 'done', line: 14, hints: note({ 14: `return: ${solutions.length} found` }, true),
     msg: solutions.length
       ? `Return ${solutions.length} solution${solutions.length === 1 ? '' : 's'} after ${checks} square checks.`
       : `Return an empty list: every placement dead-ends, so ${n} queens cannot be placed on a ${n} by ${n} board.`,
@@ -413,6 +435,7 @@ export function queensModel(preset: number, custom: number): BTModel {
       { label: 'Ruled out in this row', kind: 'dim' }, { label: 'Solution', kind: 'answer' },
     ],
     options: OPTIONS,
+    rounds: QUEEN_ROUNDS,
     status: (s) => {
       const b = s as BoardStep
       const list = (f: (r: number, c: number) => number) => `{${b.queens.map((c, r) => f(r, c)).join(', ')}}`

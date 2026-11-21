@@ -1,4 +1,5 @@
 import type { EdgeState, NodeState } from '../../components/visuals/GraphView'
+import { hintTracker } from '../hints'
 import type { LegendItem, LessonModel, TraceStep } from '../types'
 
 export type Algo = 'kahn' | 'dfs'
@@ -108,6 +109,8 @@ const CODE: Record<Algo, string[]> = {
   ],
 }
 
+const list = (xs: (string | number)[]) => (xs.length <= 6 ? `[${xs.join(', ')}]` : `[${xs.slice(0, 6).join(', ')}, ...]`)
+
 /** Independent check: Floyd-Warshall reachability. A cycle exists iff some node reaches itself. */
 function bruteHasCycle(g: Digraph): boolean {
   const r = Array.from({ length: g.n }, () => Array<boolean>(g.n).fill(false))
@@ -158,6 +161,7 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
     })
   }
 
+  const note = hintTracker([6, 7])
   let order: number[]
   const base = { algo, graph: g, code: CODE[algo], legend: LEGEND[algo] }
   const problem = `${g.n} ${g.n === 1 ? 'course' : 'courses'}, ${g.edges.length} prerequisites (a to b: a comes first)`
@@ -167,12 +171,12 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
     g.edges.forEach(([, b]) => { indeg[b] += 1 })
     outTitle = 'ORDER SO FAR'
     ids.forEach((id, i) => { badges[id] = `in ${indeg[i]}` })
-    push({ kind: 'init', line: 3, msg: `Count the prerequisites of every course. The in-degree under each node is the number of edges pointing at it, so a node with in-degree 0 has nothing left to wait for.` })
+    push({ kind: 'init', line: 3, hints: note({ 3: `indeg: ${list(indeg)}` }), msg: `Count the prerequisites of every course. The in-degree under each node is the number of edges pointing at it, so a node with in-degree 0 has nothing left to wait for.` })
 
     lane = ids.filter((_, i) => indeg[i] === 0)
     lane.forEach((id) => { nodes[id] = 'waiting' })
     push({
-      kind: 'seed', line: 4,
+      kind: 'seed', line: 4, hints: note({ 4: `q: ${list(lane)}` }),
       msg: lane.length
         ? `Queue every node whose in-degree is 0: ${lane.join(', ')}. They can be taken right now.`
         : 'No node has in-degree 0: every course waits on another one, so there is nothing to start with.',
@@ -195,7 +199,8 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
       prev = u
       const outs = adj[Number(u)]
       push({
-        kind: 'pop', line: 7, current: u, decision: opts.length > 1, answer: u, opts,
+        kind: 'pop', line: 7,
+        hints: note({ 6: `q: ${list(opts)}`, 7: `u: ${u}, order: ${list(out)}`, 8: undefined, 9: undefined, 10: undefined }, true), current: u, decision: opts.length > 1, answer: u, opts,
         prompt: `Predict: the queue is [${opts.join(', ')}]. Which node is taken next?`,
         msg: `Take ${u} from the front of the queue and append it to the order as #${out.length}. ${outs.length ? `Its ${outs.length === 1 ? 'edge' : 'edges'} to ${outs.join(', ')} can now be removed.` : 'It has no outgoing edges, so nothing else changes.'}`,
       })
@@ -207,14 +212,15 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
         edgeStates[ekey(u, v)] = 'examined'
         const zero = indeg[vn] === 0
         push({
-          kind: 'edge', line: 9, current: u, decision: true, answer: zero ? 'yes' : 'no', opts: ['yes', 'no'],
+          kind: 'edge', line: 9, current: u,
+          hints: note({ 8: `v: ${v}`, 9: `indeg[${v}]: ${indeg[vn]}` }, true), decision: true, answer: zero ? 'yes' : 'no', opts: ['yes', 'no'],
           prompt: `Predict: after removing ${u} to ${v}, does ${v} join the queue?`,
           msg: `Remove the edge ${u} to ${v}: ${u} is placed, so ${v} has one fewer prerequisite. Its in-degree drops to ${indeg[vn]}${zero ? '.' : `, so ${v} still waits for ${indeg[vn]} more.`}`,
         })
         if (zero) {
           lane = [...lane, v]
           nodes[v] = 'waiting'
-          push({ kind: 'enqueue', line: 10, current: u, msg: `${v} has no prerequisites left, so it goes to the back of the queue.` })
+          push({ kind: 'enqueue', line: 10, current: u, hints: note({ 10: `indeg[${v}] == 0: True, q: ${list(lane)}` }), msg: `${v} has no prerequisites left, so it goes to the back of the queue.` })
         }
       }
     }
@@ -223,12 +229,24 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
     order = stuck.length ? [] : out.map(Number)
     push({
       kind: 'done', line: 11,
+      hints: note({ 6: 'q: []', 11: `return: ${stuck.length ? '[]' : list(out)}` }, true),
       msg: stuck.length
         ? `The queue is empty but only ${out.length} of ${g.n} nodes were ordered. ${stuck.join(', ')} still ${stuck.length === 1 ? 'has' : 'have'} in-degree above 0: each waits on a node that is on a cycle or downstream of one, so no order exists and the answer is [].`
         : `The queue is empty and all ${g.n} nodes are ordered, so there is no cycle. The order is ${out.join(', ')}.`,
     })
+    const hasPop = steps.some((st) => st.kind === 'pop')
     return {
       ...base, steps, order, problem, fileName: 'kahn.py',
+      // Without any pop (every node waits on another) the setup steps form the only round.
+      rounds: hasPop ? {
+        labels: ['TAKE', 'REMOVE EDGES'],
+        todo: ['', 'Remove its edges and queue every node that becomes free.'],
+        phase: (s) => (s.kind === 'pop' ? 0 : s.kind === 'edge' || s.kind === 'enqueue' ? 1 : undefined),
+      } : {
+        labels: ['COUNT', 'QUEUE'],
+        todo: ['', 'Queue every node whose in-degree is 0.'],
+        phase: (s) => (s.kind === 'init' ? 0 : s.kind === 'seed' ? 1 : undefined),
+      },
       status: (s) => ({
         label: s.kind === 'done' ? (order.length ? 'Topological order found' : 'Cycle detected') : `${s.out.length} ordered, ${s.edgeCount} ${s.edgeCount === 1 ? 'edge' : 'edges'} left`,
         invariant: 'Every ordered node has had all its outgoing edges removed.',
@@ -248,13 +266,14 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
   edgeCount = 0
   let cycleAt: [string, string] | null = null
   const finishOrder: number[] = []
+  const dnote = hintTracker([10, 11])
   const dfs = (un: number): boolean => {
     const u = String(un)
     colour[un] = 1
     nodes[u] = 'current'
     lane = [...lane, u]
     badges[u] = 'gray'
-    push({ kind: 'enter', line: 4, current: u, msg: `Enter ${u} and colour it gray: it is on the current path, still waiting for everything it points at to finish.` })
+    push({ kind: 'enter', line: 4, current: u, hints: dnote({ 4: `color[${u}]: 1 (gray)` }, true), msg: `Enter ${u} and colour it gray: it is on the current path, still waiting for everything it points at to finish.` })
     for (const vn of adj[un]) {
       const v = String(vn)
       edgeCount += 1
@@ -265,14 +284,14 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
       if (c === 1) {
         edgeStates[ekey(u, v)] = 'bridge'
         cycleAt = [u, v]
-        push({ ...common, line: 6, msg: `${u} points at ${v}, which is gray, so ${v} is an ancestor on the current path. A back edge closes a cycle: ${v} must come before ${u} and ${u} before ${v}.` })
+        push({ ...common, line: 6, hints: dnote({ 4: `color[${u}]: 1 (gray)`, 5: `v: ${v}`, 6: 'color[v] == 1: True' }, true), msg: `${u} points at ${v}, which is gray, so ${v} is an ancestor on the current path. A back edge closes a cycle: ${v} must come before ${u} and ${u} before ${v}.` })
         return false
       }
       if (c === 2) {
-        push({ ...common, line: 7, msg: `${v} is black: it and everything below it already finished, so it will land after ${u} in the final order. Nothing to do.` })
+        push({ ...common, line: 7, hints: dnote({ 4: `color[${u}]: 1 (gray)`, 5: `v: ${v}`, 6: 'color[v] == 1: False', 7: 'color[v] == 0: False' }, true), msg: `${v} is black: it and everything below it already finished, so it will land after ${u} in the final order. Nothing to do.` })
       } else {
         edgeStates[ekey(u, v)] = 'tree'
-        push({ ...common, line: 7, msg: `${v} is white, so go deeper: ${v} must finish before ${u} can.` })
+        push({ ...common, line: 7, hints: dnote({ 4: `color[${u}]: 1 (gray)`, 5: `v: ${v}`, 6: 'color[v] == 1: False', 7: 'color[v] == 0: True' }, true), msg: `${v} is white, so go deeper: ${v} must finish before ${u} can.` })
         nodes[u] = 'waiting'
         if (!dfs(vn)) return false
         nodes[u] = 'current'
@@ -285,28 +304,49 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
     lane = lane.slice(0, -1)
     finishOrder.push(un)
     out = finishOrder.map(String)
-    push({ kind: 'finish', line: 8, current: u, msg: `Every edge out of ${u} is handled, so ${u} turns black and is appended to the finish order (position ${out.length}). Everything it points at finished before it.` })
+    push({ kind: 'finish', line: 8, current: u, hints: dnote({ 8: `color[${u}]: 2, post: ${list(out)}` }, true), msg: `Every edge out of ${u} is handled, so ${u} turns black and is appended to the finish order (position ${out.length}). Everything it points at finished before it.` })
     return true
   }
 
   let ok = true
   for (let s = 0; s < g.n && ok; s++) {
     if (colour[s] !== 0) continue
-    if (s > 0) push({ kind: 'root', line: 11, current: String(s), msg: `${s} is still white after the earlier searches, so start a new DFS from it.` })
+    if (s === 0) dnote({ 10: 's: 0', 11: 'color[0] == 0: True' })
+    else push({ kind: 'root', line: 11, current: String(s), hints: dnote({ 10: `s: ${s}`, 11: `color[${s}] == 0: True` }, true), msg: `${s} is still white after the earlier searches, so start a new DFS from it.` })
     ok = dfs(s)
   }
   if (ok) {
     order = finishOrder.slice().reverse()
     out = order.map(String)
     outTitle = 'REVERSED = ORDER'
-    push({ kind: 'done', line: 12, msg: `All ${g.n} nodes are black with no back edge. Reversing the finish order puts every node before everything it points at: ${out.join(', ')}.` })
+    push({ kind: 'done', line: 12, hints: dnote({ 10: `s: ${g.n - 1}`, 11: 'color[s] == 0 and not dfs(s): False', 12: `return: ${list(out)}` }, true), msg: `All ${g.n} nodes are black with no back edge. Reversing the finish order puts every node before everything it points at: ${out.join(', ')}.` })
   } else {
     order = []
     const [a, b] = cycleAt!
-    push({ kind: 'done', line: 11, current: a, msg: `The search stops at the back edge ${a} to ${b}. A cycle means no valid order exists, so the answer is [].` })
+    push({ kind: 'done', line: 11, current: a, hints: dnote({ 11: 'return: []' }, true), msg: `The search stops at the back edge ${a} to ${b}. A cycle means no valid order exists, so the answer is [].` })
   }
+  const edgeless = g.edges.length === 0
+  const phases = new Map<TopoStep, number>()
+  let inRound = false
+  steps.forEach((st, i) => {
+    if (edgeless) { if (st.kind === 'enter') phases.set(st, 0); else if (st.kind === 'finish') phases.set(st, 1) }
+    else if (st.kind === 'edge') { phases.set(st, 0); inRound = true }
+    else if (st.kind === 'enter' && inRound && steps[i - 1].kind === 'edge') phases.set(st, 1)
+    else if (st.kind === 'finish' && inRound) phases.set(st, 2)
+    else inRound = false
+  })
   return {
     ...base, steps, order, problem, fileName: 'topo_dfs.py',
+    // A graph without edges has nothing to check, so its round is just ENTER / FINISH.
+    rounds: edgeless ? {
+      labels: ['ENTER', 'FINISH'],
+      todo: ['', 'Colour the node black and record it.'],
+      phase: (st) => phases.get(st),
+    } : {
+      labels: ['CHECK EDGE', 'ENTER', 'FINISH'],
+      todo: ['', 'Go deeper if the neighbour is white.', 'Colour the node black and record it.'],
+      phase: (st) => phases.get(st),
+    },
     status: (s) => ({
       label: s.kind === 'done' ? (order.length ? 'Topological order found' : 'Cycle detected') : `Path depth ${s.lane.length}, ${s.out.length} finished`,
       invariant: 'Gray nodes form a single path; a black node never reaches a gray one.',

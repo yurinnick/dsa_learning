@@ -111,3 +111,34 @@ describe('shortest-paths presets', () => {
     }
   })
 })
+
+describe('shortest-paths hints and rounds', () => {
+  it('Dijkstra hints on the detour graph', () => {
+    const m = buildPreset('dijkstra', 0)
+    expect(m.steps[0].hints?.[1]).toBe('dist: {A: 0}')
+    expect(m.steps[2].hints?.[4]).toBe('d, u: 0, A')
+    const relaxAB = m.steps.find((s) => s.kind === 'relax' && s.current === 'A' && s.active === 0)!
+    expect(relaxAB.hints?.[7]).toBe('0+4=4 < inf: True')
+    expect(relaxAB.hints?.[8]).toBe('dist[B]: 4, h: [(4, B)]')
+    const stale = m.steps.find((s) => s.kind === 'stale')!
+    expect(stale.hints?.[5]).toBe('d > dist[u]: True (4 > 3)')
+  })
+
+  it('Bellman-Ford hints', () => {
+    const m = buildPreset('bellman', 0)
+    expect(m.steps[1].hints).toEqual({ 2: 'round: 1 of 4', 3: 'changed: False' })
+    expect(m.steps[2].hints?.[4]).toBe('u, v, w: D, E, 2')
+    expect(m.steps[2].hints?.[5]).toBe('inf + w < dist[v]: False')
+    expect(last(m).hints?.[10]).toBe('return: [0, 4, 2, 5, 7]')
+  })
+
+  it('round phases of the first two rounds', () => {
+    const f = buildPreset('dijkstra', 0)
+    const ph = f.steps.map((s) => f.rounds!.phase(s))
+    expect(ph.slice(0, 2)).toEqual([undefined, undefined])
+    expect(ph.slice(2, 8)).toEqual([0, 1, 2, 2, 0, 1])
+    const b = buildPreset('bellman', 0)
+    const bp = b.steps.map((s) => b.rounds!.phase(s))
+    expect(bp.slice(0, 8)).toEqual([undefined, 0, 1, 1, 1, 1, 1, 0])
+  })
+})

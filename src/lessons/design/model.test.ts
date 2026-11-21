@@ -95,3 +95,39 @@ describe('randomized set', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const phases = (m: { steps: { phase?: number }[]; rounds?: { phase: (s: never) => number | undefined } }) =>
+    m.steps.map((s) => (m.rounds!.phase as (x: unknown) => number | undefined)(s))
+
+  it('LRU: put and get notes on the right lines', () => {
+    const m = buildLru(lruPresets[0].cap, lruPresets[0].ops)
+    expect(m.steps[3].hints?.[26]).toBe('n: Node(1, 1)')
+    expect(m.steps[10].hints?.[12]).toBe('list: 2 > 1')
+    expect(m.steps[11].hints?.[14]).toBe('key in map: True')
+    expect(m.steps[17].hints?.[22]).toBe('2 == 2: True')
+    expect(m.steps[18].hints?.[23]).toBe('lru: node 2')
+    expect(m.steps[16].hints?.[22]).toBeUndefined()
+  })
+
+  it('LRU: rounds are TAKE NODE / POINT / LINK IN around the unlink and relink', () => {
+    const m = buildLru(lruPresets[0].cap, lruPresets[0].ops)
+    expect(phases(m).slice(0, 12)).toEqual([undefined, undefined, undefined, 0, 1, 2, undefined, undefined, 0, 1, 2, undefined])
+  })
+
+  it('min stack: notes and rounds', () => {
+    const m = buildMinStack(minPresets[0].ops)
+    expect(m.steps[5].hints?.[4]).toBe('low: -3')
+    expect(m.steps[6].hints?.[5]).toBe('stack: (-2,-2), (0,-2), (-3,-3)')
+    expect(m.steps[7].hints?.[11]).toBe('return: -3')
+    expect(phases(m).slice(0, 5)).toEqual([undefined, 0, 1, 0, 1])
+  })
+
+  it('random set: remove notes and rounds', () => {
+    const m = buildRandomSet(setPresets[1].ops)
+    expect(m.steps[18].hints?.[10]).toBe('i: 1, last: 7')
+    expect(m.steps[19].hints?.[11]).toBe('vals[1]: 7, pos[7]: 1')
+    expect(m.steps[20].hints?.[12]).toBe('vals: [4, 7, 6], size: 3')
+    expect(phases(m).slice(0, 10)).toEqual([undefined, 0, 1, 2, 3, 0, 1, 2, 3, 0])
+  })
+})

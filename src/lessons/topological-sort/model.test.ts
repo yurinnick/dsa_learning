@@ -80,4 +80,34 @@ describe('topological-sort model', () => {
       }))
     })
   }
+
+  it('kahn hints: spot checks on the build-order graph', () => {
+    const m = build('kahn', 0)
+    expect(m.steps[0].hints?.[3]).toBe('indeg: [0, 0, 2, 1, 1, 2]')
+    expect(m.steps[1].hints?.[4]).toBe('q: [0, 1]')
+    expect(m.steps[2].hints?.[7]).toBe('u: 0, order: [0]')
+    expect(m.steps[3].hints?.[9]).toBe('indeg[2]: 1')
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints?.[11]).toBe('return: [0, 1, 2, 3, 4, 5]')
+  })
+
+  it('dfs hints: spot checks on the build-order graph', () => {
+    const m = build('dfs', 0)
+    expect(m.steps[0].hints?.[4]).toBe('color[0]: 1 (gray)')
+    expect(m.steps[1].hints?.[6]).toBe('color[v] == 1: False')
+    const last = m.steps[m.steps.length - 1]
+    expect(last.hints?.[12]).toBe('return: [1, 0, 2, 4, 3, 5]')
+  })
+
+  it('rounds: kahn phases of the first two rounds', () => {
+    const m = build('kahn', 0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 5)).toEqual([undefined, undefined, 0, 1, 0])
+  })
+
+  it('rounds: dfs phases of the first two rounds', () => {
+    const m = build('dfs', 0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 5)).toEqual([undefined, 0, 1, 0, 1])
+  })
 })

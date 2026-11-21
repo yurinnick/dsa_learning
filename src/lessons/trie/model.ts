@@ -1,5 +1,6 @@
 import type { TreeNodeData } from '../../components/visuals/Tree'
-import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
 
 export interface TrieStep extends TraceStep {
   prompt: string
@@ -74,6 +75,9 @@ const LEGEND: TrieModel['legend'] = [
   { label: 'Match', kind: 'answer' },
 ]
 
+const tf = (b: boolean) => (b ? 'True' : 'False')
+const at = (id: string) => (spelled(id) === '' ? 'root' : `"${spelled(id)}"`)
+
 const INVARIANT = 'Every root-to-node path spells a prefix; a double ring marks a stored word.'
 
 // ---- Variant 1: insert / search / startsWith (LC 208) ----
@@ -128,6 +132,12 @@ export function bruteQueries(ops: Op[]) {
   return { results, nodes: prefixes.size, words: new Set(stored).size }
 }
 
+const BUILD_ROUNDS: RoundSpec<TrieStep> = {
+  labels: ['CHECK', 'ADD', 'MOVE'],
+  todo: ['', 'Add a node if the edge is missing.', 'Step down to the next node.'],
+  phase: (s) => ({ 6: 0, 7: 1, 8: 2, 13: 0, 15: 2 } as Record<number, number>)[s.line],
+}
+
 export function trieTrace(ops: Op[]): TrieModel {
   const root = newNode('')
   const tally = { words: 0, letters: 0 }
@@ -142,14 +152,17 @@ export function trieTrace(ops: Op[]): TrieModel {
     ctx.win = []
     let n = root
     const path = [root.id]
+    const entry = o.kind === 'search' ? 18 : 21
+    const note = hintTracker(o.kind === 'insert' ? [4] : [11, entry])
     if (o.kind === 'insert') {
       let created = 0
-      push({ line: 4, path: [...path], msg: `${ctx.op} starts at the root. Words with the same first letter share the first edge.` })
-      if (!w) push({ line: 5, path: [...path], msg: 'The word is empty, so the loop body never runs and the flag goes on the root.' })
+      push({ line: 4, path: [...path], hints: note({ 4: 'n: root' }, true), msg: `${ctx.op} starts at the root. Words with the same first letter share the first edge.` })
+      if (!w) push({ line: 5, path: [...path], hints: note({ 5: 'word: "" (no letters)' }), msg: 'The word is empty, so the loop body never runs and the flag goes on the root.' })
       for (const c of w) {
         const exists = n.ch.has(c)
         push({
           line: 6, path: [...path], decision: true, answer: exists ? 'follow' : 'create',
+          hints: note({ 5: `c: '${c}'`, 6: `c not in n.ch: ${tf(!exists)}` }, true),
           prompt: `Predict: does this node already have an edge '${c}'?`,
           msg: exists
             ? `'${c}' is already an edge here, left by an earlier word, so it is reused and no node is added.`
@@ -159,17 +172,17 @@ export function trieTrace(ops: Op[]): TrieModel {
           const k = newNode(spelled(n.id) + c)
           n.ch.set(c, k)
           created++
-          push({ line: 7, path: [...path], cur: k.id, msg: `Create a node for '${c}'. The trie grows by one node.` })
+          push({ line: 7, path: [...path], cur: k.id, hints: note({ 7: `n.ch['${c}']: new node` }), msg: `Create a node for '${c}'. The trie grows by one node.` })
         }
         n = n.ch.get(c)!
         path.push(n.id)
-        push({ line: 8, path: [...path], msg: `Move down: n is now the node for the prefix "${spelled(n.id)}".` })
+        push({ line: 8, path: [...path], hints: note({ 8: `n: ${at(n.id)}` }), msg: `Move down: n is now the node for the prefix "${spelled(n.id)}".` })
       }
       const fresh = !n.end
       n.end = true
       if (fresh) { tally.words++; tally.letters += w.length }
       push({
-        line: 9, path: [...path],
+        line: 9, path: [...path], hints: note({ 9: 'n.end: True' }),
         msg: !fresh
           ? `This node is already a word end, so inserting "${w}" again changes nothing.`
           : created === 0
@@ -178,35 +191,35 @@ export function trieTrace(ops: Op[]): TrieModel {
       })
       continue
     }
-    const entry = o.kind === 'search' ? 18 : 21
     const verdict = o.kind === 'search' ? 19 : 21
-    push({ line: entry, path: [...path], call: true, msg: `${ctx.op} calls walk("${w}"), which follows the letters from the root.` })
-    push({ line: 11, path: [...path], msg: 'n starts at the root.' })
-    if (!w) push({ line: 12, path: [...path], msg: 'The string is empty, so there is nothing to follow.' })
+    push({ line: entry, path: [...path], call: true, hints: note({ [entry]: `${o.kind === 'search' ? 'w' : 'p'}: "${w}"` }, true), msg: `${ctx.op} calls walk("${w}"), which follows the letters from the root.` })
+    push({ line: 11, path: [...path], hints: note({ 11: 'n: root' }), msg: 'n starts at the root.' })
+    if (!w) push({ line: 12, path: [...path], hints: note({ 12: 's: "" (no letters)' }), msg: 'The string is empty, so there is nothing to follow.' })
     let lost = false
     for (const c of w) {
       const exists = n.ch.has(c)
       push({
         line: 13, path: [...path], decision: true, answer: exists ? 'follow' : 'stop',
+        hints: note({ 12: `c: '${c}'`, 13: `c not in n.ch: ${tf(!exists)}` }, true),
         prompt: `Predict: does this node have an edge '${c}'?`,
         msg: exists ? `Edge '${c}' exists, so the prefix continues.` : `No edge '${c}': no stored word starts with "${spelled(n.id) + c}".`,
       })
       if (!exists) {
-        push({ line: 14, path: [...path], msg: 'walk returns None: the prefix is not in the trie.' })
+        push({ line: 14, path: [...path], hints: note({ 14: 'return: None' }), msg: 'walk returns None: the prefix is not in the trie.' })
         lost = true
         break
       }
       n = n.ch.get(c)!
       path.push(n.id)
-      push({ line: 15, path: [...path], msg: `Follow '${c}': n is the node for "${spelled(n.id)}".` })
+      push({ line: 15, path: [...path], hints: note({ 15: `n: ${at(n.id)}` }), msg: `Follow '${c}': n is the node for "${spelled(n.id)}".` })
     }
     let ok = false
     if (!lost) {
-      push({ line: 16, path: [...path], msg: `walk returns the node for "${w}".` })
+      push({ line: 16, path: [...path], hints: note({ 16: `return: node ${at(n.id)}` }), msg: `walk returns the node for "${w}".` })
       ok = o.kind === 'prefix' || n.end
       if (ok) ctx.win = [...path]
       push({
-        line: verdict, path: [...path],
+        line: verdict, path: [...path], hints: note({ [verdict]: `return: ${tf(ok)}` }),
         msg: o.kind === 'prefix'
           ? `The prefix "${w}" was reached, so startsWith is True.`
           : n.end
@@ -214,7 +227,7 @@ export function trieTrace(ops: Op[]): TrieModel {
             : `n.end is False: "${w}" is only a prefix of longer words, not a word itself. False.`,
       })
     } else {
-      push({ line: verdict, path: [...path], msg: `walk gave None, so the answer is False.` })
+      push({ line: verdict, path: [...path], hints: note({ [verdict]: 'return: False' }), msg: `walk gave None, so the answer is False.` })
     }
     results.push(ok)
   }
@@ -233,6 +246,7 @@ export function trieTrace(ops: Op[]): TrieModel {
       { label: 'LETTERS IF SEPARATE', value: String(steps[i].letters) },
     ],
     legend: LEGEND,
+    rounds: BUILD_ROUNDS,
     verify: {
       ok,
       text: ok ? `Matches brute force: ${results.length} queries agree and ${last.nodes} nodes = ${brute.nodes} distinct prefixes` : 'Does not match brute force',
@@ -271,6 +285,13 @@ const WILD_CODE = [
   '    return dfs(root, 0)',
 ]
 
+/** A round is one call up to its own return; the steps that call a child or resume after one use the message bar. */
+const WILD_ROUNDS: RoundSpec<TrieStep> = {
+  labels: ['END?', 'LETTER', 'MATCH', 'RETURN'],
+  todo: ['', 'Read the next letter of the pattern.', 'Test the letter against this node.', 'Return, or call into a child.'],
+  phase: (s) => ({ 2: 0, 4: 1, 5: 2, 7: 2, 3: 3, 8: 3 } as Record<number, number>)[s.line],
+}
+
 /** Brute force: compare the pattern with every word letter by letter. */
 export const bruteWild = (words: string[], q: string) =>
   words.some((x) => x.length === q.length && [...q].every((c, j) => c === '.' || c === x[j]))
@@ -284,57 +305,62 @@ export function wildTrace(words: string[], q: string): TrieModel {
   ctx.op = `search("${q}")`
   ctx.word = q
 
+  const note = hintTracker()
   function dfs(n: TNode, i: number, path: string[]): boolean {
     const here = spelled(n.id)
+    const mine: Record<number, string> = {}
+    /** Notes of this call only: they are rebuilt after a child call returns. */
+    const fr = (upd: Record<number, string>) => { Object.assign(mine, upd); return note({ ...mine }, true) }
     if (i === q.length) {
-      push({ line: 2, path, msg: `i equals len(word) (${i}): every letter is matched, so this node must end a word.` })
+      push({ line: 2, path, hints: fr({ 2: `${i} == ${q.length}: True` }), msg: `i equals len(word) (${i}): every letter is matched, so this node must end a word.` })
       if (n.end) ctx.win = path
       else dead.push(n.id)
       push({
-        line: 3, path,
+        line: 3, path, hints: fr({ 3: `return: ${tf(n.end)}` }),
         msg: n.end ? `n.end is True: "${here}" is stored. Return True.` : `n.end is False: "${here}" is only a prefix of longer words. Return False.`,
       })
       return n.end
     }
     const c = q[i]
-    push({ line: 2, path, msg: `i = ${i} is below len(word) = ${q.length}, so a letter is left to match.` })
-    push({ line: 4, path, msg: `c = word[${i}] = '${c}'.` })
+    push({ line: 2, path, hints: fr({ 2: `${i} == ${q.length}: False` }), msg: `i = ${i} is below len(word) = ${q.length}, so a letter is left to match.` })
+    push({ line: 4, path, hints: fr({ 4: `c: '${c}'` }), msg: `c = word[${i}] = '${c}'.` })
     if (c === '.') {
-      push({ line: 5, path, msg: `'.' matches any one letter, so every child could lead to a match and each must be tried.` })
+      push({ line: 5, path, hints: fr({ 5: `c == '.': True` }), msg: `'.' matches any one letter, so every child could lead to a match and each must be tried.` })
       for (const [k, child] of n.ch) {
-        push({ line: 6, path: [...path, child.id], call: true, msg: `Try child '${k}': call dfs on "${spelled(child.id)}" with i = ${i + 1}.` })
+        push({ line: 6, path: [...path, child.id], call: true, hints: fr({ 6: `k: '${k}'` }), msg: `Try child '${k}': call dfs on "${spelled(child.id)}" with i = ${i + 1}.` })
         if (dfs(child, i + 1, [...path, child.id])) {
-          push({ line: 6, path, msg: `The call returned True, so any() stops here. The remaining children are not visited.` })
+          push({ line: 6, path, hints: fr({ 6: `any: True (via '${k}')` }), msg: `The call returned True, so any() stops here. The remaining children are not visited.` })
           return true
         }
-        push({ line: 6, path, msg: `The call for '${k}' returned False. any() moves on to the next child.` })
+        push({ line: 6, path, hints: fr({ 6: `dfs('${k}'): False` }), msg: `The call for '${k}' returned False. any() moves on to the next child.` })
       }
       dead.push(n.id)
-      push({ line: 6, path, msg: n.ch.size ? 'Every child returned False, so this node returns False.' : 'This node has no children, so any() of nothing is False.' })
+      push({ line: 6, path, hints: fr({ 6: 'any: False' }), msg: n.ch.size ? 'Every child returned False, so this node returns False.' : 'This node has no children, so any() of nothing is False.' })
       return false
     }
     const exists = n.ch.has(c)
     push({
       line: 7, path, decision: true, answer: exists ? 'follow' : 'stop',
+      hints: fr({ 5: `c == '.': False`, 7: `c not in n.ch: ${tf(!exists)}` }),
       prompt: `Predict: does "${here}" have an edge '${c}'?`,
       msg: exists ? `Edge '${c}' exists, so the search can continue.` : `No edge '${c}' here: this branch cannot match.`,
     })
     if (!exists) {
       dead.push(n.id)
-      push({ line: 8, path, msg: 'Return False: a plain letter allows only one way forward, and it is missing.' })
+      push({ line: 8, path, hints: fr({ 8: 'return: False' }), msg: 'Return False: a plain letter allows only one way forward, and it is missing.' })
       return false
     }
     const child = n.ch.get(c)!
-    push({ line: 9, path: [...path, child.id], call: true, msg: `Call dfs on "${spelled(child.id)}" with i = ${i + 1}.` })
+    push({ line: 9, path: [...path, child.id], call: true, hints: fr({ 9: `next i: ${i + 1}` }), msg: `Call dfs on "${spelled(child.id)}" with i = ${i + 1}.` })
     const r = dfs(child, i + 1, [...path, child.id])
     if (!r) dead.push(n.id)
-    push({ line: 9, path, msg: r ? 'The call returned True, so this returns True.' : 'The call returned False, so this returns False.' })
+    push({ line: 9, path, hints: fr({ 9: `return: ${tf(r)}` }), msg: r ? 'The call returned True, so this returns True.' : 'The call returned False, so this returns False.' })
     return r
   }
 
-  push({ line: 10, path: [root.id], call: true, msg: `Call dfs on the root with i = 0 for the pattern "${q}".` })
+  push({ line: 10, path: [root.id], call: true, hints: note({ 10: 'dfs(root, 0)' }, true), msg: `Call dfs on the root with i = 0 for the pattern "${q}".` })
   const found = dfs(root, 0, [root.id])
-  push({ line: 10, path: [root.id], msg: found ? `The pattern "${q}" matches a stored word. Return True.` : `No stored word fits "${q}". Return False.` })
+  push({ line: 10, path: [root.id], hints: note({ 10: `return: ${tf(found)}` }, true), msg: found ? `The pattern "${q}" matches a stored word. Return True.` : `No stored word fits "${q}". Return False.` })
 
   const expected = bruteWild(words, q)
   return {
@@ -346,6 +372,7 @@ export function wildTrace(words: string[], q: string): TrieModel {
       { label: 'DEPTH', value: String(steps[i].path.length - 1) },
       { label: 'DEAD ENDS', value: String(steps[i].dead.length) },
     ],
+    rounds: WILD_ROUNDS,
     legend: [...LEGEND.slice(0, 2), { label: 'Dead end', kind: 'dim' }, LEGEND[2]],
     verify: {
       ok: found === expected,

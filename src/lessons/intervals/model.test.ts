@@ -54,3 +54,37 @@ describe('seeded fuzz against the brute force', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const hintAt = (m: { steps: { line: number; hints?: Record<number, string> }[] }, k: number) => m.steps[k].hints?.[m.steps[k].line]
+  it('merge: compare and extend hints', () => {
+    const m = mergeModel(0)
+    expect(m.steps[3].line).toBe(5)
+    expect(hintAt(m, 3)).toBe('2 <= 3: True')
+    expect(m.steps[3].hints?.[4]).toBe('s, e: 2, 6')
+    expect(m.steps[4].line).toBe(6)
+    expect(hintAt(m, 4)).toBe('out[-1][1]: 6')
+  })
+  it('merge: hints reset between rounds but keep the sort note', () => {
+    const m = mergeModel(0)
+    expect(m.steps[2].hints?.[2]).toBe('sorted: B, C, E, A, D')
+    expect(m.steps[5].hints?.[6]).toBeUndefined()
+    expect(m.steps[5].hints?.[2]).toBe('sorted: B, C, E, A, D')
+  })
+  it('insert: phase-1 test hint', () => {
+    const m = insertModel(0)
+    expect(hintAt(m, 1)).toBe('2 < 4: True')
+    expect(hintAt(m, 2)).toBe('i: 1, len(out): 1')
+  })
+  it('rooms: sweep hint', () => {
+    const m = roomsModel(0)
+    expect(m.steps[3].line).toBe(7)
+    expect(hintAt(m, 3)).toBe('rooms: 0 -> 1')
+    expect(m.steps[3].hints?.[6]).toBe('t, d: 0, +1')
+  })
+  it('rounds: phases of the first two merge rounds', () => {
+    const m = mergeModel(0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(3, 7)).toEqual([0, 1, 0, 1])
+  })
+})

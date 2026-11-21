@@ -71,4 +71,31 @@ describe('dp-2d model', () => {
       expect(last.path.length).toBe(m + n - 1)
     }
   })
+
+  it('hints show the values each line just evaluated', () => {
+    const lcs = lcsFor('ABCBD', 'BDCB')
+    expect(lcs.steps[1].hints).toMatchObject({ 3: 'i: 1', 4: 'j: 1', 5: '"A" == "B": False' })
+    expect(lcs.steps[2].hints![8]).toBe('dp[1][1]: max(0, 0) = 0')
+    expect(lcs.steps[2].hints![5]).toBe('"A" == "B": False')
+    const edit = editFor('horse', 'ros')
+    expect(edit.steps[0].hints![3]).toBe('dp[i][0]: 0 to 5')
+    expect(edit.steps[1].hints![4]).toBe('dp[0][j]: 0 to 3')
+    expect(edit.steps[3].hints![10]).toBe('dp[1][1]: 1 + min(1, 1, 0) = 1')
+    const path = pathFor([[1, 3, 1], [1, 5, 1], [4, 2, 1]])
+    expect(path.steps[0].hints![3]).toBe('dp[0][0]: 1')
+    expect(path.steps[1].hints).toMatchObject({ 7: 'up: inf' })
+    expect(path.steps[1].hints![8]).toBeUndefined()
+    expect(path.steps[2].hints).toMatchObject({ 3: 'dp[0][0]: 1', 8: 'left: 1', 9: 'dp[0][1]: 3 + 1 = 4' })
+  })
+
+  it('rounds: each cell is a COMPARE then FILL round, bookkeeping steps stay plain', () => {
+    for (const model of [lcsFor('ABCBD', 'BDCB'), editFor('horse', 'ros'), pathFor([[1, 3, 1], [1, 5, 1], [4, 2, 1]])]) {
+      const ph = model.steps.map((s) => model.rounds!.phase(s))
+      const first = ph.findIndex((p) => p !== undefined)
+      expect(ph.slice(first, first + 4)).toEqual([0, 1, 0, 1])
+      expect(model.rounds!.labels).toHaveLength(2)
+    }
+    const lcsPhases = lcsFor('AB', 'AB').steps.map((s) => s.phase)
+    expect(lcsPhases.slice(0, 5)).toEqual([undefined, 0, 1, 0, 1])
+  })
 })

@@ -58,3 +58,34 @@ describe('fuzz against brute force', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const phases = (m: SWModel) => m.steps.map((s) => m.rounds!.phase(s))
+  it('fixed window notes follow the algorithm', () => {
+    const m = fixedModel(0, 0) // [2,1,5,1,3,2,9,7], k = 3
+    expect(m.steps[0].hints![1]).toBe('window: 8')
+    expect(m.steps[1].hints![2]).toBe('best: 8')
+    expect(m.steps[2].hints).toMatchObject({ 3: 'r: 3', 4: 'window: 7' })
+    expect(m.steps[3].hints![5]).toBe('best: 8')
+    expect(last(m).hints![6]).toBe('return: 18')
+  })
+  it('fixed window rounds are slide then compare', () => {
+    expect(phases(fixedModel(0, 0)).slice(0, 6)).toEqual([undefined, undefined, 0, 1, 0, 1])
+  })
+  it('unique notes reset per round and track shrinking', () => {
+    const m = uniqueModel(0) // abcabcbb
+    const i = m.steps.findIndex((s) => s.line === 6)
+    expect(m.steps[i].hints).toMatchObject({ 3: "r: 3, ch: 'a'", 4: "count['a']: 2", 5: "count['a'] > 1: True", 6: "count['a']: 1" })
+    expect(m.steps[i + 1].hints![7]).toBe('l: 1')
+    expect(last(m).hints).toEqual({ 9: 'return: 3' })
+  })
+  it('unique rounds: add, check, score', () => {
+    expect(phases(uniqueModel(0)).slice(0, 7)).toEqual([undefined, 0, 1, 2, 0, 1, 2])
+  })
+  it('min window notes', () => {
+    const m = minWindowModel(0)
+    expect(m.steps[0].hints![1]).toBe('need: {A: 1, B: 1, C: 1}')
+    expect(m.steps[1].hints).toMatchObject({ 5: "r: 0, ch: 'D'", 6: "window['D']: 1" })
+    expect(phases(m).slice(0, 5)).toEqual([undefined, 0, 0, 0, 1])
+  })
+})

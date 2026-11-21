@@ -105,4 +105,36 @@ describe('binary-search-trees model', () => {
     expect(ribbon).toEqual([...ribbon].sort((a, b) => a - b))
     expect(ribbon).toHaveLength(3)
   })
+  it('hints: insert 5 into the base tree', () => {
+    const m = insertModel(0, 0)
+    expect(m.steps[0].hints).toMatchObject({ 1: 'empty: False', 2: 'cur: 8' })
+    expect(m.steps[1].hints).toEqual({ 1: 'empty: False', 4: 'equal: False', 5: 'nxt: 3' })
+    expect(m.steps[2].hints).toEqual({ 1: 'empty: False', 4: 'equal: False', 5: 'nxt: 3', 6: 'empty slot: False', 10: 'cur: 3' })
+    expect(last(m.steps).hints).toMatchObject({ 6: 'empty slot: True', 7: 'less: True' })
+  })
+
+  it('hints: validate shows the window and the verdict', () => {
+    const m = validateModel(0)
+    expect(m.steps[0].hints).toEqual({ 1: 'lo: -inf, hi: inf', 2: 'not n: False', 3: '-inf < 5 < inf: True' })
+    expect(last(m.steps).hints).toEqual({ 4: 'return: True' })
+    expect(last(validateModel(1).steps).hints).toEqual({ 4: 'return: False' })
+  })
+
+  it('hints: kth tracks stack and k', () => {
+    const m = kthModel(0, 0)
+    expect(m.steps[1].hints).toEqual({ 1: 'stack: [], cur: 5', 3: 'cur: 5', 4: 'stack: [5]' })
+    const pop = m.steps.find((s) => s.line === 5)!
+    expect(pop.hints).toEqual({ 1: 'stack: [], cur: 5', 3: 'while cur: False', 5: 'cur: 1, stack: [5, 3]' })
+    expect(last(m.steps).hints![7]).toBe('k == 0: True')
+  })
+
+  it('rounds: phase sequence of the first two rounds', () => {
+    const seq = (steps: { line: number }[], f: (s: any) => number | undefined) => steps.map(f)
+    const ins = insertModel(0, 0)
+    expect(seq(ins.steps, ins.rounds!.phase)).toEqual([undefined, 0, 2, 0, 2, 0, 1, 2])
+    const val = validateModel(0)
+    expect(val.steps.slice(0, 5).map(val.rounds!.phase)).toEqual([0, 0, 0, 1, 2])
+    const kth = kthModel(0, 0)
+    expect(kth.steps.map(kth.rounds!.phase).slice(0, 8)).toEqual([undefined, undefined, undefined, undefined, 0, 1, 2, 0])
+  })
 })

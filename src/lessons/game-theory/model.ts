@@ -1,4 +1,5 @@
 import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 import type { TreeNodeData } from '../../components/visuals/Tree'
 
 export type WL = 'W' | 'L'
@@ -54,8 +55,11 @@ export function nimModel(preset: number, custom: number): NimModel {
   let hitCount = 0
   const counts: { calls: number; hits: number; memo: number }[] = []
 
-  const rec = (kind: NimStep['kind'], line: number, cur: string, path: string[], msg: string, prompt = '', answer: string | null = null) => {
-    steps.push({ kind, line, cur, path, res: { ...res }, memo: Object.fromEntries(memo), msg, prompt, decision: answer !== null, answer })
+  const note = hintTracker()
+  /** A new round starts unless this step directly follows its own call step. */
+  const fresh = () => steps.length === 0 || steps[steps.length - 1].kind !== 'call'
+  const rec = (kind: NimStep['kind'], line: number, cur: string, path: string[], msg: string, hints: Record<number, string>, reset: boolean, prompt = '', answer: string | null = null) => {
+    steps.push({ kind, line, cur, path, res: { ...res }, memo: Object.fromEntries(memo), msg, prompt, decision: answer !== null, answer, hints: note(hints, reset) })
     counts.push({ calls, hits: hitCount, memo: memo.size })
   }
 
@@ -69,10 +73,10 @@ export function nimModel(preset: number, custom: number): NimModel {
       hits.add(id)
       hitCount++
       res[id] = known
-      rec('hit', 3, id, here, `win(${n}) is already in memo as ${known}. Return it at once instead of re-exploring the same subtree.`)
+      rec('hit', 3, id, here, `win(${n}) is already in memo as ${known}. Return it at once instead of re-exploring the same subtree.`, { 3: `n = ${n}, in memo: True, return: ${known}` }, true)
       return { node, won: known === 'W' }
     }
-    rec('call', 3, id, here, `Call win(${n}). It is not in memo, so evaluate every legal move from ${n} stones.`)
+    rec('call', 3, id, here, `Call win(${n}). It is not in memo, so evaluate every legal move from ${n} stones.`, { 3: `n = ${n}, in memo: False` }, true)
     const legal = moves.filter((m) => m <= n)
     let won = false
     for (const m of legal) {
@@ -80,18 +84,18 @@ export function nimModel(preset: number, custom: number): NimModel {
       node.children!.push(child.node)
       if (!child.won) {
         won = true
-        rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a loss (L) for them. So win(${n}) is W, and any() stops here without trying other moves.`, `The opponent faces ${n - m} stones and it is L. What does any() do?`, 'stop')
+        rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a loss (L) for them. So win(${n}) is W, and any() stops here without trying other moves.`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is L: True` }, fresh(), `The opponent faces ${n - m} stones and it is L. What does any() do?`, 'stop')
         break
       }
       const more = legal[legal.length - 1] !== m
-      rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a win (W) for them, so this move is no good. ${more ? 'Try the next move.' : `No moves left: every move hands the opponent a win, so win(${n}) is L.`}`, `The opponent faces ${n - m} stones and it is W. What next?`, more ? 'next' : 'stop')
+      rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a win (W) for them, so this move is no good. ${more ? 'Try the next move.' : `No moves left: every move hands the opponent a win, so win(${n}) is L.`}`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is W: False` }, fresh(), `The opponent faces ${n - m} stones and it is W. What next?`, more ? 'next' : 'stop')
     }
     if (legal.length === 0) {
-      rec('try', 4, id, here, `Every move takes more than ${n} stones, so there is no legal move. any() over nothing is False: the player to move has already lost.`)
+      rec('try', 4, id, here, `Every move takes more than ${n} stones, so there is no legal move. any() over nothing is False: the player to move has already lost.`, { 3: `n = ${n}, in memo: False`, 4: 'any(): False' }, fresh())
     }
     memo.set(n, wl(won))
     res[id] = wl(won)
-    rec('return', 5, id, here, `memo[${n}] = ${wl(won)} was just stored by the line above; return it: the player to move with ${n} stones ${won ? 'wins' : 'loses'} with best play.`)
+    rec('return', 5, id, here, `memo[${n}] = ${wl(won)} was just stored by the line above; return it: the player to move with ${n} stones ${won ? 'wins' : 'loses'} with best play.`, { 4: `memo[${n}]: ${wl(won)}`, 5: `return: ${wl(won)}` }, false)
     return { node, won }
   }
 
@@ -102,8 +106,19 @@ export function nimModel(preset: number, custom: number): NimModel {
     { label: 'MEMO HITS', value: String(counts[i].hits) },
     { label: 'STATES SOLVED', value: String(counts[i].memo) },
   ]
+  const index = new Map<NimStep, number>(steps.map((s, i) => [s, i]))
+  const rounds = {
+    labels: ['CALL', 'MOVE', 'RETURN'],
+    todo: ['', 'Try a move and look at the opponent\'s state.', 'Store and return the result.'],
+    phase: (s: NimStep): number => {
+      if (s.kind === 'call' || s.kind === 'hit') return 0
+      if (s.kind === 'return') return 2
+      return steps[index.get(s)! - 1].kind === 'call' ? 1 : 0
+    },
+  }
   return {
     n: N,
+    rounds,
     tree,
     hits,
     stones,
@@ -177,37 +192,50 @@ export function stoneModel(preset: number): StoneModel {
   const steps: StoneStep[] = []
   let filled = 0
   const done: number[] = []
-  const rec = (kind: StoneStep['kind'], line: number, l: number, r: number, from: [number, number][], msg: string, prompt = '', answer: string | null = null) => {
-    steps.push({ kind, line, l, r, dp: dp.map((row) => [...row]), from, msg, prompt, decision: answer !== null, answer })
+  const note = hintTracker([5])
+  const rec = (kind: StoneStep['kind'], line: number, l: number, r: number, from: [number, number][], msg: string, hints: Record<number, string>, reset: boolean, prompt = '', answer: string | null = null) => {
+    steps.push({ kind, line, l, r, dp: dp.map((row) => [...row]), from, msg, prompt, decision: answer !== null, answer, hints: note(hints, reset) })
     done.push(filled)
   }
 
   for (let i = 0; i < n; i++) {
     dp[i][i] = a[i]
     filled++
-    rec('diag', 4, i, i, [], `Only pile ${i} is left (${a[i]}), so the mover takes it: dp[${i}][${i}] = ${a[i]}. The opponent gets nothing more, so the lead is the whole pile.`)
+    rec('diag', 4, i, i, [], `Only pile ${i} is left (${a[i]}), so the mover takes it: dp[${i}][${i}] = ${a[i]}. The opponent gets nothing more, so the lead is the whole pile.`, { 3: `i: ${i}`, 4: `dp[${i}][${i}]: ${a[i]}` }, true)
   }
   for (let len = 2; len <= n; len++) {
-    rec('length', 5, -1, -1, [], `Intervals of ${len} piles. Each needs only intervals of ${len - 1} piles, which are already filled.`)
+    rec('length', 5, -1, -1, [], `Intervals of ${len} piles. Each needs only intervals of ${len - 1} piles, which are already filled.`, { 5: `length: ${len}` }, true)
     for (let l = 0; l + len - 1 < n; l++) {
       const r = l + len - 1
       const tl = a[l] - dp[l + 1][r]!
       const tr = a[r] - dp[l][r - 1]!
       const from: [number, number][] = [[l + 1, r], [l, r - 1]]
-      rec('pick', 8, l, r, from, `Piles ${l}..${r}. Take left: ${a[l]} - dp[${l + 1}][${r}] (${dp[l + 1][r]}) = ${tl}. Take right: ${a[r]} - dp[${l}][${r - 1}] (${dp[l][r - 1]}) = ${tr}. Subtracting the opponent's best lead from the remaining piles turns their play into a cost.`, `Which pile gives a bigger lead on piles ${l}..${r}: left (${tl}) or right (${tr})?`, tl >= tr ? 'left' : 'right')
+      rec('pick', 8, l, r, from, `Piles ${l}..${r}. Take left: ${a[l]} - dp[${l + 1}][${r}] (${dp[l + 1][r]}) = ${tl}. Take right: ${a[r]} - dp[${l}][${r - 1}] (${dp[l][r - 1]}) = ${tr}. Subtracting the opponent's best lead from the remaining piles turns their play into a cost.`, { 6: `l: ${l}`, 7: `r: ${r}`, 8: `take_l: ${tl}, take_r: ${tr}` }, true, `Which pile gives a bigger lead on piles ${l}..${r}: left (${tl}) or right (${tr})?`, tl >= tr ? 'left' : 'right')
       dp[l][r] = Math.max(tl, tr)
       filled++
-      rec('set', 9, l, r, from, `dp[${l}][${r}] = max(${tl}, ${tr}) = ${dp[l][r]}: ${tl === tr ? 'both picks are equal' : tl > tr ? 'taking the left pile' : 'taking the right pile'} is optimal on this interval.`)
+      rec('set', 9, l, r, from, `dp[${l}][${r}] = max(${tl}, ${tr}) = ${dp[l][r]}: ${tl === tr ? 'both picks are equal' : tl > tr ? 'taking the left pile' : 'taking the right pile'} is optimal on this interval.`, { 9: `dp[${l}][${r}]: ${dp[l][r]}` }, false)
     }
   }
   const d = dp[0][n - 1]!
   const first = (a.reduce((s, x) => s + x, 0) + d) / 2
-  rec('done', 10, 0, n - 1, [], `dp[0][${n - 1}] = ${d}${d >= 0 ? ' >= 0' : ' < 0'}: with best play the first player ${d > 0 ? 'wins' : d === 0 ? 'ties' : 'loses'}, scoring ${first} to ${first - d}. ${d >= 0 ? 'A tie counts as a win in LC 486.' : ''}`.trim())
+  rec('done', 10, 0, n - 1, [], `dp[0][${n - 1}] = ${d}${d >= 0 ? ' >= 0' : ' < 0'}: with best play the first player ${d > 0 ? 'wins' : d === 0 ? 'ties' : 'loses'}, scoring ${first} to ${first - d}. ${d >= 0 ? 'A tie counts as a win in LC 486.' : ''}`.trim(), { 10: `return: ${d >= 0 ? 'True' : 'False'}` }, true)
 
   const brute = stoneGameDiff(a)
   const total = (n * (n + 1)) / 2
+  const rounds = {
+    labels: ['TAKE', 'STORE'],
+    todo: ['', 'Keep the better pick in dp.'],
+    phase: (s: StoneStep): number | undefined => {
+      if (s.kind === 'pick') return 0
+      if (s.kind === 'set') return 1
+      // a single pile has no intervals to compare, so its two steps are the only round
+      if (n === 1) return s.kind === 'diag' ? 0 : s.kind === 'done' ? 1 : undefined
+      return undefined
+    },
+  }
   return {
     a,
+    rounds,
     steps,
     problem: `piles = [${a.join(', ')}]   Each turn take the leftmost or rightmost pile. Can player 1 finish with at least as many stones?`,
     fileName: 'predict_winner.py',

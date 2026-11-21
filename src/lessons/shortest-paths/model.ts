@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Algo = 'dijkstra' | 'bellman' | 'zeroone'
 
@@ -70,6 +71,26 @@ export interface SPModel extends LessonModel<SPStep> {
 const SOURCE = 'A'
 const INF = Infinity
 const fmt = (n: number | undefined) => (n === undefined ? 'infinity' : String(n))
+const inf = (n: number | undefined) => (n === undefined ? 'inf' : String(n))
+/** Short dict text for a hint: first 6 entries, then an ellipsis. */
+const distStr = (d: Record<string, number>) => {
+  const e = Object.entries(d)
+  return `{${e.slice(0, 6).map(([k, v]) => `${k}: ${v}`).join(', ')}${e.length > 6 ? ', ...' : ''}}`
+}
+/** Bellman-Ford keeps dist as a list over all nodes, with inf for the unreached ones. */
+const distList = (ids: string[], d: Record<string, number>) => `[${ids.slice(0, 6).map((id) => inf(d[id])).join(', ')}${ids.length > 6 ? ', ...' : ''}]`
+const queueStr = (q: QItem[]) => `[${q.slice(0, 4).map((x) => `(${x.key}, ${x.id})`).join(', ')}${q.length > 4 ? ', ...' : ''}]`
+
+const FRONTIER_ROUNDS: RoundSpec<SPStep> = {
+  labels: ['POP', 'SETTLE', 'RELAX'],
+  todo: ['', 'Is the entry current or stale?', 'Try each outgoing edge.'],
+  phase: (s) => (s.kind === 'pop' ? 0 : s.kind === 'stale' || s.kind === 'settle' ? 1 : s.kind === 'check' || s.kind === 'relax' ? 2 : undefined),
+}
+const BELLMAN_ROUNDS: RoundSpec<SPStep> = {
+  labels: ['ROUND', 'EDGES'],
+  todo: ['', 'Look at every edge once, in order.'],
+  phase: (s) => (s.kind === 'round' ? 0 : s.kind === 'check' || s.kind === 'relax' || s.kind === 'cycle' ? 1 : undefined),
+}
 
 /** Shortest cost over every simple path (valid when no weight is negative). */
 export function bruteSimplePaths(g: Graph, s: string): Record<string, number> {
@@ -178,18 +199,20 @@ const LEGEND_FRONTIER: SPModel['legend'] = [
 
 function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
   const heap = algo === 'dijkstra'
-  const { st, steps, snap } = recorder()
+  const { st, steps, snap: rawSnap } = recorder()
+  const note = hintTracker()
+  const snap = (o: Parameters<typeof rawSnap>[0], h: Record<number, string | undefined>, reset = false) => rawSnap({ ...o, hints: note(h, reset) })
   const out = (u: string) => g.edges.map((x, i) => ({ x, i })).filter(({ x }) => x.from === u)
 
   st.dist[SOURCE] = 0
-  snap({ kind: 'init', line: 1, current: SOURCE, msg: `Only the source is known: dist[${SOURCE}] = 0. Every other node is at infinity.` })
+  snap({ kind: 'init', line: 1, current: SOURCE, msg: `Only the source is known: dist[${SOURCE}] = 0. Every other node is at infinity.` }, { 1: `dist: ${distStr(st.dist)}` })
   st.queue.push({ id: SOURCE, key: 0 })
   snap({
     kind: 'init', line: 2, current: SOURCE, op: { type: 'push', id: SOURCE },
     msg: heap
       ? `Push (0, ${SOURCE}). The heap always hands back the entry with the smallest distance.`
       : `Put (0, ${SOURCE}) in the deque. Its keys stay sorted, and they only ever differ by at most 1.`,
-  })
+  }, { 2: `${heap ? 'h' : 'dq'}: ${queueStr(st.queue)}` })
 
   while (st.queue.length) {
     const opts = [...new Set(st.queue.map((q) => q.id))]
@@ -201,20 +224,21 @@ function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
       msg: heap
         ? `Pop the smallest key: (${d}, ${u}).`
         : `Pop from the front: (${d}, ${u}). The front always holds the smallest key.`,
-    })
+    }, { 4: `d, u: ${d}, ${u}` }, true)
     if (d > st.dist[u]) {
       snap({
         kind: 'stale', line: 5, current: u,
         msg: `(${d}, ${u}) is stale: ${u} was reached more cheaply since this entry was queued (dist[${u}] = ${st.dist[u]}) and that cheaper entry was popped first. Skip it.`,
-      })
+      }, { 5: `d > dist[u]: True (${d} > ${st.dist[u]})` })
       continue
     }
     st.done.push(u)
     snap({
       kind: 'settle', line: 5, current: u,
       msg: `d equals dist[${u}], so the entry is current. Nothing left in the ${heap ? 'heap' : 'deque'} is smaller and no weight is negative, so no later route can beat ${d}: ${u} is final.`,
-    })
+    }, { 5: `d > dist[u]: False (${d} vs ${st.dist[u]})` })
     for (const { x, i } of out(u)) {
+      const edgeNote = { 6: `v, w: ${x.to}, ${x.w}`, 7: undefined, 8: undefined, 9: undefined, 10: undefined }
       const nd = d + x.w
       const cur = st.dist[x.to]
       if (nd < (cur ?? INF)) {
@@ -232,12 +256,17 @@ function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
           kind: 'relax', line: heap ? 8 : x.w === 0 ? 9 : 10, current: u, active: i,
           op: dup ? undefined : { type: 'push', id: x.to },
           msg: `${d} + ${x.w} = ${nd} beats ${fmt(cur)}, so dist[${x.to}] = ${nd} and (${nd}, ${x.to}) goes ${where}.${dup ? ` The older entry for ${x.to} stays and will be skipped as stale.` : ''}`,
+        }, {
+          ...edgeNote,
+          7: `${d}+${x.w}=${nd} < ${inf(cur)}: True`,
+          8: heap ? `dist[${x.to}]: ${nd}, h: ${queueStr(st.queue)}` : `dist[${x.to}]: ${nd}`,
+          ...(heap ? {} : x.w === 0 ? { 9: `w == 0: True, dq: ${queueStr(st.queue)}` } : { 9: 'w == 0: False', 10: `dq: ${queueStr(st.queue)}` }),
         })
       } else {
         snap({
           kind: 'check', line: 7, current: u, active: i,
           msg: `${d} + ${x.w} = ${nd} does not beat dist[${x.to}] = ${cur}. Keep the old distance.`,
-        })
+        }, { ...edgeNote, 7: `${d}+${x.w}=${nd} < ${inf(cur)}: False` })
       }
     }
   }
@@ -245,12 +274,12 @@ function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
   snap({
     kind: 'done', line: heap ? 9 : 11,
     msg: `${heap ? 'The heap' : 'The deque'} is empty, so every reachable node is final.${unreached.length ? ` ${unreached.join(', ')} can never be reached from ${SOURCE}, so ${unreached.length > 1 ? 'they stay' : 'it stays'} at infinity.` : ''}`,
-  })
+  }, { [heap ? 9 : 11]: `return: ${distStr(st.dist)}` })
 
   const result = { ...st.dist }
   const ok = sameDist(g, result, bruteSimplePaths(g, SOURCE))
   return {
-    steps, algo, graph: g, source: SOURCE, result,
+    steps, algo, graph: g, source: SOURCE, result, rounds: FRONTIER_ROUNDS,
     code: heap ? DIJKSTRA_CODE : ZERO_ONE_CODE,
     fileName: heap ? 'dijkstra.py' : 'bfs01.py',
     problem: problemText(g),
@@ -277,25 +306,28 @@ function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
 }
 
 function bellmanModel(g: Graph): SPModel {
-  const { st, steps, snap } = recorder()
+  const { st, steps, snap: rawSnap } = recorder()
+  const note = hintTracker()
+  const snap = (o: Parameters<typeof rawSnap>[0], h: Record<number, string | undefined>, reset = false) => rawSnap({ ...o, hints: note(h, reset) })
   const n = g.ids.length
   const edgeName = (x: Edge) => `${x.from}→${x.to}`
   let cycle = false
 
   st.dist[SOURCE] = 0
-  snap({ kind: 'init', line: 1, current: SOURCE, msg: `dist[${SOURCE}] = 0 and every other node is at infinity. The edge list stays in this fixed order.` })
+  snap({ kind: 'init', line: 1, current: SOURCE, msg: `dist[${SOURCE}] = 0 and every other node is at infinity. The edge list stays in this fixed order.` }, { 1: `dist: ${distList(g.ids, st.dist)}` })
 
-  const relaxAll = (line: { check: number; relax: number }, verifyPass: boolean) => {
+  const relaxAll = (line: { loop: number; check: number; relax: number }, verifyPass: boolean) => {
     let changed = false
     for (let i = 0; i < g.edges.length && !cycle; i++) {
       const x = g.edges[i]
       const du = st.dist[x.from]
+      const eN = { [line.loop]: `u, v, w: ${x.from}, ${x.to}, ${x.w}`, [line.check]: undefined, [line.relax]: undefined }
       if (du === undefined) {
         snap({
           kind: 'check', line: line.check, current: x.from, active: i, decision: true, answer: 'skip',
           prompt: `Predict: does ${edgeName(x)} improve dist[${x.to}]?`,
           msg: `${x.from} is still at infinity, so ${edgeName(x)} has nothing to pass on yet.`,
-        })
+        }, { ...eN, [line.check]: `inf + w < dist[v]: False` })
       } else if (du + x.w < (st.dist[x.to] ?? INF)) {
         const old = st.dist[x.to]
         changed = true
@@ -304,7 +336,7 @@ function bellmanModel(g: Graph): SPModel {
           snap({
             kind: 'cycle', line: line.relax, current: x.from, active: i,
             msg: `${edgeName(x)} still improves dist[${x.to}] (${du} + ${x.w} = ${du + x.w} < ${old}) after ${n - 1} full rounds. A cheapest simple path has at most ${n - 1} edges, so only a negative cycle can keep lowering it: return None.`,
-          })
+          }, { ...eN, [line.relax]: `${du}+${x.w}=${du + x.w} < ${old}: True, return: None` })
         } else {
           st.dist[x.to] = du + x.w
           st.parent[x.to] = x.from
@@ -312,14 +344,14 @@ function bellmanModel(g: Graph): SPModel {
             kind: 'relax', line: line.relax, current: x.from, active: i, decision: true, answer: 'relax',
             prompt: `Predict: does ${edgeName(x)} improve dist[${x.to}]?`,
             msg: `${du} + ${x.w} = ${du + x.w} beats ${fmt(old)}, so dist[${x.to}] drops to ${du + x.w}.`,
-          })
+          }, { ...eN, 3: 'changed: True', [line.check]: `${du}+${x.w}=${du + x.w} < ${inf(old)}: True`, [line.relax]: `dist[${x.to}]: ${du + x.w}, changed: True` })
         }
       } else {
         snap({
           kind: 'check', line: line.check, current: x.from, active: i, decision: true, answer: 'skip',
           prompt: `Predict: does ${edgeName(x)} improve dist[${x.to}]?`,
           msg: `${du} + ${x.w} = ${du + x.w} does not beat dist[${x.to}] = ${fmt(st.dist[x.to])}. No change.`,
-        })
+        }, { ...eN, [line.check]: `${du}+${x.w}=${du + x.w} < ${inf(st.dist[x.to])}: False` })
       }
     }
     return changed
@@ -328,20 +360,20 @@ function bellmanModel(g: Graph): SPModel {
   let finished = false
   for (let r = 1; r <= n - 1 && !finished; r++) {
     st.round = r
-    snap({ kind: 'round', line: 2, msg: `Round ${r} of ${n - 1}: look at every edge once, in the listed order. Round k makes sure every cheapest path of at most k edges is found.` })
-    if (!relaxAll({ check: 5, relax: 6 }, false)) {
+    snap({ kind: 'round', line: 2, msg: `Round ${r} of ${n - 1}: look at every edge once, in the listed order. Round k makes sure every cheapest path of at most k edges is found.` }, { 2: `round: ${r} of ${n - 1}`, 3: 'changed: False' }, true)
+    if (!relaxAll({ loop: 4, check: 5, relax: 6 }, false)) {
       st.done = g.ids.filter((id) => id in st.dist)
-      snap({ kind: 'done', line: 7, msg: `No distance changed in round ${r}, so another round would not change anything either. Stop early with the distances found.` })
+      snap({ kind: 'done', line: 7, msg: `No distance changed in round ${r}, so another round would not change anything either. Stop early with the distances found.` }, { 7: `changed: False, return: ${distList(g.ids, st.dist)}` })
       finished = true
     }
   }
   if (!finished) {
     st.round = n
-    snap({ kind: 'round', line: 8, msg: `All ${n - 1} rounds are used. One more pass: if any edge still improves a distance, the graph has a negative cycle.` })
-    relaxAll({ check: 9, relax: 9 }, true)
+    snap({ kind: 'round', line: 8, msg: `All ${n - 1} rounds are used. One more pass: if any edge still improves a distance, the graph has a negative cycle.` }, { 8: `all ${n - 1} rounds used` }, true)
+    relaxAll({ loop: 8, check: 9, relax: 9 }, true)
     if (!cycle) {
       st.done = g.ids.filter((id) => id in st.dist)
-      snap({ kind: 'done', line: 10, msg: 'The extra pass found nothing to improve, so there is no reachable negative cycle and every distance is final.' })
+      snap({ kind: 'done', line: 10, msg: 'The extra pass found nothing to improve, so there is no reachable negative cycle and every distance is final.' }, { 10: `return: ${distList(g.ids, st.dist)}` })
     }
   }
 
@@ -349,7 +381,7 @@ function bellmanModel(g: Graph): SPModel {
   const brute = bruteFloyd(g, SOURCE)
   const ok = sameDist(g, result, brute)
   return {
-    steps, algo: 'bellman', graph: g, source: SOURCE, result,
+    steps, algo: 'bellman', graph: g, source: SOURCE, result, rounds: BELLMAN_ROUNDS,
     code: BELLMAN_CODE, fileName: 'bellman_ford.py', problem: problemText(g),
     status: (s) => ({
       label: s.round === 0 ? 'Before round 1' : s.round >= n ? 'Extra check pass' : `Round ${s.round} of ${n - 1}`,

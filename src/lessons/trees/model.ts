@@ -1,4 +1,5 @@
-import type { LessonModel, TraceStep } from '../types'
+import type { LessonModel, RoundSpec, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export interface TNode { id: string; val: number; left: TNode | null; right: TNode | null }
 /** LeetCode level-order array form: [3, 9, 20, null, null, 15, 7]. */
@@ -28,6 +29,8 @@ export interface TStep extends TraceStep {
   /** BFS: nodes of the current level still to pop. */
   remaining: number
   calls: number
+  /** Round phase of the step (see the rounds spec of each model); undefined for setup, result and bookkeeping steps. */
+  ph?: number
 }
 
 export interface TModel extends LessonModel<TStep> {
@@ -55,22 +58,36 @@ export function countNodes(n: TNode | null): number {
   return n ? 1 + countNodes(n.left) + countNodes(n.right) : 0
 }
 
+const list = (a: number[], max = 6) => `[${a.slice(0, max).join(', ')}${a.length > max ? ', …' : ''}]`
+/** Like list, but keeps the newest items: the output grows at the end and the last append is what the note is about. */
+const tail = (a: number[], max = 6) => `[${a.length > max ? '…, ' : ''}${a.slice(-max).join(', ')}]`
+const nested = (a: number[][], max = 3) => `[${a.slice(0, max).map((l) => list(l, 4)).join(', ')}${a.length > max ? ', …' : ''}]`
+const roundsOf = (labels: string[], todo: string[]): RoundSpec<TStep> => ({ labels, todo: ['', ...todo], phase: (s) => s.ph })
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-function recorder() {
+function recorder(keep: number[] = []) {
   const v = {
     stack: [] as string[], queue: [] as string[], current: null as string | null, done: [] as string[], out: [] as number[],
     levels: [] as number[][], level: [] as number[], ret: {} as Record<string, number>, best: [] as string[], bestLen: 0,
     remaining: 0, calls: 0,
   }
   const steps: TStep[] = []
-  const emit = (line: number, msg: string, ask?: { prompt: string; answer: string }) =>
+  const note = hintTracker(keep)
+  /**
+   * The shell shows only the first `labels.length` steps of a round, one per row, so a step keeps its phase only
+   * when it opens a round (0) or directly continues the previous step's phase; any other step shows the message bar.
+   */
+  const emit = (line: number, msg: string, hints: Record<number, string | undefined>, want?: number, ask?: { prompt: string; answer: string }, reset = true) => {
+    const prev = steps.length ? steps[steps.length - 1].ph : undefined
+    const ph = want === 0 || (want !== undefined && prev === want - 1) ? want : undefined
     steps.push({
-      line, msg, decision: !!ask, answer: ask?.answer ?? null, prompt: ask?.prompt ?? '',
+      line, msg, hints: note(hints, reset), ph, decision: !!ask, answer: ask?.answer ?? null, prompt: ask?.prompt ?? '',
       stack: [...v.stack], queue: [...v.queue], current: v.current, done: [...v.done], out: [...v.out],
       levels: v.levels.map((l) => [...l]), level: [...v.level], ret: { ...v.ret }, best: [...v.best], bestLen: v.bestLen,
       remaining: v.remaining, calls: v.calls,
     })
+  }
   /** Pops the top frame: it is finished and its parent becomes current. */
   const pop = (id: string) => {
     v.stack.pop()
@@ -128,24 +145,25 @@ export function dfsModel(root: TNode, order: Order): TModel {
   const call = (n: TNode | null, line: number, how: string, parent: TNode | null) => {
     if (!n) {
       v.calls++
-      emit(1, `The ${how} child of ${parent!.val} is None: the base case returns at once, with nothing to visit.`)
+      emit(1, `The ${how} child of ${parent!.val} is None: the base case returns at once, with nothing to visit.`, { 1: 'not node: True' }, 0)
       return
     }
     v.calls++
     v.stack.push(n.id)
     v.current = n.id
     emit(line, `${parent ? `The ${how} child of ${parent.val} is called` : `${fn}(${n.val}) is called on the root`}: a new frame for ${n.val} goes on top of the call stack.`,
-      { prompt: `${n.val} has just been called. What does this call do first?`, answer: first })
+      { [line]: parent ? `node.${how}: ${n.val}` : `node: ${n.val}` }, 0, { prompt: `${n.val} has just been called. What does this call do first?`, answer: first })
     for (const a of seq) {
       if (a === 'visit') {
         v.out.push(n.val)
-        emit(lineOf(a), VISIT_WHY[order](n.val))
+        emit(lineOf(a), VISIT_WHY[order](n.val), { [lineOf(a)]: `out: ${tail(v.out)}` }, 1)
       } else {
         call(n[a], lineOf(a), a, n)
       }
     }
     pop(n.id)
-    emit(code.length - 1, `${fn}(${n.val}) has run all its lines, so its frame is popped and control returns to ${v.current === null ? 'the caller' : `the call for ${v.current}`}.`)
+    emit(code.length - 1, `${fn}(${n.val}) has run all its lines, so its frame is popped and control returns to ${v.current === null ? 'the caller' : `the call for ${v.current}`}.`,
+      { [code.length - 1]: 'return: None' }, 1)
   }
   // The root has no calling line, so its frame starts at the def.
   call(root, 0, '', null)
@@ -167,6 +185,7 @@ export function dfsModel(root: TNode, order: Order): TModel {
       { label: 'Not reached', kind: 'node' }, { label: 'On the call stack', kind: 'seen' },
       { label: 'Running now', kind: 'current' }, { label: 'Returned', kind: 'done' },
     ],
+    rounds: roundsOf(['CALL', 'WORK'], ['Visit the node or recurse into a child, then return.']),
     verify: { ok, text: ok ? `Output ${v.out.join(', ')}` : 'Mismatch', note: 'Checked against an iterative version with an explicit stack and no recursion.' },
   }
 }
@@ -210,40 +229,42 @@ export function bruteDiameter(root: TNode | null): number {
 }
 
 export function diameterModel(root: TNode): TModel {
-  const { v, steps, emit, pop } = recorder()
+  const { v, steps, emit, pop } = recorder([1])
   const down: Record<string, string[]> = {}
-  emit(1, 'best starts at 0. It will hold the longest path (in edges) that bends at some node, which the return value can never carry.')
+  emit(1, 'best starts at 0. It will hold the longest path (in edges) that bends at some node, which the return value can never carry.', { 1: 'best: 0' })
 
   const height = (n: TNode | null, line: number, how: string, parent: TNode | null): number => {
     if (!n) {
-      emit(4, `The ${how} child of ${parent!.val} is None: height 0, so that side adds no edges.`)
+      emit(4, `The ${how} child of ${parent!.val} is None: height 0, so that side adds no edges.`, { 4: 'not node: True' }, 0)
       return 0
     }
     v.stack.push(n.id)
     v.current = n.id
-    emit(line, `${parent ? `Call height on the ${how} child of ${parent.val}` : 'Call height on the root'}: a frame for ${n.val} waits for both child heights.`)
+    emit(line, `${parent ? `Call height on the ${how} child of ${parent.val}` : 'Call height on the root'}: a frame for ${n.val} waits for both child heights.`,
+      { [line]: parent ? `node.${how}: ${n.val}` : `node: ${n.val}` }, 0)
     const l = height(n.left, 5, 'left', n)
     const r = height(n.right, 6, 'right', n)
+    const heights = { 5: `l: ${l}`, 6: `r: ${r}` }
     const lp = n.left ? down[n.left.id] : []
     const rp = n.right ? down[n.right.id] : []
     const bend = l + r
     if (bend > v.bestLen) {
       v.bestLen = bend
       v.best = [...lp].reverse().concat(n.id, rp)
-      emit(7, `A path bending at ${n.val} uses l + r = ${l} + ${r} = ${bend} edges, longer than before: record it as the new best.`)
+      emit(7, `A path bending at ${n.val} uses l + r = ${l} + ${r} = ${bend} edges, longer than before: record it as the new best.`, { ...heights, 7: `best: ${v.bestLen}` }, 1)
     } else {
-      emit(7, `A path bending at ${n.val} uses l + r = ${l} + ${r} = ${bend} edges, not longer than best = ${v.bestLen}: keep best.`)
+      emit(7, `A path bending at ${n.val} uses l + r = ${l} + ${r} = ${bend} edges, not longer than best = ${v.bestLen}: keep best.`, { ...heights, 7: `best: ${v.bestLen}` }, 1)
     }
     const h = 1 + Math.max(l, r)
     down[n.id] = [n.id, ...(l >= r ? lp : rp)]
     v.ret[n.id] = h
     pop(n.id)
-    emit(8, `Return 1 + max(${l}, ${r}) = ${h}. A parent can extend only one side, so it gets the taller one, not l + r.`)
+    emit(8, `Return 1 + max(${l}, ${r}) = ${h}. A parent can extend only one side, so it gets the taller one, not l + r.`, { 8: `return: ${h}` }, 1, undefined, false)
     return h
   }
   height(root, 9, '', null)
   v.current = null
-  emit(10, v.bestLen === 0 ? 'A single node has no edges, so the diameter is 0.' : `Return best = ${v.bestLen}: the longest path has ${v.bestLen} edges and ${v.bestLen + 1} nodes (highlighted).`)
+  emit(10, v.bestLen === 0 ? 'A single node has no edges, so the diameter is 0.' : `Return best = ${v.bestLen}: the longest path has ${v.bestLen} edges and ${v.bestLen + 1} nodes (highlighted).`, { 10: `return: ${v.bestLen}` })
 
   const size = countNodes(root)
   const expected = bruteDiameter(root)
@@ -262,6 +283,7 @@ export function diameterModel(root: TNode): TModel {
       { label: 'Running now', kind: 'current' }, { label: 'Returned (h = height)', kind: 'done' },
       { label: 'Best path so far', kind: 'line' }, { label: 'Final longest path', kind: 'answer' },
     ],
+    rounds: roundsOf(['CALL', 'COMBINE'], ['Combine the two child heights: update best, return the height.']),
     verify: { ok, text: `Diameter ${v.bestLen} edges`, note: 'Checked against a BFS from every node over the undirected tree (longest shortest path).' },
   }
 }
@@ -297,7 +319,7 @@ export function bruteLevels(root: TNode | null): number[][] {
 }
 
 export function levelModel(root: TNode | null): TModel {
-  const { v, steps, emit } = recorder()
+  const { v, steps, emit } = recorder([2])
   const byId = new Map<string, TNode>()
   const index = (n: TNode | null) => { if (n) { byId.set(n.id, n); index(n.left); index(n.right) } }
   index(root)
@@ -305,34 +327,37 @@ export function levelModel(root: TNode | null): TModel {
   let depth = 0
 
   if (!root) {
-    emit(1, 'The root is None, so there are no levels: return [] before touching the queue.')
+    emit(1, 'The root is None, so there are no levels: return [] before touching the queue.', { 1: 'not root: True' }, 0)
   } else {
     v.queue = [root.id]
-    emit(2, `res starts empty and the queue holds just the root ${root.val}.`)
+    emit(2, `res starts empty and the queue holds just the root ${root.val}.`, { 2: `res: [], q: ${list([root.val])}` })
     while (v.queue.length) {
       v.remaining = v.queue.length
-      emit(5, `Level ${depth}: start a fresh level list. The queue holds ${v.remaining} node${v.remaining === 1 ? '' : 's'}, so the loop runs exactly ${v.remaining} time${v.remaining === 1 ? '' : 's'}. Children pushed meanwhile belong to the next level.`)
+      emit(5, `Level ${depth}: start a fresh level list. The queue holds ${v.remaining} node${v.remaining === 1 ? '' : 's'}, so the loop runs exactly ${v.remaining} time${v.remaining === 1 ? '' : 's'}. Children pushed meanwhile belong to the next level.`,
+        { 3: `q: ${list(v.queue.map((id) => byId.get(id)!.val))}`, 4: 'level: []', 5: `len(q): ${v.remaining}` })
       while (v.remaining > 0) {
         const n = byId.get(v.queue.shift()!)!
         v.remaining--
         v.current = n.id
-        emit(6, `Pop ${n.val} from the front. First in, first out, so every node of this level leaves before any node of the next.`)
+        emit(6, `Pop ${n.val} from the front. First in, first out, so every node of this level leaves before any node of the next.`,
+          { 5: `left in level: ${v.remaining + 1}`, 6: `node: ${n.val}` }, 0)
         v.level.push(n.val)
-        emit(7, `Add ${n.val} to this level's list.${n.left || n.right ? '' : ' It is a leaf, so nothing is pushed.'}`)
+        emit(7, `Add ${n.val} to this level's list.${n.left || n.right ? '' : ' It is a leaf, so nothing is pushed.'}`, { 7: `level: ${list(v.level)}` }, 1, undefined, false)
         for (const [side, line, kid] of [['left', 8, n.left], ['right', 9, n.right]] as const) {
           if (!kid) continue
           v.queue.push(kid.id)
-          emit(line, `Push the ${side} child ${kid.val} at the back: it waits for the next level.`)
+          emit(line, `Push the ${side} child ${kid.val} at the back: it waits for the next level.`,
+            { ...(side === 'right' && !n.left ? { 8: 'node.left: None' } : {}), [line]: `q: ${list(v.queue.map((id) => byId.get(id)!.val))}` }, 2, undefined, false)
         }
         v.done.push(n.id)
         v.current = null
       }
       v.levels.push(v.level)
       v.level = []
-      emit(10, `The level is complete: res gets ${JSON.stringify(v.levels[v.levels.length - 1])}.`)
+      emit(10, `The level is complete: res gets ${JSON.stringify(v.levels[v.levels.length - 1])}.`, { 10: `res: ${nested(v.levels)}` })
       depth++
     }
-    emit(11, `The queue is empty, so every node was placed in a level: return ${v.levels.length} level${v.levels.length === 1 ? '' : 's'}.`)
+    emit(11, `The queue is empty, so every node was placed in a level: return ${v.levels.length} level${v.levels.length === 1 ? '' : 's'}.`, { 11: `return: ${nested(v.levels)}` })
   }
 
   const expected = bruteLevels(root)
@@ -351,6 +376,7 @@ export function levelModel(root: TNode | null): TModel {
       { label: 'Not reached', kind: 'node' }, { label: 'In the queue', kind: 'seen' },
       { label: 'Popped now', kind: 'current' }, { label: 'Done', kind: 'done' },
     ],
+    rounds: roundsOf(['POP', 'ADD', 'PUSH'], ['Add its value to the level list.', 'Push its children, if it has any.']),
     verify: { ok, text: ok ? `${v.levels.length} level${v.levels.length === 1 ? '' : 's'}` : 'Mismatch', note: 'Checked against grouping every node by its recursive depth.' },
   }
 }

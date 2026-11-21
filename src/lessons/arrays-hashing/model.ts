@@ -1,6 +1,7 @@
 import type { ArrayCell } from '../../components/visuals/ArrayStrip'
 import type { HashBucket, HashEntryState, HashIncoming } from '../../components/visuals/HashTable'
-import type { LessonModel, StatTile, TraceStep } from '../types'
+import { hintTracker } from '../hints'
+import type { LessonModel, RoundSpec, StatTile, TraceStep } from '../types'
 
 export interface AHStep extends TraceStep {
   cells: ArrayCell[]
@@ -26,6 +27,17 @@ const stat = (label: string, value: number | string): StatTile => ({ label, valu
 
 type Mk = Partial<AHStep> & Pick<AHStep, 'line' | 'msg' | 'cells' | 'buckets'>
 const mk = (o: Mk): AHStep => ({ decision: false, answer: null, prompt: '', stats: [], ...o })
+
+/** Shortens a long list for a code note: first 6 items, then an ellipsis. */
+const short = (items: (string | number)[]) =>
+  items.length <= 6 ? items.join(', ') : `${items.slice(0, 6).join(', ')}, ...`
+const tf = (b: boolean) => (b ? 'True' : 'False')
+
+const roundsFor = (labels: string[], todo: string[], byLine: Record<number, number>): RoundSpec<AHStep> => ({
+  labels,
+  todo,
+  phase: (s) => byLine[s.line],
+})
 
 const statsOf = (steps: AHStep[]) => (i: number) => steps[i].stats
 
@@ -67,6 +79,8 @@ export function twoSumModel(preset: number, custom: number): AHModel {
   const { nums, target } = preset >= 0 ? TWO_SUM[preset] : { nums: TWO_SUM[0].nums, target: custom }
   const steps: AHStep[] = []
   const seen = new Map<number, number>()
+  const note = hintTracker()
+  const seenText = () => `seen: {${short([...seen].map(([k, v]) => `${k}: ${v}`))}}`
   let lookups = 0
   let found: [number, number] | null = null
 
@@ -88,20 +102,20 @@ export function twoSumModel(preset: number, custom: number): AHModel {
     }))
   }
 
-  push(-1, { line: 1, msg: `Start with an empty map seen. It will remember each value and the index where it appeared. Target is ${target}.` })
+  push(-1, { line: 1, hints: note({ 1: seenText() }), msg: `Start with an empty map seen. It will remember each value and the index where it appeared. Target is ${target}.` })
   for (let i = 0; i < nums.length; i++) {
     const x = nums[i]
     const need = target - x
-    push(i, { line: 2, msg: `Take x = ${x} at index ${i}. Everything before index ${i} is already in the map.` })
+    push(i, { line: 2, hints: note({ 2: `x: ${x}, i: ${i}` }, true), msg: `Take x = ${x} at index ${i}. Everything before index ${i} is already in the map.` })
     push(i, {
-      line: 3, need, incoming: { key: String(need), label: 'look up', bucket: hashOf(need) },
+      line: 3, need, hints: note({ 3: `need: ${need}` }), incoming: { key: String(need), label: 'look up', bucket: hashOf(need) },
       msg: `x needs a partner of ${target} - ${x} = ${need}. Hash ${need} to bucket ${hashOf(need)} to find out if it appeared earlier.`,
     })
     lookups++
     const hit = seen.get(need)
     const snap = hashBuckets(seen)
     push(i, {
-      line: 4, need, incoming: { key: String(need), label: 'look up', bucket: hashOf(need) }, decision: true, answer: hit === undefined ? 'miss' : 'hit',
+      line: 4, need, hints: note({ 4: `need in seen: ${tf(hit !== undefined)}` }), incoming: { key: String(need), label: 'look up', bucket: hashOf(need) }, decision: true, answer: hit === undefined ? 'miss' : 'hit',
       prompt: `Predict: is ${need} already in the map?`,
       states: hit === undefined ? undefined : { [need]: 'hit' },
       msg: hit === undefined
@@ -111,19 +125,19 @@ export function twoSumModel(preset: number, custom: number): AHModel {
     if (hit !== undefined) {
       found = [hit, i]
       push(i, {
-        line: 5, need, states: { [need]: 'hit' },
+        line: 5, need, hints: note({ 5: `return: [${hit}, ${i}]` }), states: { [need]: 'hit' },
         msg: `Return [${hit}, ${i}]. The lookup happens before the insert, so an element can never pair with itself.`,
       })
       break
     }
     seen.set(x, i)
     push(i, {
-      line: 6, incoming: { key: String(x), label: 'insert', bucket: hashOf(x) }, states: { [x]: 'new' },
+      line: 6, hints: note({ 6: `seen[${x}]: ${i}` }), incoming: { key: String(x), label: 'insert', bucket: hashOf(x) }, states: { [x]: 'new' },
       msg: `Remember seen[${x}] = ${i} in bucket ${hashOf(x)}, so later elements can look ${x} up in O(1).`,
     })
   }
   if (!found) {
-    push(nums.length, { line: 7, msg: `Every element was checked and none had its partner earlier, so there is no pair that sums to ${target}. Return [].` })
+    push(nums.length, { line: 7, hints: note({ 7: 'return: []' }, true), msg: `Every element was checked and none had its partner earlier, so there is no pair that sums to ${target}. Return [].` })
   }
 
   const brute = bruteTwoSum(nums, target)
@@ -132,6 +146,9 @@ export function twoSumModel(preset: number, custom: number): AHModel {
     : brute === -1
   return {
     steps,
+    rounds: roundsFor(['TAKE', 'NEED', 'CHECK', 'STORE'],
+      ['', 'Work out which partner it needs.', 'Look the partner up in the map.', 'Remember x for later elements.'],
+      { 2: 0, 3: 1, 4: 2, 6: 3 }),
     arrayLabel: 'nums',
     tableTitle: 'seen (value : index)',
     code: [
@@ -195,6 +212,8 @@ export function anagramModel(preset: number): AHModel {
   const groups = new Map<string, number[]>()
   const keyOfIndex: string[] = []
   let placed = 0
+  const note = hintTracker()
+  const listText = (k: string) => `[${short(groups.get(k)!.map((n) => q(words[n])))}]`
 
   const bucketsNow = (newKey?: string): HashBucket[] =>
     [...groups].map(([k, idx]) => ({
@@ -223,39 +242,42 @@ export function anagramModel(preset: number): AHModel {
     }))
   }
 
-  push(-1, { line: 1, msg: 'Start with no groups. Each group will be a bucket labelled by its canonical key, the word with its letters sorted.' })
+  push(-1, { line: 1, hints: note({ 1: 'groups: {}' }), msg: 'Start with no groups. Each group will be a bucket labelled by its canonical key, the word with its letters sorted.' })
   words.forEach((w, i) => {
     const key = sortedKey(w)
     keyOfIndex[i] = key
-    push(i, { line: 2, msg: `Take the word ${q(w)}.` })
+    push(i, { line: 2, hints: note({ 2: `w: ${q(w)}` }, true), msg: `Take the word ${q(w)}.` })
     const exists = groups.has(key)
     push(i, {
-      line: 3, incoming: { key: q(key), label: 'key', bucket: exists ? bucketPos(key) : undefined },
+      line: 3, hints: note({ 3: `key: ${q(key)}` }), incoming: { key: q(key), label: 'key', bucket: exists ? bucketPos(key) : undefined },
       msg: `Sort its letters to get the key ${q(key)}. Any anagram of ${q(w)} sorts to exactly this key.`,
     })
     push(i, {
-      line: 4, decision: true, answer: exists ? 'join' : 'new', prompt: `Predict: does a group for key ${q(key)} exist yet?`,
+      line: 4, hints: note({ 4: `key not in groups: ${tf(!exists)}` }), decision: true, answer: exists ? 'join' : 'new', prompt: `Predict: does a group for key ${q(key)} exist yet?`,
       incoming: { key: q(key), label: 'key', bucket: exists ? bucketPos(key) : undefined },
       msg: exists ? `Key ${q(key)} is already a bucket, so ${q(w)} belongs with an earlier anagram.` : `No bucket has key ${q(key)} yet, so ${q(w)} starts a new group.`,
     })
     if (!exists) {
       groups.set(key, [])
-      push(i, { line: 5, incoming: { key: q(key), label: 'key', bucket: bucketPos(key) }, msg: `Create an empty list for key ${q(key)}.` })
+      push(i, { line: 5, hints: note({ 5: `groups[${q(key)}]: []` }), incoming: { key: q(key), label: 'key', bucket: bucketPos(key) }, msg: `Create an empty list for key ${q(key)}.` })
     }
     groups.get(key)!.push(i)
     placed++
     push(i, {
-      line: 6, newKey: key, incoming: { key: q(key), label: 'key', bucket: bucketPos(key) },
+      line: 6, hints: note({ 6: `groups[${q(key)}]: ${listText(key)}` }), newKey: key, incoming: { key: q(key), label: 'key', bucket: bucketPos(key) },
       msg: `Append ${q(w)} to the group ${q(key)}. Group size is now ${groups.get(key)!.length}.`,
     })
   })
-  push(words.length, { line: 7, msg: `All words placed. Return the ${groups.size} bucket${groups.size === 1 ? '' : 's'} as lists.` })
+  push(words.length, { line: 7, hints: note({ 7: `return: ${groups.size} list${groups.size === 1 ? '' : 's'}` }, true), msg: `All words placed. Return the ${groups.size} bucket${groups.size === 1 ? '' : 's'} as lists.` })
 
   const traced = [...groups.values()]
   const brute = bruteGroups(words)
   const ok = JSON.stringify(traced) === JSON.stringify(brute)
   return {
     steps,
+    rounds: roundsFor(['SORT', 'CHECK', 'CREATE', 'ADD'],
+      ['', 'Is there a group for this key yet?', 'Make an empty group if the key is new.', 'Append the word to its group.'],
+      { 3: 0, 4: 1, 5: 2, 6: 3 }),
     arrayLabel: 'words',
     tableTitle: 'groups (sorted key : words)',
     code: [
@@ -315,6 +337,8 @@ export function runModel(preset: number): AHModel {
   let skipped: number[] = []
   let best: number[] = []
   let run: number[] = []
+  const note = hintTracker([1, 2])
+  const setText = () => `s: {${short(order)}}`
 
   const push = (x: number | null, y: number | null, o: Omit<Mk, 'cells' | 'buckets'> & { look?: number; hit?: boolean }) => {
     const cells: ArrayCell[] = order.map((v) => ({
@@ -331,15 +355,15 @@ export function runModel(preset: number): AHModel {
     }))
   }
 
-  push(null, null, { line: 1, msg: `Put all ${nums.length} numbers in a set${order.length < nums.length ? ` (duplicates collapse to ${order.length} values)` : ''}. Membership tests now cost O(1).` })
-  push(null, null, { line: 2, msg: 'Best run so far is 0.' })
+  push(null, null, { line: 1, hints: note({ 1: setText() }), msg: `Put all ${nums.length} numbers in a set${order.length < nums.length ? ` (duplicates collapse to ${order.length} values)` : ''}. Membership tests now cost O(1).` })
+  push(null, null, { line: 2, hints: note({ 2: 'best: 0' }), msg: 'Best run so far is 0.' })
   for (const x of order) {
     run = []
-    push(x, null, { line: 3, msg: `Consider x = ${x}.` })
+    push(x, null, { line: 3, hints: note({ 3: `x: ${x}` }, true), msg: `Consider x = ${x}.` })
     lookups++
     const hasPrev = set.has(x - 1)
     push(x, null, {
-      line: 4, look: x - 1, hit: hasPrev, decision: true, answer: hasPrev ? 'skip' : 'start',
+      line: 4, hints: note({ 4: `x - 1 in s: ${tf(hasPrev)}` }), look: x - 1, hit: hasPrev, decision: true, answer: hasPrev ? 'skip' : 'start',
       prompt: `Predict: is ${x - 1} in the set?`,
       msg: hasPrev
         ? `${x - 1} is in the set, so ${x} is in the middle of a run. The run is counted from its smallest member.`
@@ -347,25 +371,25 @@ export function runModel(preset: number): AHModel {
     })
     if (hasPrev) {
       skipped = [...skipped, x]
-      push(x, null, { line: 5, msg: `Skip ${x}. Starting here would re-walk numbers that a lower start already covers.` })
+      push(x, null, { line: 5, hints: note({ 5: `skip ${x}` }), msg: `Skip ${x}. Starting here would re-walk numbers that a lower start already covers.` })
       continue
     }
     starts++
     let y = x
     run = [x]
-    push(x, y, { line: 6, msg: `Start a run at y = ${x}.` })
+    push(x, y, { line: 6, hints: note({ 6: `y: ${x}` }), msg: `Start a run at y = ${x}.` })
     for (;;) {
       lookups++
       const hasNext = set.has(y + 1)
       push(x, y, {
-        line: 7, look: y + 1, hit: hasNext, decision: true, answer: hasNext ? 'extend' : 'stop',
+        line: 7, hints: note({ 7: `y + 1 in s: ${tf(hasNext)}` }), look: y + 1, hit: hasNext, decision: true, answer: hasNext ? 'extend' : 'stop',
         prompt: `Predict: is ${y + 1} in the set?`,
         msg: hasNext ? `${y + 1} is in the set, so the run continues.` : `${y + 1} is not in the set, so the run ends at ${y}.`,
       })
       if (!hasNext) break
       y++
       run = [...run, y]
-      push(x, y, { line: 8, msg: `Extend the run to y = ${y}. It now has ${y - x + 1} numbers.` })
+      push(x, y, { line: 8, hints: note({ 8: `y: ${y}`, 6: undefined }), msg: `Extend the run to y = ${y}. It now has ${y - x + 1} numbers.` })
     }
     const len = y - x + 1
     const prev = best.length
@@ -373,15 +397,17 @@ export function runModel(preset: number): AHModel {
     run = []
     push(x, y, {
       line: 9,
+      hints: note({ 9: `best: ${best.length}`, 2: `best: ${best.length}` }),
       msg: len > prev ? `Run ${x}..${y} has ${len} numbers, more than the previous best of ${prev}, so best = ${len}.` : `Run ${x}..${y} has ${len}, which does not beat the best of ${prev}.`,
     })
   }
-  push(null, null, { line: 10, msg: `Every start was tried. Return ${best.length}. Each number was walked at most once, so the work is O(n).` })
+  push(null, null, { line: 10, hints: note({ 10: `return: ${best.length}` }, true), msg: `Every start was tried. Return ${best.length}. Each number was walked at most once, so the work is O(n).` })
 
   const brute = bruteLongest(nums)
   const ok = best.length === brute
   return {
     steps,
+    rounds: roundsFor(['ASK', 'ACT'], ['', 'Act on the answer.'], { 4: 0, 5: 1, 6: 1, 7: 0, 8: 1 }),
     arrayLabel: 'distinct numbers in first-seen order',
     tableTitle: 'set s',
     code: [

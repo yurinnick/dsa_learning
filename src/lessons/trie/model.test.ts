@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bruteQueries, bruteWild, buildModel, trieTrace, wildTrace, type Op } from './model'
+import { bruteQueries, bruteWild, buildModel, trieTrace, wildModel, wildTrace, type Op } from './model'
 
 function rng(seed: number) {
   let s = seed
@@ -73,5 +73,40 @@ describe('wildcard model', () => {
     const m = wildTrace(words, '....')
     expect(m.results).toEqual([false])
     expect(m.steps[m.steps.length - 1].dead).toHaveLength(11)
+  })
+})
+
+describe('trie hints and rounds', () => {
+  const hintAt = (m: ReturnType<typeof buildModel>, i: number, line: number) => m.steps[i].hints?.[line]
+
+  it('insert notes accumulate within a letter and reset on the next', () => {
+    const m = buildModel(0) // insert("car")
+    expect(m.steps[0].hints).toEqual({ 4: 'n: root' })
+    expect(hintAt(m, 1, 6)).toBe("c not in n.ch: True")
+    expect(hintAt(m, 1, 5)).toBe("c: 'c'")
+    expect(hintAt(m, 2, 7)).toBe("n.ch['c']: new node")
+    expect(hintAt(m, 2, 6)).toBe('c not in n.ch: True')
+    expect(hintAt(m, 3, 8)).toBe('n: "c"')
+    expect(hintAt(m, 4, 5)).toBe("c: 'a'")
+    expect(hintAt(m, 4, 7)).toBeUndefined()
+  })
+
+  it('search notes show the verdict', () => {
+    const m = buildModel(0)
+    const last = m.steps.length - 1
+    expect(hintAt(m, last, 21)).toBe('return: True')
+  })
+
+  it('wildcard frame notes', () => {
+    const m = wildModel(0) // .ad
+    expect(m.steps[0].hints).toEqual({ 10: 'dfs(root, 0)' })
+    expect(m.steps[1].hints).toEqual({ 2: '0 == 3: False' })
+    expect(m.steps[2].hints).toEqual({ 2: '0 == 3: False', 4: "c: '.'" })
+  })
+
+  it('rounds: phases of the first two rounds', () => {
+    const m = buildModel(0)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 7)).toEqual([undefined, 0, 1, 2, 0, 1, 2])
   })
 })

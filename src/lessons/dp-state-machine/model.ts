@@ -1,4 +1,5 @@
 import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Cell = number | null
 export type Ref = [row: number, col: number]
@@ -78,6 +79,14 @@ interface Machine {
   answerCol: (row: Cell[]) => number
   /** Profit of the best finished plan in a row. */
   best: (row: Cell[]) => number
+  /** Python variable written by each update, for the code notes. */
+  hintNames: string[]
+  /** Notes on setup lines shown from the first step. */
+  initHints: Record<number, string>
+  /** Hint for a commit line given the finished row. */
+  commitHint?: (row: Cell[], py: (v: Cell) => string) => string
+  roundLabels: string[]
+  roundTodo: string[]
   invariant: string
   recurrence: Record<number, string>
   verify: (prices: number[]) => { value: number; against: string }
@@ -85,32 +94,36 @@ interface Machine {
 }
 
 const num = (v: Cell) => v as number
+/** A value as the displayed Python would print it. */
+const py = (v: Cell) => (v === NEG ? '-inf' : String(v))
 export const rowLabel = (p: number, d: number) => `d${d + 1}: ${p}`
 
 function run(m: Machine, prices: number[]): SMModel {
   const table: Cell[][] = [m.init.slice(), ...prices.map(() => m.states.map((): Cell => null))]
   const steps: SMStep[] = []
+  const note = hintTracker(Object.keys(m.initHints).map(Number))
   const snap = () => table.map((r) => r.slice())
   const push = (s: Partial<SMStep> & Pick<SMStep, 'line' | 'msg'>) =>
-    steps.push({ decision: false, answer: null, prompt: '', day: -1, cur: -1, from: [], answerAt: null, best: m.best(table[0]), table: snap(), ...s })
+    steps.push({ decision: false, hints: {}, answer: null, prompt: '', day: -1, cur: -1, from: [], answerAt: null, best: m.best(table[0]), table: snap(), ...s })
 
-  push({ line: 1, msg: `Start in the initial states: ${m.states.map((s, c) => `${s} = ${fmt(m.init[c])}`).join(', ')}. ${m.states[0] === 'hold' ? 'Holding is impossible before any buy, so hold is -∞.' : 'No share is held and nothing has been earned.'}` })
+  push({ line: 1, hints: note(m.initHints), msg: `Start in the initial states: ${m.states.map((s, c) => `${s} = ${fmt(m.init[c])}`).join(', ')}. ${m.states[0] === 'hold' ? 'Holding is impossible before any buy, so hold is -∞.' : 'No share is held and nothing has been earned.'}` })
 
   prices.forEach((p, d) => {
     const prev = table[d]
     const row = table[d + 1]
     const best = () => m.best(row.every((v) => v !== null) ? row : prev)
-    push({ line: m.dayLine, day: d, msg: `Day ${d + 1}: the price is ${p}. Compute today's value for every state from yesterday's row.`, best: m.best(prev) })
+    push({ line: m.dayLine, hints: note({ [m.dayLine]: `p: ${p}` }, true), day: d, msg: `Day ${d + 1}: the price is ${p}. Compute today's value for every state from yesterday's row.`, best: m.best(prev) })
     for (const u of m.updates) {
       row[u.col] = u.value(prev, row, p)
       push({
         line: u.line, day: d, cur: u.col, best: best(),
+        hints: note({ [u.line]: `${m.hintNames[u.col]}: ${py(row[u.col])}` }),
         from: u.deps.map(([w, c]) => [d + w, c] as Ref),
         decision: u.prompt !== undefined, answer: u.prompt ? String(row[u.col]) : null, prompt: u.prompt ?? '',
         msg: u.msg(num(row[u.col]), p, prev, row),
       })
     }
-    if (m.commit) push({ line: m.commit.line, day: d, msg: m.commit.msg, best: m.best(row) })
+    if (m.commit) push({ line: m.commit.line, day: d, hints: note({ [m.commit.line]: m.commitHint!(row, py) }), msg: m.commit.msg, best: m.best(row) })
   })
 
   const last = table[prices.length]
@@ -118,10 +131,11 @@ function run(m: Machine, prices: number[]): SMModel {
   const result = m.best(last)
   const { value: brute, against } = m.verify(prices)
   push({
-    line: m.returnLine, day: prices.length - 1, answerAt: [prices.length, col], best: result,
+    line: m.returnLine, day: prices.length - 1, hints: note({ [m.returnLine]: `return: ${py(result)}` }), answerAt: [prices.length, col], best: result,
     msg: prices.length === 0 ? 'No prices, so no trade is possible: the profit is 0.' : `Return ${result}, the best value among the states in which no share is held (${m.states[col]} on the last day).`,
   })
 
+  const roundLines = [...m.updates.map((u) => u.line), ...(m.commit ? [m.commit.line] : [])]
   const filled = (i: number) => steps[i].table.reduce((n, r, ri) => n + (ri === 0 ? 0 : r.filter((v) => v !== null).length), 0)
   return {
     steps,
@@ -153,6 +167,11 @@ function run(m: Machine, prices: number[]): SMModel {
       note: `The trace is checked against ${against}.`,
     },
     options: m.options,
+    rounds: {
+      labels: m.roundLabels,
+      todo: m.roundTodo,
+      phase: (s) => { const i = roundLines.indexOf(s.line); return i < 0 ? undefined : i },
+    },
   }
 }
 
@@ -203,6 +222,11 @@ const cooldown: Machine = {
   commit: { line: 6, msg: 'All three new values were computed from yesterday, so they are assigned together. Updating one at a time would let today\'s sale feed today\'s buy and skip the cooldown.' },
   answerCol: (r) => (num(r[1]) >= num(r[2]) ? 1 : 2),
   best: (r) => Math.max(num(r[1]), num(r[2])),
+  hintNames: ['new_hold', 'new_sold', 'new_rest'],
+  initHints: { 1: 'hold, sold, rest: -inf, 0, 0' },
+  commitHint: (r, f) => `hold, sold, rest: ${r.map(f).join(', ')}`,
+  roundLabels: ['HOLD', 'SOLD', 'REST', 'COMMIT'],
+  roundTodo: ['', 'Sell today from yesterday\'s hold.', 'Free a share sold yesterday.', 'Assign all three together.'],
   invariant: 'hold: ends holding. sold: sold today. rest: no share and free to buy. Values are best profit so far.',
   recurrence: {
     0: 'hold = max(hold, rest - p)',
@@ -267,6 +291,10 @@ const twoTransactions: Machine = {
   commit: null,
   answerCol: () => 3,
   best: (r) => num(r[3]),
+  hintNames: ['buy1', 'sell1', 'buy2', 'sell2'],
+  initHints: { 1: 'buy1, buy2: -inf', 2: 'sell1, sell2: 0' },
+  roundLabels: ['BUY 1', 'SELL 1', 'BUY 2', 'SELL 2'],
+  roundTodo: ['', 'Sell the first share.', 'Buy the second share.', 'Sell the second share.'],
   invariant: 'each state is the best cash so far: buy states are after paying for a share, sell states are after selling it.',
   recurrence: {
     0: 'buy1 = max(buy1, -p)',

@@ -18,7 +18,7 @@ describe('minimum spanning tree model', () => {
     expect(buildMst('kruskal', 1).result).toBe(9)
     expect(buildMst('kruskal', 2).result).toBe(-1)
     expect(buildMst('prim', 2).result).toBe(-1)
-    expect(buildMst('prim', 3).result).toBe(0)
+    expect(buildMst('prim', 3).result).toBe(4)
   })
 
   it('stops Kruskal once n-1 edges are kept and leaves the rest untested', () => {
@@ -38,6 +38,36 @@ describe('minimum spanning tree model', () => {
     expect(last('prim').inTree).toEqual([0, 1, 2])
     const k = last('kruskal')
     expect(k.parent.filter((x, i) => x === i)).toHaveLength(2)
+  })
+
+  it('shows value notes on the code lines', () => {
+    const k = buildMst('kruskal', 0)
+    expect(k.steps[0].hints?.[1]).toBe('parent: [0, 1, 2, 3, 4, 5, …]')
+    expect(k.steps[2].hints).toEqual({ 5: k.steps[1].hints?.[5], 7: 'w: 5, a: A, b: D' })
+    expect(k.steps[3].hints?.[8]).toBe('ra: A, rb: D')
+    expect(k.steps[4].hints).toMatchObject({ 9: 'ra == rb: False', 10: 'parent[A]: D' })
+    expect(k.steps[5].hints?.[11]).toBe('total: 5, used: 1')
+    const p = buildMst('prim', 0)
+    expect(p.steps[1].hints?.[5]).toBe('pushed: A-D(5), A-B(7)')
+    expect(p.steps[2].hints).toEqual({ 9: 'w: 5, u: A, v: D' })
+  })
+
+  it('groups steps into rounds', () => {
+    const phases = (algo: 'kruskal' | 'prim') => {
+      const m = buildMst(algo, 0)
+      const out: number[][] = []
+      let prev = false
+      for (const s of m.steps) {
+        const ph = m.rounds!.phase(s)
+        if (ph === undefined) { prev = false; continue }
+        if (!prev || ph === 0) out.push([])
+        out[out.length - 1].push(ph)
+        prev = true
+      }
+      return out
+    }
+    expect(phases('kruskal').slice(0, 2)).toEqual([[0, 1, 2, 3], [0, 1, 2, 3]])
+    expect(phases('prim').slice(0, 2)).toEqual([[0, 1, 2], [0, 1, 2]])
   })
 
   it('is deterministic', () => {

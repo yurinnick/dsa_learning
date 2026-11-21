@@ -81,3 +81,33 @@ describe('gas station', () => {
     }
   })
 })
+
+describe('hints and rounds', () => {
+  const phases = (steps: { line: number }[], m: { rounds?: { phase: (s: any) => number | undefined } }) =>
+    steps.map((s) => m.rounds!.phase(s))
+  it('jump game hints', () => {
+    const m = jumpModel(0)
+    expect(m.steps[1].hints?.[2]).toBe('i, jump: 0, 2')
+    expect(m.steps[2].hints).toMatchObject({ 2: 'i, jump: 0, 2', 3: 'i > reach: False' })
+    expect(m.steps[3].hints?.[5]).toBe('reach: 2')
+    expect(m.steps[4].hints).toEqual({ 2: 'i, jump: 1, 3' })
+  })
+  it('gas hints', () => {
+    const m = gasModel(0)
+    expect(m.steps[2].hints).toMatchObject({ 2: 'i: 0', 3: 'gain: -2' })
+    expect(m.steps[4].hints).toMatchObject({ 4: 'total: -2' })
+    expect(m.steps.find((s) => s.line === 7)!.hints?.[7]).toBe('start: 1')
+    expect(m.steps[m.steps.length - 1].hints).toEqual({ 9: 'return: 3' })
+  })
+  it('interval hints', () => {
+    const m = intervalModel(0)
+    expect(m.steps[2].hints?.[3]).toBe('(s, e): (2, 3)')
+    expect(m.steps[3].hints?.[4]).toBe('s >= end: True')
+    expect(m.steps[m.steps.length - 1].hints?.[7]).toBe('return: 3')
+  })
+  it('round phases', () => {
+    expect(phases(jumpModel(0).steps, jumpModel(0)).slice(0, 8)).toEqual([undefined, 0, 1, 2, 0, 1, 2, 0])
+    expect(phases(intervalModel(0).steps, intervalModel(0)).slice(0, 8)).toEqual([undefined, undefined, 0, 1, 2, 2, 0, 1])
+    expect(phases(gasModel(0).steps, gasModel(0)).slice(0, 8)).toEqual([undefined, 0, 1, 2, 2, 3, 3, 3])
+  })
+})

@@ -82,3 +82,51 @@ describe('heap model', () => {
     }
   })
 })
+
+describe('heap hints and rounds', () => {
+  const at = (m: { steps: { hints?: Record<number, string>; kind: string }[] }, kind: string, nth = 0) =>
+    m.steps.filter((s) => s.kind === kind)[nth]
+
+  it('top-K notes show the stream value, the size check and the answer', () => {
+    const m = buildTopK([5, 2, 8, 1, 9, 3, 7], 3)
+    expect(at(m, 'next').hints![14]).toBe('x: 5')
+    expect(at(m, 'push').hints![15]).toBe('h: [5]')
+    expect(at(m, 'check', 0).hints![17]).toBe('1 > 3: False')
+    expect(last(m.steps).hints![20]).toBe('return: 7')
+  })
+
+  it('sift-up compare notes carry the condition value', () => {
+    const m = buildTopK([5, 2, 8, 1, 9, 3, 7], 3)
+    const cmp = m.steps.filter((s) => s.kind === 'cmp')[0]
+    expect(cmp.hints![1]).toBe('2 < 5: True')
+  })
+
+  it('median notes show negated lower-heap pushes and the returned median', () => {
+    const m = buildMedian([5, 15, 1, 3, 8, 7])
+    expect(m.steps.filter((s) => s.kind === 'push')[0].hints![3]).toBe('-x: -5')
+    const med = m.steps.filter((s) => s.kind === 'median')
+    expect(med[0].hints![8]).toBe('return: 5')
+    expect(med[1].hints![9]).toBe('return: 10')
+  })
+
+  it('every round has at most one step per row, because the shell reads row texts from the round start', () => {
+    for (const m of [buildTopK([5, 2, 8, 1, 9, 3, 7], 3), buildHeapify([9, 4, 7, 1, 8, 2, 6]), buildMedian([5, 15, 1, 3, 8, 7])]) {
+      const ph = m.steps.map((s) => m.rounds!.phase(s))
+      let seen: number[] = []
+      ph.forEach((p) => {
+        if (p === undefined) { seen = []; return }
+        if (p === 0) seen = []
+        expect(seen).not.toContain(p)
+        seen.push(p)
+      })
+      expect(ph.filter((p) => p === 0).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('top-K rounds: LOOK, CHANGE, SIFT around the sift-up steps, then a new round for the size check', () => {
+    const m = buildTopK([5, 2, 8, 1, 9, 3, 7], 3)
+    const ph = m.steps.map((s) => m.rounds!.phase(s))
+    expect(ph.slice(0, 5)).toEqual([undefined, 0, 1, 2, undefined])
+    expect(ph[ph.indexOf(2) + 1 + m.steps.slice(4).findIndex((s) => s.kind === 'check')]).toBe(0)
+  })
+})

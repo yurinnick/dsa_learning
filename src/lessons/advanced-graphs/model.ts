@@ -1,5 +1,6 @@
 import type { EdgeState, NodeState } from '../../components/visuals/GraphView'
 import type { LessonModel, TraceStep } from '../types'
+import { hintTracker } from '../hints'
 
 export type Mode = 'bridges' | 'euler'
 
@@ -104,6 +105,7 @@ function adjacency(g: Graph): Adj {
 
 const name = (g: Graph, e: number) => `${g.edges[e][0]}${g.directed ? '→' : '-'}${g.edges[e][1]}`
 const list = (xs: string[]) => (xs.length ? xs.join(', ') : 'none')
+const short = (xs: string[], n = 6) => `[${xs.slice(0, n).join(', ')}${xs.length > n ? ', ...' : ''}]`
 
 /** Independent check: an edge is a bridge when deleting it leaves more connected pieces. */
 function bruteBridges(g: Graph): number[] {
@@ -193,55 +195,68 @@ export function buildBridges(preset: number): AGModel {
     })
   }
   const found: number[] = []
+  const note = hintTracker()
 
   const dfs = (u: string, parent: string | null) => {
     timer += 1
     disc[u] = low[u] = timer
     stack.push(u)
-    snap(1, `Visit ${u} and stamp it with time ${timer}. Both disc[${u}] and low[${u}] start at ${timer}: so far ${u} can only reach itself.`, u)
+    snap(1, `Visit ${u} and stamp it with time ${timer}. Both disc[${u}] and low[${u}] start at ${timer}: so far ${u} can only reach itself.`, u,
+      { hints: note({ 1: `disc[${u}] = low[${u}]: ${timer}` }, true) })
     for (const { v, e } of adj[u]) {
       if (v === parent) {
-        snap(3, `${v} is where we came from. Skip that edge: it would let ${u} "climb" to ${v} through the very edge we are testing, and no bridge would ever be found.`, u)
+        snap(3, `${v} is where we came from. Skip that edge: it would let ${u} "climb" to ${v} through the very edge we are testing, and no bridge would ever be found.`, u,
+          { hints: note({ 2: `v: ${v}`, 3: 'v == parent: True' }, true) })
       } else if (v in disc) {
         const up = disc[v] < disc[u]
         edgeStates[e] = 'examined'
         const before = low[u]
         low[u] = Math.min(low[u], disc[v])
+        const hints = note({ 2: `v: ${v}`, 3: 'v == parent: False', 4: 'v in disc: True', 5: `low[${u}]: ${low[u]}` }, true)
         snap(4, up
           ? `${u}-${v} is a back edge: ${v} is an ancestor (disc ${disc[v]}). ${u} can reach time ${disc[v]} without using its tree edge, so low[${u}] = min(${before}, ${disc[v]}) = ${low[u]}.`
-          : `${v} is a descendant that already finished, so this back edge was used from ${v}'s side. disc[${v}] = ${disc[v]} is later than disc[${u}], so low[${u}] stays ${low[u]}.`, u)
+          : `${v} is a descendant that already finished, so this back edge was used from ${v}'s side. disc[${v}] = ${disc[v]} is later than disc[${u}], so low[${u}] stays ${low[u]}.`, u, { hints })
       } else {
         edgeStates[e] = 'tree'
-        snap(7, `${v} is unvisited, so ${u}-${v} becomes a tree edge. Recurse into ${v}.`, u)
+        snap(7, `${v} is unvisited, so ${u}-${v} becomes a tree edge. Recurse into ${v}.`, u,
+          { hints: note({ 2: `v: ${v}`, 3: 'v == parent: False', 4: 'v in disc: False', 7: `dfs(${v}, ${u})` }, true) })
         dfs(v, u)
         stack.pop()
         const before = low[u]
         low[u] = Math.min(low[u], low[v])
-        snap(8, `Back from ${v}: whatever ${v}'s subtree can reach, ${u} can reach too. low[${u}] = min(${before}, low[${v}] = ${low[v]}) = ${low[u]}.`, u)
+        snap(8, `Back from ${v}: whatever ${v}'s subtree can reach, ${u} can reach too. low[${u}] = min(${before}, low[${v}] = ${low[v]}) = ${low[u]}.`, u,
+          { hints: note({ 2: `v: ${v}`, 8: `low[${u}]: ${low[u]}` }, true) })
         const bridge = low[v] > disc[u]
         snap(9, bridge
           ? `low[${v}] = ${low[v]} is greater than disc[${u}] = ${disc[u]}: nothing in ${v}'s subtree reaches ${u} or above except through ${u}-${v}.`
           : `low[${v}] = ${low[v]} is at most disc[${u}] = ${disc[u]}: ${v}'s subtree has a back edge to ${u} or above, so ${u}-${v} lies on a cycle and is not a bridge.`, u,
-        { decision: true, answer: bridge ? 'bridge' : 'no', opts: ['bridge', 'no'], prompt: `Predict: is ${u}-${v} a bridge?` })
+        { hints: note({ 9: `${low[v]} > ${disc[u]}: ${bridge ? 'True' : 'False'}` }), decision: true, answer: bridge ? 'bridge' : 'no', opts: ['bridge', 'no'], prompt: `Predict: is ${u}-${v} a bridge?` })
         if (bridge) {
           edgeStates[e] = 'bridge'
           found.push(e)
-          snap(10, `Record ${u}-${v} as a bridge. Removing it disconnects ${v}'s subtree from ${u}.`, u)
+          snap(10, `Record ${u}-${v} as a bridge. Removing it disconnects ${v}'s subtree from ${u}.`, u,
+            { hints: note({ 10: `bridges: ${short(found.map((x) => name(g, x)))}` }) })
         }
       }
     }
   }
 
-  snap(11, `Call dfs(${g.nodes[0].id}, None). Each node gets a discovery time (d) and a low-link (l), the earliest time it can reach.`)
+  snap(11, `Call dfs(${g.nodes[0].id}, None). Each node gets a discovery time (d) and a low-link (l), the earliest time it can reach.`, '', { hints: note({ 11: `root: ${g.nodes[0].id}` }) })
   dfs(g.nodes[0].id, null)
   stack.pop()
   const traced = found.map((e) => name(g, e))
-  snap(11, `The DFS is finished. Bridges: ${list(traced)}.`)
+  snap(11, `The DFS is finished. Bridges: ${list(traced)}.`, '', { hints: note({ 11: `bridges: ${short(traced)}` }, true) })
 
   const expect = bruteBridges(g).map((e) => name(g, e))
   const ok = [...traced].sort().join() === [...expect].sort().join()
+  const bridgePhase: Record<number, number> = { 8: 0, 9: 1, 10: 2 }
   return {
-    mode: 'bridges', graph: g, steps, code: BRIDGE_CODE, fileName: 'bridges.py', result: list(traced),
+    mode: 'bridges', graph: g, steps, code: BRIDGE_CODE,
+    rounds: {
+      labels: ['PULL UP', 'TEST', 'RECORD'],
+      todo: ['', 'Test whether the edge is a bridge.', 'Record it if it is.'],
+      phase: (s) => bridgePhase[s.line],
+    }, fileName: 'bridges.py', result: list(traced),
     problem: `${g.label}: ${g.nodes.length} nodes, ${g.edges.length} edges: ${g.edges.map(([a, b]) => a + b).join(' ')}`,
     status: (s) => ({
       label: s.current ? `At ${s.current}, depth ${s.stack.length}` : undefined,
@@ -278,6 +293,8 @@ export function buildEuler(preset: number): AGModel {
   const stack: string[] = []
   const route: string[] = []
   const seen = new Set<string>()
+  const note = hintTracker([2])
+  const phases = new Map<AGStep, number>()
   const snap = (line: number, msg: string, extra: Partial<AGStep> = {}, reversed = false) => {
     const current = reversed ? '' : stack[stack.length - 1] ?? ''
     const states: Record<string, NodeState> = {}
@@ -300,35 +317,45 @@ export function buildEuler(preset: number): AGModel {
         const { v, e } = rem[u].shift()!
         snap(5, `${u} still has ${next.length === 1 ? 'a ticket' : 'tickets'} to ${next.join(', ')}. Always try the smallest destination first: ${v}.`, {
           decision: next.length > 1, answer: v, opts: [...new Set(next)], prompt: `Predict: ${u} has tickets to ${next.join(', ')}. Which does the DFS use first?`,
+          hints: note({ 5: `adj[${u}]: ${short([...next].reverse())}` }, true),
         })
+        phases.set(steps[steps.length - 1], 0)
         edgeStates[e] = 'tree'
         stack.push(v)
-        snap(6, `Spend ticket ${name(g, e)} and call visit(${v}). The ticket is gone for good, so no ticket is ever used twice.`)
+        snap(6, `Spend ticket ${name(g, e)} and call visit(${v}). The ticket is gone for good, so no ticket is ever used twice.`, { hints: note({ 6: `pop: ${v}` }) })
+        phases.set(steps[steps.length - 1], 1)
         visit(v, e)
       } else {
-        snap(5, `${u} has no unused tickets. Nothing can follow ${u} from here, so it belongs at the end of whatever is not yet placed.`)
+        snap(5, `${u} has no unused tickets. Nothing can follow ${u} from here, so it belongs at the end of whatever is not yet placed.`, { hints: note({ 5: `adj[${u}]: []` }, true) })
+        phases.set(steps[steps.length - 1], 0)
         route.push(u)
         seen.add(u)
         stack.pop()
         if (inEdge >= 0) edgeStates[inEdge] = 'mst'
-        snap(7, `Append ${u} to the route and return${stack.length ? ` to ${stack[stack.length - 1]}` : ''}. Nodes are appended when stuck, so the route is built backwards.`)
+        snap(7, `Append ${u} to the route and return${stack.length ? ` to ${stack[stack.length - 1]}` : ''}. Nodes are appended when stuck, so the route is built backwards.`, { hints: note({ 7: `route: ${short(route)}` }) })
+        phases.set(steps[steps.length - 1], 1)
         return
       }
     }
   }
 
-  snap(2, `Sort the tickets in reverse so that pop() hands out the smallest destination first.`)
-  snap(3, `The route list starts empty. Nodes will be appended to it as the DFS gets stuck.`)
+  snap(2, `Sort the tickets in reverse so that pop() hands out the smallest destination first.`, { hints: note({ 2: `${g.edges.length} tickets sorted` }) })
+  snap(3, `The route list starts empty. Nodes will be appended to it as the DFS gets stuck.`, { hints: note({ 3: 'route: []' }) })
   stack.push(start)
-  snap(8, `Call visit(${start}). A DFS from the start node will spend tickets until it gets stuck.`)
+  snap(8, `Call visit(${start}). A DFS from the start node will spend tickets until it gets stuck.`, { hints: note({ 8: `u: ${start}` }) })
   visit(start, -1)
   const itinerary = route.slice().reverse()
-  snap(9, `Reverse the route to get the itinerary: ${itinerary.join(' ')}. The first stuck node was the true last stop.`, {}, true)
+  snap(9, `Reverse the route to get the itinerary: ${itinerary.join(' ')}. The first stuck node was the true last stop.`, { hints: note({ 9: `return: ${short(itinerary)}` }, true) }, true)
 
   const expect = bruteItinerary(g, start)
   const ok = itinerary.join('') === expect.join('') && itinerary.length === g.edges.length + 1
   return {
-    mode: 'euler', graph: g, steps, code: EULER_CODE, fileName: 'itinerary.py', result: itinerary.join(' '),
+    mode: 'euler', graph: g, steps, code: EULER_CODE,
+    rounds: {
+      labels: ['CHECK', 'ACT'],
+      todo: ['', 'Spend the ticket, or place the stuck node.'],
+      phase: (s) => phases.get(s),
+    }, fileName: 'itinerary.py', result: itinerary.join(' '),
     problem: `${g.label}: start at ${start}, tickets ${g.edges.length ? g.edges.map(([a, b]) => `${a}→${b}`).join(' ') : '(none)'}`,
     status: (s) => ({
       label: s.reversed ? 'Itinerary ready' : `Route so far: ${s.route.length} of ${g.edges.length + 1} nodes`,

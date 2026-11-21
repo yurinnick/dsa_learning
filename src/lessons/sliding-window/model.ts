@@ -1,5 +1,6 @@
 import type { HashEntry } from '../../components/visuals/HashTable'
-import type { LessonModel, StatTile, TraceStep } from '../types'
+import { hintTracker } from '../hints'
+import type { LessonModel, RoundSpec, StatTile, TraceStep } from '../types'
 
 export interface SWStep extends TraceStep {
   /** Window is s[l..r] inclusive; it is empty when r < l. */
@@ -16,6 +17,8 @@ export interface SWStep extends TraceStep {
   bar: string
   prompt: string
   tiles: StatTile[]
+  /** Row of the round this step belongs to, or undefined when it shows the plain message bar. */
+  ph?: number
 }
 
 export interface SWModel extends LessonModel<SWStep> {
@@ -29,6 +32,8 @@ type Fields = Pick<SWStep, 'line' | 'l' | 'r' | 'msg' | 'tiles'> & Partial<SWSte
 const mk = (o: Fields): SWStep => ({
   hot: -1, best: null, done: false, counts: null, bar: '', decision: false, answer: null, prompt: '', ...o,
 })
+
+const phaseOf = (s: SWStep) => s.ph
 
 const LEGEND: SWModel['legend'] = [
   { label: 'Window', kind: 'range' },
@@ -85,8 +90,9 @@ export function buildFixed(a: number[], k: number): SWModel {
     { label: 'ADDS (VS RE-SUMMING)', value: `${touched} (${k * windows})` },
   ]
   const bar = () => `sum ${window}`
-  steps.push(mk({ line: 1, l: 0, r: k - 1, bar: bar(), tiles: tiles(), msg: `Add the first ${k} number${k > 1 ? 's' : ''} once: the window a[0..${k - 1}] sums to ${window}. From here on the sum is only updated, never recomputed.` }))
-  steps.push(mk({ line: 2, l: 0, r: k - 1, bar: bar(), best: [0, k - 1], tiles: tiles(), msg: `Start best at ${best}, the real first window, not 0. With negative numbers every window can be below 0.` }))
+  const note = hintTracker()
+  steps.push(mk({ line: 1, l: 0, r: k - 1, bar: bar(), tiles: tiles(), msg: `Add the first ${k} number${k > 1 ? 's' : ''} once: the window a[0..${k - 1}] sums to ${window}. From here on the sum is only updated, never recomputed.`, hints: note({ 1: `window: ${window}` }) }))
+  steps.push(mk({ line: 2, l: 0, r: k - 1, bar: bar(), best: [0, k - 1], tiles: tiles(), msg: `Start best at ${best}, the real first window, not 0. With negative numbers every window can be below 0.`, hints: note({ 2: `best: ${best}` }) }))
   for (let r = k; r < n; r++) {
     const l = r - k + 1
     const next = window + a[r] - a[r - k]
@@ -99,14 +105,16 @@ export function buildFixed(a: number[], k: number): SWModel {
       line: 4, l, r, hot: r, bar: bar(), best: [bestAt, bestAt + k - 1], tiles: tiles(), decision: true, answer: better ? 'new' : 'keep',
       prompt: `Predict: will the new sum ${window} beat the best, ${best}?`,
       msg: `Slide right: a[${r}] = ${a[r]} enters and a[${r - k}] = ${a[r - k]} leaves, so the sum goes ${prev} ${a[r] - a[r - k] >= 0 ? '+' : '-'} ${Math.abs(a[r] - a[r - k])} = ${window}. Two numbers touched, not ${k}.`,
+      hints: note({ 3: `r: ${r}`, 4: `window: ${window}` }, true),
     }))
     if (better) { best = window; bestAt = l }
     steps.push(mk({
       line: 5, l, r, bar: bar(), best: [bestAt, bestAt + k - 1], tiles: tiles(),
       msg: better ? `${window} beats the old best, so best = ${best} (window a[${l}..${r}]).` : `${window} does not beat ${best}, so the best window stays a[${bestAt}..${bestAt + k - 1}].`,
+      hints: note({ 5: `best: ${best}` }),
     }))
   }
-  steps.push(mk({ line: 6, l: bestAt, r: bestAt + k - 1, best: [bestAt, bestAt + k - 1], done: true, tiles: tiles(), msg: `Every window has been seen once. The maximum sum is ${best}, from a[${bestAt}..${bestAt + k - 1}].` }))
+  steps.push(mk({ line: 6, l: bestAt, r: bestAt + k - 1, best: [bestAt, bestAt + k - 1], done: true, tiles: tiles(), msg: `Every window has been seen once. The maximum sum is ${best}, from a[${bestAt}..${bestAt + k - 1}].`, hints: note({ 6: `return: ${best}` }, true) }))
   const expected = bruteMaxWindow(a, k)
   return {
     vals: a.map(String), countsTitle: '', stripLabel: 'Array with the sliding window marked',
@@ -125,6 +133,18 @@ export function buildFixed(a: number[], k: number): SWModel {
       note: 'Checked against re-adding all k numbers of every window from scratch.',
     },
     options: [{ k: 'new', label: 'New best' }, { k: 'keep', label: 'Keep best' }],
+    // With k = n there is nothing to slide, so the only round is the setup: sum the window, then seed best.
+    rounds: (n > k
+      ? {
+        labels: ['SLIDE', 'COMPARE'],
+        todo: ['', 'Compare the new sum with the best.'],
+        phase: (s) => (s.line === 4 ? 0 : s.line === 5 ? 1 : undefined),
+      }
+      : {
+        labels: ['SUM', 'BEST'],
+        todo: ['', 'Start best at this first sum.'],
+        phase: (s) => (s.line === 1 ? 0 : s.line === 2 ? 1 : undefined),
+      }) satisfies RoundSpec<SWStep>,
     code: [
       'def max_window_sum(a, k):',
       '    window = sum(a[:k])',
@@ -172,39 +192,43 @@ export function buildUnique(s: string): SWModel {
     { label: 'BEST LENGTH', value: String(bestLen) },
     { label: 'LEFT STEPS', value: String(shrinks) },
   ]
+  const note = hintTracker()
+  let shrunk = false
   const bestRange = (): [number, number] | null => (bestLen ? [bestAt, bestAt + bestLen - 1] : null)
   const push = (o: Omit<Fields, 'tiles' | 'bar'> & Partial<SWStep>) =>
     steps.push(mk({ bar: 'no repeats', best: bestRange(), tiles: tiles(o.l, o.r), ...o }))
 
-  push({ line: 2, l: 0, r: -1, counts: [], msg: 'Start with an empty window and an empty count table. The window will always be the longest stretch ending at r with no repeated letter.' })
+  push({ line: 2, l: 0, r: -1, counts: [], msg: 'Start with an empty window and an empty count table. The window will always be the longest stretch ending at r with no repeated letter.', hints: note({ 1: 'count: {}', 2: 'l: 0, best: 0' }) })
   for (let r = 0; r < s.length; r++) {
     const ch = s[r]
     count.set(ch, (count.get(ch) ?? 0) + 1)
     const dup = count.get(ch)! > 1
-    push({ line: 4, l, r, hot: r, counts: table(ch, dup ? 'miss' : 'new'), msg: `r moves to index ${r}: add '${ch}', so count['${ch}'] = ${count.get(ch)}.` })
+    shrunk = false
+    push({ line: 4, l, r, hot: r, counts: table(ch, dup ? 'miss' : 'new'), ph: 0, hints: note({ 3: `r: ${r}, ch: '${ch}'`, 4: `count['${ch}']: ${count.get(ch)}` }, true), msg: `r moves to index ${r}: add '${ch}', so count['${ch}'] = ${count.get(ch)}.` })
     push({
-      line: 5, l, r, hot: dup ? r : -1, counts: table(ch, dup ? 'miss' : 'hit'), decision: true, answer: dup ? 'shrink' : 'ok',
+      line: 5, l, r, hot: dup ? r : -1, ph: 1, hints: note({ 5: `count['${ch}'] > 1: ${dup ? 'True' : 'False'}` }), counts: table(ch, dup ? 'miss' : 'hit'), decision: true, answer: dup ? 'shrink' : 'ok',
       prompt: `Predict: count['${ch}'] is ${count.get(ch)}. Is the window still valid?`,
       msg: dup
         ? `count['${ch}'] is 2, so the window now holds '${ch}' twice and is invalid. Move l right until one '${ch}' is gone.`
         : `count['${ch}'] is 1, so no letter repeats and the window is valid. No shrinking needed.`,
     })
     while (count.get(ch)! > 1) {
+      shrunk = true
       const out = s[l]
       count.set(out, count.get(out)! - 1)
-      push({ line: 6, l, r, hot: l, counts: table(out, count.get(out) ? 'hot' : 'evicted'), msg: `Remove s[${l}] = '${out}' from the counts: count['${out}'] drops to ${count.get(out)}.` })
+      push({ line: 6, l, r, hot: l, counts: table(out, count.get(out) ? 'hot' : 'evicted'), hints: note({ 6: `count['${out}']: ${count.get(out)}`, 7: undefined }), msg: `Remove s[${l}] = '${out}' from the counts: count['${out}'] drops to ${count.get(out)}.` })
       if (!count.get(out)) count.delete(out)
       l++
       shrinks++
       const again = count.get(ch)! > 1
-      push({ line: 7, l, r, counts: table(ch, again ? 'miss' : 'hit'), msg: `l moves to ${l}. ${again ? `count['${ch}'] is still 2, so shrink again.` : `count['${ch}'] is back to 1, so the window is valid again.`}` })
+      push({ line: 7, l, r, counts: table(ch, again ? 'miss' : 'hit'), hints: note({ 5: `count['${ch}'] > 1: ${again ? 'True' : 'False'}`, 7: `l: ${l}` }), msg: `l moves to ${l}. ${again ? `count['${ch}'] is still 2, so shrink again.` : `count['${ch}'] is back to 1, so the window is valid again.`}` })
     }
     const len = r - l + 1
     const better = len > bestLen
     if (better) { bestLen = len; bestAt = l }
-    push({ line: 8, l, r, counts: table(), msg: better ? `Window length ${r} - ${l} + 1 = ${len} beats the old best, so best = ${len}.` : `Window length ${len} does not beat the best, ${bestLen}.` })
+    push({ line: 8, l, r, counts: table(), ph: shrunk ? undefined : 2, hints: note({ 8: `best: ${bestLen}` }), msg: better ? `Window length ${r} - ${l} + 1 = ${len} beats the old best, so best = ${len}.` : `Window length ${len} does not beat the best, ${bestLen}.` })
   }
-  push({ line: 9, l: bestAt, r: bestAt + bestLen - 1, done: true, counts: table(), msg: `The scan is finished and every letter entered and left at most once. Return ${bestLen}${bestLen ? `, the length of "${s.slice(bestAt, bestAt + bestLen)}"` : ''}.` })
+  push({ line: 9, l: bestAt, r: bestAt + bestLen - 1, done: true, counts: table(), hints: note({ 9: `return: ${bestLen}` }, true), msg: `The scan is finished and every letter entered and left at most once. Return ${bestLen}${bestLen ? `, the length of "${s.slice(bestAt, bestAt + bestLen)}"` : ''}.` })
   const expected = bruteLongestUnique(s)
   return {
     vals: [...s], countsTitle: 'count in window', stripLabel: 'String with the sliding window marked',
@@ -223,6 +247,11 @@ export function buildUnique(s: string): SWModel {
       note: 'Checked against testing every substring for repeats with a set.',
     },
     options: [{ k: 'shrink', label: 'Invalid: shrink' }, { k: 'ok', label: 'Valid: keep going' }],
+    rounds: {
+      labels: ['ADD', 'CHECK', 'SCORE'],
+      todo: ['', 'Is any letter counted twice?', 'Compare the window length with the best.'],
+      phase: phaseOf,
+    } satisfies RoundSpec<SWStep>,
     code: [
       'def longest_unique(s):',
       '    count = {}',
@@ -283,33 +312,38 @@ export function buildMinWindow(s: string, t: string): SWModel {
     { label: 'WINDOW LENGTH', value: String(Math.max(0, to - from + 1)) },
     { label: 'BEST LENGTH', value: bestLen === Infinity ? 'none' : String(bestLen) },
   ]
+  const note = hintTracker([1])
+  const gone = { 10: undefined, 11: undefined, 12: undefined, 13: undefined, 14: undefined, 15: undefined, 16: undefined }
+  const short = (xs: string[]) => (xs.length > 4 ? [...xs.slice(0, 4), '...'] : xs).join(', ')
   const push = (o: Omit<Fields, 'tiles' | 'bar'> & Partial<SWStep>) =>
     steps.push(mk({
       bar: have === total ? 'covers t' : 'missing letters', counts: table(), tiles: tiles(o.l, o.r),
       best: bestLen === Infinity ? null : [bestAt, bestAt + bestLen - 1], ...o,
     }))
 
-  push({ line: 3, l: 0, r: -1, msg: `Need ${[...need].map(([c, n]) => `${n} x '${c}'`).join(', ')}. The table shows window count / needed count, and have counts the letters whose need is fully met (0 of ${total}).` })
+  push({ line: 3, l: 0, r: -1, msg: `Need ${[...need].map(([c, n]) => `${n} x '${c}'`).join(', ')}. The table shows window count / needed count, and have counts the letters whose need is fully met (0 of ${total}).`, hints: note({ 1: `need: {${short([...need].map(([c, n]) => `${c}: ${n}`))}}`, 2: 'window: {}', 3: `have: 0, total: ${total}`, 4: 'best: "", l: 0' }) })
   for (let r = 0; r < s.length; r++) {
     const ch = s[r]
     win.set(ch, (win.get(ch) ?? 0) + 1)
     const needed = need.has(ch)
     const covers = needed && win.get(ch) === need.get(ch)
     push({
-      line: 6, l, r, hot: r, counts: table(needed ? ch : undefined),
+      line: 6, l, r, hot: r, counts: table(needed ? ch : undefined), ph: 0,
+      hints: note({ 5: `r: ${r}, ch: '${ch}'`, 6: `window['${ch}']: ${win.get(ch)}` }, true),
       msg: needed
         ? `r moves to ${r}: add '${ch}', so the window holds ${win.get(ch)} of the ${need.get(ch)} needed.`
         : `r moves to ${r}: add '${ch}'. It is not in t, so it rides along without helping.`,
     })
     if (covers) {
       have++
-      push({ line: 8, l, r, hot: r, counts: table(ch), msg: `'${ch}' just reached its needed count, so have goes up to ${have} of ${total}.` })
+      push({ line: 8, l, r, hot: r, counts: table(ch), ph: 1, hints: note({ 7: 'ch needed and fully met: True', 8: `have: ${have}` }), msg: `'${ch}' just reached its needed count, so have goes up to ${have} of ${total}.` })
     }
     while (have === total) {
       const len = r - l + 1
       const better = len < bestLen
       push({
-        line: better ? 11 : 10, l, r, decision: true, answer: better ? 'better' : 'longer',
+        line: better ? 11 : 10, l, r, decision: true,
+        hints: note({ 9: 'have == total: True', ...gone, 10: `r - l + 1: ${len}, shorter: ${better ? 'True' : 'False'}`, ...(better ? { 11: `best: "${s.slice(l, r + 1)}"` } : {}) }), answer: better ? 'better' : 'longer',
         prompt: `Predict: the window has length ${len} and the best is ${bestLen === Infinity ? 'none yet' : bestLen}. Is it a new best?`,
         msg: better ? `Every needed letter is covered by "${s.slice(l, r + 1)}". Length ${len} is the shortest so far, so record it.` : `The window "${s.slice(l, r + 1)}" is valid, but length ${len} is not shorter than ${bestLen}.`,
         ...(better ? { best: [l, r] as [number, number] } : {}),
@@ -317,18 +351,19 @@ export function buildMinWindow(s: string, t: string): SWModel {
       if (better) { bestLen = len; bestAt = l }
       const out = s[l]
       win.set(out, win.get(out)! - 1)
-      push({ line: 13, l, r, hot: l, counts: table(need.has(out) ? out : undefined), msg: `Try shrinking: remove s[${l}] = '${out}' from the window${need.has(out) ? `, leaving ${win.get(out)} of ${need.get(out)} needed` : ', which was not needed'}.` })
+      push({ line: 13, l, r, hot: l, counts: table(need.has(out) ? out : undefined), hints: note({ 12: `c: '${out}'`, 13: `window['${out}']: ${win.get(out)}` }), msg: `Try shrinking: remove s[${l}] = '${out}' from the window${need.has(out) ? `, leaving ${win.get(out)} of ${need.get(out)} needed` : ', which was not needed'}.` })
       const lost = need.has(out) && win.get(out)! < need.get(out)!
       if (lost) {
         have--
-        push({ line: 15, l, r, hot: l, counts: table(out), msg: `'${out}' fell below its needed count, so have drops to ${have} and the window is no longer valid.` })
+        push({ line: 15, l, r, hot: l, counts: table(out), hints: note({ 14: 'window[c] < need[c]: True', 15: `have: ${have}` }), msg: `'${out}' fell below its needed count, so have drops to ${have} and the window is no longer valid.` })
       }
       l++
-      push({ line: 16, l, r, counts: table(), msg: `l moves to ${l}. ${have === total ? 'The window still covers t, so keep shrinking for a shorter answer.' : 'Coverage is broken, so go back to expanding r.'}` })
+      push({ line: 16, l, r, counts: table(), hints: note({ 14: `window[c] < need[c]: ${lost ? 'True' : 'False'}`, 16: `l: ${l}`, 9: `have == total: ${have === total ? 'True' : 'False'}` }), msg: `l moves to ${l}. ${have === total ? 'The window still covers t, so keep shrinking for a shorter answer.' : 'Coverage is broken, so go back to expanding r.'}` })
     }
   }
   const best = bestLen === Infinity ? '' : s.slice(bestAt, bestAt + bestLen)
   push({
+    hints: note({ 17: `return: "${best}"` }, true),
     line: 17, ...(best ? { l: bestAt, r: bestAt + bestLen - 1 } : { l: 0, r: -1 }), done: best !== '', bar: '',
     msg: best ? `r has reached the end. The shortest window covering t is "${best}", length ${best.length}.` : `r has reached the end and coverage was never complete, so no window works. Return an empty string.`,
   })
@@ -350,6 +385,11 @@ export function buildMinWindow(s: string, t: string): SWModel {
       note: 'Checked against trying every substring, shortest first, and counting letters directly.',
     },
     options: [{ k: 'better', label: 'New best' }, { k: 'longer', label: 'Not shorter' }],
+    rounds: {
+      labels: ['ADD', 'COVER'],
+      todo: ['', 'Is this letter now fully covered?'],
+      phase: phaseOf,
+    } satisfies RoundSpec<SWStep>,
     code: [
       'def min_window(s, t):',
       '    need = Counter(t)',
