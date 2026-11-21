@@ -1,5 +1,8 @@
 /* Stepwise: shared styles. Tokens first, then layout, then components. */
 :root {
+  --ptr-h: 20px;
+  --track: color-mix(in srgb, var(--ink) 16%, var(--bg));
+  --shadow-off: 8px;
   --bg: #F7F5EF;
   --surface: #FFFFFF;
   --ink: #14161A;
@@ -50,8 +53,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .h-xl { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.04; }
 .h-lg { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.05; }
 .h-lesson { font-size: clamp(2rem, 3.6vw, 2.5rem); line-height: 1.1; }
-.h-lesson { display: flex; flex-direction: column; gap: 8px; }
-.lesson-sub { font-family: var(--font-body); font-size: 18px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--ink-2); }
+.lesson-sub { display: block; margin-top: 8px; font-family: var(--font-body); font-size: 18px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--ink-2); }
 .h-section { font-family: var(--font-head); font-weight: 700; font-size: 40px; line-height: 1.1; letter-spacing: -0.015em; }
 @media (max-width: 600px) { .h-section { font-size: 30px; } }
 .lead { font-size: 19px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
@@ -108,8 +110,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (max-width: 600px) { .hero { padding-top: 48px; padding-bottom: 56px; gap: 40px; } }
 
 /* Windowed card with offset shadow */
-.panel { background: var(--surface); border: var(--bd); border-radius: 4px; box-shadow: 8px 8px 0 var(--ink); }
-.player-row > .panel { box-shadow: 4px 4px 0 var(--ink); }
+.panel { background: var(--surface); border: var(--bd); border-radius: 4px; box-shadow: var(--shadow-off) var(--shadow-off) 0 var(--ink); }
+.player-row > .panel { --shadow-off: 4px; }
 .panel-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 12px 16px; border-bottom: var(--bd); font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
 .panel-body { padding: 28px 20px 20px; display: flex; flex-direction: column; gap: 20px; }
 .card { background: var(--surface); border: var(--bd); border-radius: 4px; }
@@ -121,7 +123,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .cell--soft { border-color: var(--blue); background: var(--blue-soft); }
 .cell--ans { border-color: var(--blue); background: var(--blue); color: #fff; }
 .cell--ghost { border-color: transparent; background: transparent; }
-.ptr { text-align: center; min-height: 20px; white-space: nowrap; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--blue); }
+.ptr { text-align: center; min-height: var(--ptr-h); white-space: nowrap; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--blue); }
 .ptr--hot { color: var(--orange); }
 .cols { display: flex; gap: 4px; }
 .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -250,8 +252,8 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .segs { display: flex; align-items: center; }
 .seg { min-height: 44px; padding: 0 16px; border: var(--bd); border-radius: 4px; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-weight: 500; font-size: 14px; cursor: pointer; }
 .seg--head { padding: 0 18px; font-family: var(--font-body); font-weight: 600; font-size: 16px; }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .seg--head[aria-pressed="true"] { background: var(--blue); color: #fff; }
-.seg[aria-pressed="true"]:not(.seg--head) { background: var(--ink); color: var(--bg); }
 .segs .seg { border-radius: 0; }
 .segs .seg:first-child { border-radius: 4px 0 0 4px; }
 .segs .seg:last-child { border-radius: 0 4px 4px 0; }
@@ -488,7 +490,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .round-label { flex: 0 0 84px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
 .round-text { font-size: 16px; line-height: 1.5; color: var(--ink); }
 
-.scrub-track { flex: 1 1 auto; height: 10px; background: color-mix(in srgb, var(--ink) 16%, var(--bg)); border-radius: 4px; overflow: hidden; }
+.scrub-track { flex: 1 1 auto; height: 10px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .scrub-track > div { height: 100%; background: var(--blue); border-radius: 4px; }
 
 .details { border: var(--bd-soft); border-radius: 4px; }

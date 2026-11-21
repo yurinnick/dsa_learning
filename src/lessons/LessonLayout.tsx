@@ -23,18 +23,18 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
         </nav>
         <div className="lesson-cols">
           <nav className="side" aria-label={`Other topics in ${part.title}`}>
-          <details key={category.slug}>
-            <summary>Other topics in {part.title}</summary>
-            <ul>
-              {siblings.map((c) => (
-                <li key={c.slug}>
-                  <Link to={topicPath(c)} aria-current={c === category ? 'page' : undefined}>
-                    <span>{pad(c.n)}</span><span>{c.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
+            <details key={category.slug}>
+              <summary>Other topics in {part.title}</summary>
+              <ul>
+                {siblings.map((c) => (
+                  <li key={c.slug}>
+                    <Link to={topicPath(c)} aria-current={c === category ? 'page' : undefined}>
+                      <span>{pad(c.n)}</span><span>{c.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </nav>
           <main className="lesson-main">
             <div className="lesson-intro">
