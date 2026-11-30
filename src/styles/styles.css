@@ -91,6 +91,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn--dark { background: var(--ink); color: var(--bg); }
 .btn--dark:hover { color: var(--bg); }
 .btn--blue { background: var(--blue); border-color: var(--blue); color: #fff; min-width: 84px; }
+.btn--blue:hover { color: #fff; }
 .btn--ghost { background: transparent; border-color: var(--line); }
 .btn--light { background: var(--bg); color: var(--ink); border-color: var(--bg); }
 

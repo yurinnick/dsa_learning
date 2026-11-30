@@ -8,7 +8,7 @@ export function TraceControls({ p }: { p: TracePlayer }) {
   return (
     <div className="controls">
       <div className="row row--tight">
-        <button type="button" className="btn" onClick={p.prev} disabled={p.atStart} aria-label="Previous step">&larr; Back</button>
+        <button type="button" className="btn" onClick={p.prev} disabled={p.atStart}>&larr; Back</button>
         <button type="button" className="btn btn--blue btn--next" onClick={p.next} disabled={p.pending}>{nextLabel}</button>
       </div>
       <div className="scrub">
