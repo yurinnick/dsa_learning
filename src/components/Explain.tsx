@@ -51,14 +51,18 @@ export function Explainer({ explainer: e }: { explainer: LessonExplainer }) {
 
       <section aria-label="A tiny example by hand" className="explain">
         <Head eyebrow="2 · A TINY EXAMPLE, BY HAND" title={e.example.title}>{rich(e.example.intro)}</Head>
-        <div className="hand-scroll">
+        <div className="hand-scroll" tabIndex={0} role="region" aria-label={`${e.example.title} (scrollable)`}>
           <div className="hand-table" role="table" aria-label={e.example.title} style={{ '--cols': cols } as React.CSSProperties}>
-            {e.example.columns.map((c) => <div key={c} className="hand-th" role="columnheader">{c}</div>)}
-            {e.example.rows.flatMap((row, r) =>
-              row.map((cell, c) => (
-                <div key={`${r}-${c}`} role="cell" className={r === e.example.rows.length - 1 ? 'hand-done' : undefined}>{rich(cell)}</div>
-              )),
-            )}
+            <div className="hand-row" role="row">
+              {e.example.columns.map((c) => <div key={c} className="hand-th" role="columnheader">{c}</div>)}
+            </div>
+            {e.example.rows.map((row, r) => (
+              <div key={r} className="hand-row" role="row">
+                {row.map((cell, c) => (
+                  <div key={c} role="cell" className={r === e.example.rows.length - 1 ? 'hand-done' : undefined}>{rich(cell)}</div>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
         <p>{rich(e.example.outro)}</p>
