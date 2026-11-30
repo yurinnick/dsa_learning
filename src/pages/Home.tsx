@@ -159,7 +159,7 @@ function Kits() {
           <div className="kit-text"><h3>Timeline</h3><p>Interval bars with a sweep line and a live counter.</p><p className="small">Merge intervals, meeting rooms, greedy scheduling</p></div>
         </article>
       </div>
-      <p className="body-lg" style={{ fontSize: 15 }}>Tree and graph pictures come next, with a grid for matrix problems.</p>
+      <p className="body-lg" style={{ fontSize: 15 }}>The same engine also draws trees, graphs, grids and bit rows.</p>
     </section>
   )
 }
@@ -185,7 +185,7 @@ export function Home() {
       <section id="curriculum" className="wrap curriculum">
         <div className="section-head">
           <h2 className="h-section">From arrays to dynamic programming</h2>
-          <p className="body-lg">33 topics in six parts, from arrays to game theory. Every topic has notes, a reference template and a LeetCode list. Interactive lessons are being added part by part.</p>
+          <p className="body-lg">33 topics in six parts, from arrays to game theory. Every topic has a step-through lesson, a reference template and a LeetCode list.</p>
         </div>
         {parts.map((part, i) => <PartBlock key={part.id} part={part} index={i} />)}
       </section>
@@ -231,7 +231,7 @@ export function Home() {
         <div className="wrap">
           <div className="cta-copy">
             <h2 className="h-section">Pick a topic, press Next, watch the pointers move.</h2>
-            <p>Interactive lessons are being added part by part. Binary Search and Graph Traversal are ready now.</p>
+            <p>All 33 topics have a step-through lesson. Start with Binary Search, or pick any topic above.</p>
           </div>
           <Link to="/topics/binary-search" className="btn btn--lg btn--light">Open the lesson</Link>
         </div>
