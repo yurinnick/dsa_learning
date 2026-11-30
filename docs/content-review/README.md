@@ -17,17 +17,31 @@ One file per lesson: `docs/content-review/<slug>.md`, using the template at the 
 | Code panel (Python shown on screen) | `model.ts` (`code`) |
 | What the learner sees | https://dsa.yurinnick.dev/topics/<slug> |
 
+### What the learner actually sees (decides severity)
+
+On every lesson (all 33 have an explainer) the page shows: the title and subtitle, the **complexity chips** (from curriculum `complexity`), the explainer, the trace player (variants, presets, problem line, legend, stats, step messages), the code panel, "Where people slip" and the lesson's `why` copy, the binary-search growth chart, and the LeetCode table (title, difficulty, "How the concept applies").
+The curriculum fields `when`, `core`, `template` and `visualization` are **not displayed** on lessons with an explainer. They still define the scope contract and should be correct, but a defect that only lives there is recorded as **Data hygiene** (Minor), unless it contradicts something the learner sees.
+
+### Claims to verify (every one of these is a claim)
+Explainer fields (idea, analogy, how, when, limits, extra, example, watch), `copy.tsx` (why, pitfalls), curriculum `complexity` (displayed), curriculum `when`, `core`, `template`, `visualization` (hygiene), variant labels and preset names, the legend, step messages, code-panel comments, LeetCode row notes.
+
 LeetCode identity (number, official title, slug, difficulty, premium flag) is already verified for every row against `docs/content-review/lc-snapshot.json` (see `scripts/check-leetcode.mjs`). Reviewers judge **fit**, not identity.
 
 ## The five checks
 
-Every finding has a severity: **Blocker** (factually wrong; wrong LeetCode problem for the topic; the example contradicts the algorithm), **Major** (title/content mismatch; example from another topic; misleading claim; missing precondition), **Minor** (wording, ordering, clarity, small omission).
+Every finding has one severity, one **primary check** (where the fix belongs) and optionally "also affects". Counts in the summary table use the primary check only.
+
+- **Blocker:** a false statement a learner will believe; the wrong LeetCode problem for the topic; the example contradicts the algorithm. Example: a by-hand row that the algorithm does not produce.
+- **Major:** a true-but-overstated or misleading claim that leads a learner to a wrong conclusion about when or why the technique works (for example "only works if sorted" while the same table binary-searches unsorted data); a missing precondition that leads to wrong use; a concept named in the displayed title or subtitle that is not taught; a how-step with no matching code-panel line so the result cannot be reproduced; displayed text that contradicts the code panel or visualization.
+- **Minor:** imprecise wording, a term used but not defined, a missing import in the code panel, row order, a thin LeetCode note, an untaught item that only appears in an undisplayed field or in the complexity chip (the claim is true, just not taught).
+- **Info:** a note or confirmation that needs no change.
+- **Data hygiene:** a defect only in a field the learner never sees (for example a truncated `template`). Counted as Minor.
 
 1. **C1 Correct.** Split each text block (idea, analogy, how, when, limits, extra, why, pitfalls, watch, complexity chips, code panel comments) into atomic claims. Verify each claim. Classify it: mechanism or invariant, precondition, cost (time/space with the right variable), terminology, example arithmetic, analogy mapping.
 2. **C2 Matches the title.** Take the title and subtitle (the words in parentheses), plus `when` and `core` from curriculum.ts, as the scope contract. Make a coverage table: every concept the title names is either taught or explicitly scoped out in the lesson.
-3. **C3 Example matches the topic.** For the by-hand table: recompute every row with the lesson's own algorithm (run code, do not eyeball). The last row must be the answer and agree with the model for the same input. Also check: the table needs this technique (not another one), the variant labels and preset names refer to problems of this topic, and the words in `watch.notice` exist in the model legend.
+3. **C3 Example matches the topic.** For the by-hand table: recompute every row with the lesson's own algorithm (run code, do not eyeball). The last row must be the answer for that input. The by-hand example may use a different input from the presets; if it does, say so, and recompute independently. If it shares a preset, also compare with the model. Also check: the table needs this technique (not another one), the variant labels and preset names refer to problems of this topic, and the words in `watch.notice` exist in the model legend.
 4. **C4 LeetCode fit.** For each row: is the intended or standard solution this topic's technique (not merely tagged with it)? Is "How the concept applies" true and specific? Does the list rise from easy to hard and cover the topic's variants? Any duplicates within the topic? Is a problem listed in 2+ topics justified here? Premium rows marked? Also check every `LC <n>` or `LeetCode <n>` that appears in the lesson's text or variant labels.
-5. **C5 Idea and how it works make sense for the title.** Consistency matrix: idea is a claim and defines new terms; the numbered how-steps reproduce the algorithm (run them on the by-hand example and confirm the same rows); the steps map to code-panel lines in order; each analogy element maps to exactly one concept element (list anything that does not map); when, limits, idea, how, why and pitfalls do not contradict each other and use terms the same way; a newcomer could predict the first two example rows after reading idea, analogy and how.
+5. **C5 Idea and how it works make sense for the title.** Consistency matrix: idea is a claim and defines new terms; the numbered how-steps reproduce the algorithm (run them on the by-hand example and confirm the same rows); the steps map to code-panel lines in order, **per variant and per code panel** (one lesson can mix conventions, such as `lo <= hi` and `lo < hi`); every feature the lesson text or brief mentions (toggles, variants, counters) really exists in the UI, and its absence is a finding; each analogy element maps to exactly one concept element (list anything that does not map); when, limits, idea, how, why and pitfalls do not contradict each other and use terms the same way; a newcomer could predict the first two example rows after reading idea, analogy and how.
 
 ## Evidence rules (what makes a verdict valid)
 
@@ -35,6 +49,9 @@ Every finding has a severity: **Blocker** (factually wrong; wrong LeetCode probl
 - A source is one of: code you ran (paste the command and output), a page you fetched (URL plus the quoted sentence or formula), or the Bullinaria PDF (chapter, section, page, quote). A claim being plausible, or agreeing with the lesson, is not a source.
 - Prefer two independent sources for cost claims and for anything surprising.
 - If you cannot find a source, mark the claim **Unverified** and say what you tried. Do not guess.
+- For C4 (LeetCode fit) a source is the problem statement and `topicTags` from LeetCode's GraphQL (see `scripts/check-leetcode.mjs`) plus the standard solution you can state and, where cheap, run. Editorials are not required. Premium statements are not available: rate fit from the title and tags and mark it **Unverified**.
+- Run each code panel **exactly as shown, in a fresh interpreter** before adding imports or wrappers. `scripts/check-code-panels.py` has already listed undefined names per panel (`docs/content-review/tier0-code-panels.md`); triage those hits: a missing import is a Minor, a name that a how-step relies on but the panel never sets is a Major.
+- In the trace model, `step.line` is a 0-based index into `model.code`; blank lines are empty strings.
 - Do not paste long passages from copyrighted books; quote one sentence at most and give the section.
 
 ## Sources
@@ -58,15 +75,20 @@ Every finding has a severity: **Blocker** (factually wrong; wrong LeetCode probl
 | all lessons | Ch 5 Efficiency and Complexity (p25-30) for every cost statement; Appendix A formulae. |
 | everything else | Not covered by the PDF: use external sources. |
 
-**External sources (fetch and cite; every URL you cite must have loaded successfully):**
-- cp-algorithms.com (for example `https://cp-algorithms.com/string/prefix-function.html`, `.../string/z-function.html`, `.../string/manacher.html`, `.../data_structures/disjoint_set_union.html`, `.../data_structures/fenwick.html`, `.../data_structures/segment_tree.html`, `.../graph/dijkstra.html`, `.../graph/bellman_ford.html`, `.../graph/01_bfs.html`, `.../graph/topological-sort.html`, `.../graph/bridge-searching.html`, `.../graph/strongly-connected-components.html`, `.../graph/euler_path.html`, `.../game_theory/sprague-grundy-nim.html`; use the site search or its index for others)
-- Princeton *Algorithms*, 4th ed. companion site: https://algs4.cs.princeton.edu/
-- MIT OCW 6.006: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
-- USACO Guide: https://usaco.guide/
-- Wikipedia articles for definitions and complexity tables (cross-check with a second source)
-- Python documentation for any library behaviour: https://docs.python.org/3/
-- LeetCode problem statements and official editorials where available (the problem pages return 403 to scripts; LeetCode's GraphQL endpoint works for statements, see `scripts/check-leetcode.mjs`; discuss and editorial pages may not load)
-- CLRS: cite section numbers only (not freely readable)
+**Running the lesson's real model (one-line recipe):** write a throwaway `src/__scratch.test.ts` that imports `getLesson` or `allLessons` from `./lessons/registry`, calls `variant.build(presetIndex, custom)` (it returns `steps`, `code`, `legend`, `problem`, `stats`, `verify`) and prints what you need, run `npx vitest run src/__scratch.test.ts`, then delete the file. `src/lessons/dumpCodePanels.test.ts` is a worked example.
+
+**PDF page numbers:** `pdftotext -layout` puts a form feed (`\f`) at each page break. The printed page number equals the number of form feeds before the line, plus one; confirm with the number printed at the bottom of that page. To rebuild the text: `curl -sSL -o dsa.pdf https://johnbullinaria.github.io/DSA/dsa.pdf && pdftotext -layout dsa.pdf dsa.txt` (the notes are copyrighted, so only the recipe is committed, not the text).
+
+**External sources (fetch and cite; every URL you cite must have loaded successfully, and a URL that loaded but supports no claim goes under "Fetched, not cited"):**
+Verified to load (HTTP 200):
+- cp-algorithms: `https://cp-algorithms.com/` + `data_structures/disjoint_set_union.html`, `data_structures/fenwick.html`, `data_structures/segment_tree.html`, `data_structures/sparse-table.html`, `data_structures/stack_queue_modification.html`, `dynamic_programming/knapsack.html`, `dynamic_programming/longest_increasing_subsequence.html`, `graph/dijkstra.html`, `graph/bellman_ford.html`, `graph/01_bfs.html`, `graph/topological-sort.html`, `graph/bridge-searching.html`, `graph/strongly-connected-components.html`, `graph/euler_path.html`, `graph/mst_kruskal.html`, `graph/mst_prim.html`, `string/prefix-function.html`, `string/z-function.html`, `string/manacher.html`, `string/rabin-karp.html`, `game_theory/sprague-grundy-nim.html`, `algebra/binary-exp.html`, `algebra/bit-manipulation.html`, `num_methods/binary_search.html`, `others/josephus_problem.html`
+- Princeton *Algorithms* companion pages: `https://algs4.cs.princeton.edu/` + `11model/`, `15uf/`, `42digraph/`, `43mst/`, `44sp/`, `52trie/`, `53substring/`
+- USACO Guide: `https://usaco.guide/` + `silver/binary-search`, `silver/prefix-sums`, `silver/greedy`, `silver/sorting-custom`, `gold/intro-dp`, `gold/paths-grids`, `gold/knapsack`, `gold/dp-bitmasks`, `gold/dsu`, `gold/mst`, `gold/shortest-paths`
+- Python docs: `https://docs.python.org/3/library/` + `bisect.html`, `heapq.html`, `collections.html`
+- Wikipedia articles (definitions and complexity tables; cross-check with a second source)
+- LeetCode statements and `topicTags` through GraphQL (the problem pages return 403 to scripts)
+
+Do **not** use: MIT OCW 6.006 pages (video wrappers with no text), CLRS (not fetchable; section numbers only), and these URLs that returned 404: `usaco.guide/gold/dp-grid`, `.../gold/topo-sort`, `.../gold/segtree`, `.../gold/point-update-range-sum`, `.../gold/string-hashing`, Wikipedia `Maximal_square`.
 
 Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -c` with `html.parser`, or `sed 's/<[^>]*>//g'`). If a site blocks you, say so and try another source.
 
@@ -75,7 +97,7 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 ```markdown
 # <slug>: <title>
 
-Reviewed: <date> · Commit: <git rev-parse --short HEAD> · Sources used: <list with URLs / PDF pages>
+Reviewed: <date> · Commit: <git rev-parse --short HEAD> · Sources used (cited): <list with URLs / PDF pages> · Fetched, not cited: <list>
 
 ## Scope contract
 Concepts the title and subtitle name: <list>. Taught: <list>. Missing or only touched: <list>.
@@ -89,16 +111,26 @@ Concepts the title and subtitle name: <list>. Taught: <list>. Missing or only to
 | C4 LeetCode fit | ... |
 | C5 Idea and how make sense | ... |
 
-Status rule: **fail** if any Blocker or Major; **warn** if only Minors or Unverified claims; **pass** otherwise.
+Status rule: **fail** if any Blocker or Major; **warn** if only Minors or Unverified claims; **pass** otherwise. For C2 use **partial** when every concept the title names is present but one is thin (Minor), and **fail** only when a named concept is absent or contradicted.
 
 ## Findings
-### F1 (C1, Major) <one-line claim>
+### F1 (primary C1, also C5; Major) <one-line claim>
 - Where: `explain.ts` field `how.steps[2]`
 - Lesson says: "<quote>"
 - Problem: <what is wrong or unsupported>
 - Evidence: <source: URL + quote, PDF p.N + quote, or command + output>
 - Proposed fix: <exact replacement wording or change>
 - Status: open
+
+## Verified OK
+| Claim (quote) | Source or command | Result |
+|---|---|---|
+
+## Features checked
+<every toggle, variant, counter or feature the lesson text promises, and whether it exists>
+
+## Data hygiene (fields the learner does not see)
+<defects in curriculum when/core/template/visualization>
 
 ## C3 by-hand table recomputation
 <the code or commands you ran and the recomputed table next to the lesson's table; list any row that differs>
