@@ -1,5 +1,6 @@
 // Looks up every LeetCode problem referenced by the curriculum and the Patterns page and writes a snapshot
-// (docs/content-review/lc-snapshot.json). Tests compare the data files against the snapshot offline.
+// (docs/content-review/lc-snapshot.json, including LeetCode's own topic tags, which reviewers use to judge fit).
+// Tests compare the data files against the snapshot offline.
 // Usage: node scripts/check-leetcode.mjs [--delay 350]
 import fs from 'node:fs'
 
@@ -24,10 +25,10 @@ for (const [i, slug] of slugs.entries()) {
   const res = await fetch('https://leetcode.com/graphql', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com', 'User-Agent': 'Mozilla/5.0' },
-    body: JSON.stringify({ query: 'query q($s:String!){question(titleSlug:$s){questionFrontendId title titleSlug difficulty isPaidOnly}}', variables: { s: slug } }),
+    body: JSON.stringify({ query: 'query q($s:String!){question(titleSlug:$s){questionFrontendId title titleSlug difficulty isPaidOnly topicTags{name}}}', variables: { s: slug } }),
   })
   const q = (await res.json())?.data?.question
-  snap[slug] = q ? { no: q.questionFrontendId, title: q.title, difficulty: q.difficulty, paid: q.isPaidOnly } : null
+  snap[slug] = q ? { no: q.questionFrontendId, title: q.title, difficulty: q.difficulty, paid: q.isPaidOnly, tags: (q.topicTags ?? []).map((t) => t.name) } : null
   if ((i + 1) % 50 === 0) console.error(`${i + 1}/${slugs.length}`)
   await sleep(delay)
 }
