@@ -492,10 +492,11 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .rounds { display: flex; flex-direction: column; gap: 6px; }
 .round { display: flex; align-items: baseline; gap: 14px; padding: 12px 16px; border-radius: 2px; border-left: 5px solid var(--line); }
 .round--active { background: var(--orange-soft); border-left-color: var(--orange); }
-.round--todo { opacity: 0.45; }
+.round--todo { border-left-color: var(--dim); background: transparent; }
+.round--todo .round-text { color: var(--muted); }
 .round-mark { flex: 0 0 16px; font-size: 14px; color: var(--muted); }
 .round--done .round-mark { color: var(--blue); }
-.round--active .round-mark { color: var(--orange); }
+.round--active .round-mark { color: var(--orange-dark); }
 .round-label { flex: 0 0 84px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
 .round-text { font-size: 16px; line-height: 1.5; color: var(--ink); }
 
