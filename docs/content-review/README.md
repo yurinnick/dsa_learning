@@ -29,7 +29,7 @@ LeetCode identity (number, official title, slug, difficulty, premium flag) is al
 
 ## The five checks
 
-Every finding has one severity, one **primary check** (where the fix belongs) and optionally "also affects". Counts in the summary table use the primary check only.
+Every finding has one severity, one **primary check** (a contradiction between displayed text and the code panel or visualization is **C5**; a contradiction with an outside fact is **C1**) (where the fix belongs) and optionally "also affects". Counts in the summary table use the primary check only.
 
 - **Blocker:** a false statement a learner will believe; the wrong LeetCode problem for the topic; the example contradicts the algorithm. Example: a by-hand row that the algorithm does not produce.
 - **Major:** a true-but-overstated or misleading claim that leads a learner to a wrong conclusion about when or why the technique works (for example "only works if sorted" while the same table binary-searches unsorted data); a missing precondition that leads to wrong use; a concept named in the displayed title or subtitle that is not taught; a how-step with no matching code-panel line so the result cannot be reproduced; displayed text that contradicts the code panel or visualization.
@@ -38,8 +38,8 @@ Every finding has one severity, one **primary check** (where the fix belongs) an
 - **Data hygiene:** a defect only in a field the learner never sees (for example a truncated `template`). Counted as Minor.
 
 1. **C1 Correct.** Split each text block (idea, analogy, how, when, limits, extra, why, pitfalls, watch, complexity chips, code panel comments) into atomic claims. Verify each claim. Classify it: mechanism or invariant, precondition, cost (time/space with the right variable), terminology, example arithmetic, analogy mapping.
-2. **C2 Matches the title.** Take the title and subtitle (the words in parentheses), plus `when` and `core` from curriculum.ts, as the scope contract. Make a coverage table: every concept the title names is either taught or explicitly scoped out in the lesson.
-3. **C3 Example matches the topic.** For the by-hand table: recompute every row with the lesson's own algorithm (run code, do not eyeball). The last row must be the answer for that input. The by-hand example may use a different input from the presets; if it does, say so, and recompute independently. If it shares a preset, also compare with the model. Also check: the table needs this technique (not another one), the variant labels and preset names refer to problems of this topic, and the words in `watch.notice` exist in the model legend.
+2. **C2 Matches the title.** When the title names two or more techniques, make a per-technique coverage table (definition, build, query or recover, update, cost, analogy, overflow or edge cases). Take the title and subtitle (the words in parentheses), plus `when` and `core` from curriculum.ts, as the scope contract. Make a coverage table: every concept the title names is either taught or explicitly scoped out in the lesson.
+3. **C3 Example matches the topic.** For the by-hand table: recompute every row with the lesson's own algorithm (run code, do not eyeball). The last row must be the answer for that input. The by-hand example may use a different input from the presets; if it does, say so, and recompute independently. If it shares a preset, also compare with the model. Also check: the table needs this technique (not another one), the variant labels and preset names refer to problems of this topic, and the words in `watch.notice` exist in the model legend. **Check every colour or wording claim in `watch.notice`, the legend and step messages against the CSS** (`src/styles/styles.css`, `src/components/visuals/*.css`, `src/styles/lesson-page.css`): a legend label alone will not catch "turns green" when the cell is blue.
 4. **C4 LeetCode fit.** For each row: is the intended or standard solution this topic's technique (not merely tagged with it)? Is "How the concept applies" true and specific? Does the list rise from easy to hard and cover the topic's variants? Any duplicates within the topic? Is a problem listed in 2+ topics justified here? Premium rows marked? Also check every `LC <n>` or `LeetCode <n>` that appears in the lesson's text or variant labels.
 5. **C5 Idea and how it works make sense for the title.** Consistency matrix: idea is a claim and defines new terms; the numbered how-steps reproduce the algorithm (run them on the by-hand example and confirm the same rows); the steps map to code-panel lines in order, **per variant and per code panel** (one lesson can mix conventions, such as `lo <= hi` and `lo < hi`); every feature the lesson text or brief mentions (toggles, variants, counters) really exists in the UI, and its absence is a finding; each analogy element maps to exactly one concept element (list anything that does not map); when, limits, idea, how, why and pitfalls do not contradict each other and use terms the same way; a newcomer could predict the first two example rows after reading idea, analogy and how.
 
@@ -91,6 +91,23 @@ Verified to load (HTTP 200):
 Do **not** use: MIT OCW 6.006 pages (video wrappers with no text), CLRS (not fetchable; section numbers only), and these URLs that returned 404: `usaco.guide/gold/dp-grid`, `.../gold/topo-sort`, `.../gold/segtree`, `.../gold/point-update-range-sum`, `.../gold/string-hashing`, Wikipedia `Maximal_square`.
 
 Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -c` with `html.parser`, or `sed 's/<[^>]*>//g'`). If a site blocks you, say so and try another source.
+
+
+## Rules learned from the first runs
+
+- **Judge per tab.** For lessons with several variants, judge `idea`, `when`, `limits`, `how` and the pitfalls once per variant. A claim such as "only works if the input is sorted" that is true for two tabs and false for the third is the most common Major.
+- **Does the panel match the claimed cost?** If a code panel wraps a "build once, query many" structure in one function, check that the panel's cost matches what the text and stats claim.
+- **Read the real step messages.** Many messages are generated strings (for example `bucketNote`). Dump every step message for every preset to a file and read the hit and miss branches; regex-check any arithmetic they embed against the model state.
+- **Row order and notes (C4):** rows should rise from easy to hard; a Hard before a Medium, or no Easy row, is a Minor.
+- **Unverifiable terms:** Wikipedia has no page for "cyclic sort" ("Cycle sort" is a different algorithm). If no source exists, mark the claim Unverified and test it by brute force instead.
+
+## Tool tips (these cost earlier reviewers time)
+
+- `vitest` hides `console.log` from a passing test when output is piped. Collect results in an array and write them with `fs.writeFileSync` to a file in the scratchpad, then read the file.
+- Run a Python code panel in a fresh namespace you control: `exec(src, ns)` with `ns = {"Counter": Counter, ...}` supplying only imports. `runpy.run_path` followed by adding names to its result does not change the functions' globals.
+- `docs/content-review/lc-snapshot.json` now includes LeetCode's own `tags` for every problem, which is what C4 judges fit against. For a statement, use the GraphQL query with fields `content topicTags{name}` (headers `Content-Type: application/json`, `Referer: https://leetcode.com`, a normal `User-Agent`); premium statements return no content.
+- Extra verified sources: `https://usaco.guide/silver/two-pointers` (two pointers and sliding window), `https://cp-algorithms.com/data_structures/stack_queue_modification.html` (min-queue, monotonic deque), `https://cp-algorithms.com/data_structures/fenwick.html` (range update by adding at l and subtracting at r+1), `https://en.wikipedia.org/wiki/Summed-area_table` (2D prefix sums). `usaco.guide/silver/prefix-sums` covers only the basic formula, not difference arrays, 2D sums or the hash-map count.
+- Also returned 404: Wikipedia `Two-pointer_technique`, `Two-sum_problem`, `Cyclic_sort`; `cp-algorithms.com/others/ternary_search.html`.
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
