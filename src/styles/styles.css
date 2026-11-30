@@ -485,9 +485,9 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .growth-table > .growth-th { border-top: 0; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--muted); }
 
 /* The stage holds everything above the controls; its height is reserved so the controls stay put. */
-.stage { position: relative; display: flex; flex-direction: column; gap: 20px; }
+.stage { position: relative; display: flex; flex-direction: column; gap: 16px; }
 .stage-sizer { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
-.stage-sizer > div { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 20px; }
+.stage-sizer > div { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 16px; }
 
 /* Round rows (LOOK / COMPARE / DECIDE) replace the message bar for lessons that define rounds */
 .rounds { display: flex; flex-direction: column; gap: 6px; }
