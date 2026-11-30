@@ -235,17 +235,22 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
         </section>
       )}
       {showTemplate && <TemplateCard template={category.template} />}
-      {(def?.why || def?.pitfalls) && (
-        <section id="slip" data-nav={def.why ? 'Why it works' : 'Where people slip'} aria-label="Why it works" className="prose">
-          {def.why && <><h2>Why it works</h2>{def.why}</>}
-          {def.pitfalls && (
-            <>
-              <h3>Where people slip</h3>
-              <ul>{def.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul>
-            </>
-          )}
-        </section>
-      )}
+      {(def?.why || def?.pitfalls) && (() => {
+        // With an explainer the "why" repeats the idea paragraph, so only the pitfalls follow the player.
+        const why = def.explainer ? undefined : def.why
+        if (!why && !def.pitfalls) return null
+        return (
+          <section id="slip" data-nav={why ? 'Why it works' : 'Where people slip'} aria-label={why ? 'Why it works' : 'Where people slip'} className="prose">
+            {why && <><h2>Why it works</h2>{why}</>}
+            {def.pitfalls && (
+              <>
+                {why ? <h3>Where people slip</h3> : <h2>Where people slip</h2>}
+                <ul>{def.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul>
+              </>
+            )}
+          </section>
+        )
+      })()}
       <Practice problems={category.problems} />
     </LessonLayout>
   )
