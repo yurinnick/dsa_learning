@@ -513,3 +513,9 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 
 /* With the controls pinned, the stage no longer needs to reserve the tallest step on narrow screens. */
 @media (max-width: 899px) { .stage { min-height: 0 !important; } }
+
+/* Narrow screens: value notes wrap under their code line instead of being clipped. */
+@media (max-width: 600px) {
+  .code-line { flex-wrap: wrap; }
+  .code-line .hint { white-space: normal; margin-left: 36px; flex-basis: 100%; }
+}
