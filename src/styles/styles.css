@@ -519,3 +519,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
   .code-line { flex-wrap: wrap; }
   .code-line .hint { white-space: normal; margin-left: 36px; flex-basis: 100%; }
 }
+
+/* Narrow screens: one-row header. The hero repeats the call to action right below it. */
+@media (max-width: 600px) { .site-nav a.nav-more { display: none; } }
+@media (max-width: 480px) { .site-nav a.nav-cta { display: none; } }

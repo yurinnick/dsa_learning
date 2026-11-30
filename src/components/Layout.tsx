@@ -12,7 +12,7 @@ export function Header({ cta }: { cta?: boolean }) {
         <nav aria-label="Main" className="site-nav">
           <Link to="/#curriculum">Topics</Link>
           <NavLink to="/patterns">Patterns</NavLink>
-          {cta && <Link to="/#how">How it works</Link>}
+          {cta && <Link to="/#how" className="nav-more">How it works</Link>}
           {cta && <Link to="/topics/binary-search" className="nav-cta">Start learning</Link>}
         </nav>
       </div>
