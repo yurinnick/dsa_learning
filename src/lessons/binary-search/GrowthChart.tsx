@@ -73,7 +73,7 @@ export function GrowthChart() {
       </label>
       <details className="growth-details">
         <summary>Show the numbers as a table</summary>
-        <div className="hand-scroll">
+        <div className="hand-scroll" tabIndex={0} role="region" aria-label="Growth numbers table, scrollable">
           <div className="growth-table">
             <div className="growth-th">ITEMS (n)</div><div className="growth-th">BINARY SEARCH</div><div className="growth-th">ONE BY ONE</div>
             {TABLE.flatMap(([items, r]) => [
