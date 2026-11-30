@@ -32,7 +32,7 @@ function Card({ data, tone, wide }: { data: ExplainCardData; tone?: 'tint' | 'wa
 }
 
 /** The teaching text shown above the player: the idea, a worked example, what to watch for. */
-export function Explainer({ explainer: e, after }: { explainer: LessonExplainer; after?: ReactNode }) {
+export function Explainer({ explainer: e }: { explainer: LessonExplainer }) {
   const cols = e.example.columns.length
   return (
     <>
@@ -68,7 +68,6 @@ export function Explainer({ explainer: e, after }: { explainer: LessonExplainer;
         <p>{rich(e.example.outro)}</p>
       </section>
 
-      {after}
 
       <Head eyebrow="3 · WATCH IT RUN" title={e.watch.title}>{rich(e.watch.notice)}</Head>
     </>

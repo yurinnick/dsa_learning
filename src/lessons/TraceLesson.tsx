@@ -223,7 +223,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
   const showTemplate = !def && (modelCode === undefined || templateDiffers(category.template, modelCode))
   return (
     <LessonLayout category={category} showWhen={!def} showLead={!def?.explainer}>
-      {def && <Explainer explainer={def.explainer} after={def.after} />}
+      {def && <Explainer explainer={def.explainer} />}
       {def ? (
         <div id="run" data-nav="Run it" tabIndex={-1} className="run-anchor">
           <TracePlayer key={category.slug} def={def} slug={category.slug} />
@@ -234,6 +234,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
           <p>This topic has the notes, a reference template and practice problems for now. The step-by-step trace is not built yet.</p>
         </section>
       )}
+      {def?.after}
       {showTemplate && <TemplateCard template={category.template} />}
       {(def?.why || def?.pitfalls) && (() => {
         // With an explainer the "why" repeats the idea paragraph, so only the pitfalls follow the player.

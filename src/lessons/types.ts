@@ -97,6 +97,6 @@ export interface LessonDef<M extends LessonModel<any> = any> {
   explainer: LessonExplainer
   why?: ReactNode
   pitfalls?: ReactNode[]
-  /** Extra section rendered inside the explainer, after the by-hand example. */
+  /** Extra section rendered right after the trace player. */
   after?: ReactNode
 }
