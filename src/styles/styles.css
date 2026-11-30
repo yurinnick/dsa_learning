@@ -90,7 +90,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Pills, chips, tags */
 .chip { display: inline-block; padding: 4px 10px; background: var(--surface); border: var(--bd); border-radius: 3px; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
 .chip--soft { background: var(--bg); border-color: var(--line); }
-.chip--blue { background: var(--blue); border-color: var(--blue); color: #fff; font-family: var(--font-body); font-weight: 600; font-size: 15px; padding: 4px 12px; }
+.chip--blue { background: transparent; border-color: var(--blue); border-radius: 999px; color: var(--blue-dark); font-family: var(--font-body); font-weight: 600; font-size: 14px; padding: 3px 12px; }
 .tier { padding: 4px 10px; color: #fff; border-radius: 3px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
 .tier--core { background: var(--blue); }
 .tier--adv { background: var(--orange); }
