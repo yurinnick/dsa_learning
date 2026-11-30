@@ -139,6 +139,8 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 - `lc-snapshot.json` holds only problems the curriculum references (under `problems`, keyed by slug), so "is there an Easy row for this topic" cannot be answered from it; use the LeetCode tag pages or your own knowledge and mark it Unverified.
 - Rows in `tier0-code-panels.md` are keyed `slug [variant]`; match on the slug, not on a variant name that sounds like another lesson (`greedy [intervals]`).
 - 404: `cp-algorithms.com/dynamic_programming/digit-dp.html`, `usaco.guide/adv/digit-dp`, `usaco.guide/adv/dp-trees`. Extra verified source: MDN operator precedence (JS vs Python precedence claims).
+- **One Major per absent family or per lesson?** For a family title ("Math, Matrix & Geometry"), file one C2 Major per absent family member that the title names; the first step is always `grep -ri` for each named technique across `src/lessons/<slug>/*`.
+- Read the lesson's real `problems` array; do not trust a list of LC rows given in a prompt. If LeetCode's GraphQL works in your sandbox, pull each row's constraints: they decide fit and input guarantees.
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
