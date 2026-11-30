@@ -15,3 +15,13 @@
 /* Legend dots share the name `round` with the round rows; drop that rule's padding and thick left border. */
 .legend i.round { padding: 0; display: inline-block; border-width: 2px; }
 .legend i.round:not(.soft):not(.hot):not(.done) { border-left-color: var(--ink); }
+
+/* Keep the code beside the player while the player column is taller than the viewport. */
+@media (min-width: 900px) {
+  .player-row > .code {
+    position: sticky;
+    top: calc(var(--lesson-nav-h, 0px) + 16px);
+    max-height: calc(100vh - var(--lesson-nav-h, 0px) - 32px);
+  }
+  .player-row > .code .code-lines { min-height: 0; overflow-y: auto; }
+}
