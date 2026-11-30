@@ -111,6 +111,9 @@ function TracePlayer({ def }: { def: LessonDef }) {
   const [minHeight, setMinHeight] = useState<number>()
   const status = model.status?.(p.cur)
 
+  const typedNo = parseInt(typed, 10)
+  const typedBad = !!variant.custom && typed !== '' && (isNaN(typedNo) || typedNo < variant.custom.min || typedNo > variant.custom.max)
+
   return (
     <>
       <section aria-label="Trace player" className="trace">
@@ -139,16 +142,21 @@ function TracePlayer({ def }: { def: LessonDef }) {
                   <input
                     type="number" placeholder={`${variant.custom.min}-${variant.custom.max}`} min={variant.custom.min} max={variant.custom.max}
                     value={typed}
+                    aria-invalid={typedBad}
+                    aria-describedby={typedBad ? 'custom-msg' : undefined}
                     onChange={(e) => {
                       setTyped(e.target.value)
                       const n = parseInt(e.target.value, 10)
-                      if (isNaN(n)) return
-                      setCustom(Math.max(variant.custom!.min, Math.min(variant.custom!.max, n)))
+                      if (isNaN(n) || n < variant.custom!.min || n > variant.custom!.max) return
+                      setCustom(n)
                       setPreset(-1)
                     }}
-                    onBlur={() => { if (preset === -1) setTyped(String(custom)) }}
+                    onBlur={() => { if (preset === -1 && !typedBad) setTyped(String(custom)) }}
                   />
                 </label>
+              )}
+              {typedBad && variant.custom && (
+                <span id="custom-msg" role="alert" className="field-msg">Pick a number from {variant.custom.min} to {variant.custom.max}.</span>
               )}
             </div>
             <ModeSwitch p={p} />
