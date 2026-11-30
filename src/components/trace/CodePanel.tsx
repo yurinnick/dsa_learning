@@ -6,13 +6,20 @@ export function CodePanel({ fileName, code, steps, p }: { fileName: string; code
     <section aria-label="Code" className="code">
       <div className="code-bar">
         <span>{fileName}</span>
-        <span>{hasHints ? 'Click a line to jump to it. Grey notes show values.' : 'Click a line to jump to its first step'}</span>
+        <span>{hasHints ? 'Click a line to jump to it. Grey notes show values.' : 'Click a line to jump to its next step'}</span>
       </div>
       <div className="code-lines">
         {code.map((text, i) => {
-          const first = steps.findIndex((s) => s.line === i)
+          const runs = steps.flatMap((s, k) => (s.line === i ? [k] : []))
+          const first = runs.length ? 0 : -1
+          const after = runs.findIndex((k) => k > p.si)
+          const nextPos = after < 0 ? 0 : after
+          const before = runs.filter((k) => k < p.si).length
+          const prevPos = before > 0 ? before - 1 : runs.length - 1
+          const idx = (e: { shiftKey: boolean }) => (e.shiftKey ? prevPos : nextPos)
+          const title = runs.length > 1 ? `run ${nextPos + 1} of ${runs.length} (Shift+click: previous)` : undefined
           return (
-            <button key={i} type="button" className={`code-line${i === p.cur.line ? ' is-active' : ''}`} disabled={first < 0 || p.predictMode} onClick={() => p.jump(first)}>
+            <button key={i} type="button" className={`code-line${i === p.cur.line ? ' is-active' : ''}`} disabled={first < 0 || p.predictMode} title={title} onClick={(e) => p.jump(runs[idx(e)])}>
               <span className="no">{i + 1}</span>
               <span className="tx">{text}</span>
               {p.cur.hints?.[i] && <span className="hint">{p.cur.hints[i]}</span>}
