@@ -180,7 +180,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "167",
-        "name": "Two Sum II",
+        "name": "Two Sum II - Input Array Is Sorted",
         "diff": "Med",
         "how": "Sorted: sum too small moves l, too large moves r.",
         "premium": false,
@@ -512,7 +512,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "34",
-        "name": "First and Last Position of Element",
+        "name": "Find First and Last Position of Element in Sorted Array",
         "diff": "Med",
         "how": "Two binary searches: lower bound and upper bound.",
         "premium": false,
@@ -666,7 +666,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "19",
-        "name": "Remove Nth Node From End",
+        "name": "Remove Nth Node From End of List",
         "diff": "Med",
         "how": "Two pointers n apart; the dummy handles removing the head.",
         "premium": false,
@@ -807,7 +807,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "236",
-        "name": "Lowest Common Ancestor",
+        "name": "Lowest Common Ancestor of a Binary Tree",
         "diff": "Med",
         "how": "If p and q are found in different subtrees, the current node is the LCA.",
         "premium": false,
@@ -831,7 +831,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "105",
-        "name": "Construct Tree from Preorder & Inorder",
+        "name": "Construct Binary Tree from Preorder and Inorder Traversal",
         "diff": "Med",
         "how": "Preorder gives the root; the inorder index splits subtree sizes.",
         "premium": false,
@@ -876,7 +876,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "235",
-        "name": "LCA of a BST",
+        "name": "Lowest Common Ancestor of a Binary Search Tree",
         "diff": "Med",
         "how": "Both < node go left, both > go right, else the split point is the LCA.",
         "premium": false,
@@ -892,7 +892,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "108",
-        "name": "Convert Sorted Array to BST",
+        "name": "Convert Sorted Array to Binary Search Tree",
         "diff": "Easy",
         "how": "Middle element as root, recursively.",
         "premium": false,
@@ -900,7 +900,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "701",
-        "name": "Insert into a BST",
+        "name": "Insert into a Binary Search Tree",
         "diff": "Med",
         "how": "Follow comparisons to a null spot.",
         "premium": false,
@@ -1022,7 +1022,7 @@ export const curriculum: Category[] = [
     "problems": [
       {
         "no": "208",
-        "name": "Implement Trie",
+        "name": "Implement Trie (Prefix Tree)",
         "diff": "Med",
         "how": "Direct implementation of insert, search and startsWith.",
         "premium": false,
@@ -1030,7 +1030,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "211",
-        "name": "Design Add and Search Words",
+        "name": "Design Add and Search Words Data Structure",
         "diff": "Med",
         "how": "DFS through the trie, branching on the wildcard.",
         "premium": false,
@@ -1062,7 +1062,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "421",
-        "name": "Maximum XOR of Two Numbers",
+        "name": "Maximum XOR of Two Numbers in an Array",
         "diff": "Med",
         "how": "Binary trie: greedily choose the opposite bit at each level.",
         "premium": false,
@@ -1370,7 +1370,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "323",
-        "name": "Number of Connected Components",
+        "name": "Number of Connected Components in an Undirected Graph",
         "diff": "Med",
         "how": "Components = n − successful unions.",
         "premium": true,
@@ -1463,7 +1463,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "1334",
-        "name": "Find the City With Smallest Number of Neighbors",
+        "name": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
         "diff": "Med",
         "how": "Floyd–Warshall all-pairs, count within the threshold.",
         "premium": false,
@@ -1487,7 +1487,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "1368",
-        "name": "Min Cost to Make at Least One Valid Path in Grid",
+        "name": "Minimum Cost to Make at Least One Valid Path in a Grid",
         "diff": "Hard",
         "how": "0-1 BFS: following an arrow costs 0, changing one costs 1.",
         "premium": false,
@@ -1524,7 +1524,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "1489",
-        "name": "Find Critical and Pseudo-Critical Edges in MST",
+        "name": "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree",
         "diff": "Hard",
         "how": "Re-run Kruskal excluding or forcing each edge.",
         "premium": false,
@@ -1909,7 +1909,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "309",
-        "name": "… with Cooldown",
+        "name": "Best Time to Buy and Sell Stock with Cooldown",
         "diff": "Med",
         "how": "Three states: hold, sold, rest.",
         "premium": false,
@@ -1917,7 +1917,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "714",
-        "name": "… with Transaction Fee",
+        "name": "Best Time to Buy and Sell Stock with Transaction Fee",
         "diff": "Med",
         "how": "Deduct the fee on sell.",
         "premium": false,
@@ -1925,7 +1925,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "123",
-        "name": "… III (at most 2 transactions)",
+        "name": "Best Time to Buy and Sell Stock III",
         "diff": "Hard",
         "how": "Four states: buy1, sell1, buy2, sell2.",
         "premium": false,
@@ -1933,7 +1933,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "188",
-        "name": "… IV (at most k transactions)",
+        "name": "Best Time to Buy and Sell Stock IV",
         "diff": "Hard",
         "how": "Arrays of size k for buy and sell.",
         "premium": false,
@@ -1986,7 +1986,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "1039",
-        "name": "Min Score Triangulation of Polygon",
+        "name": "Minimum Score Triangulation of Polygon",
         "diff": "Med",
         "how": "Pick the apex k for edge (l, r).",
         "premium": false,
@@ -2236,7 +2236,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "1851",
-        "name": "Min Interval to Include Each Query",
+        "name": "Minimum Interval to Include Each Query",
         "diff": "Hard",
         "how": "Offline: sort queries, heap of intervals by size.",
         "premium": false,
@@ -2329,7 +2329,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "78",
-        "name": "Subsets (bitmask)",
+        "name": "Subsets",
         "diff": "Med",
         "how": "Iterate 0..2ⁿ−1; bit i means include a[i].",
         "premium": false,
@@ -2337,7 +2337,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "421",
-        "name": "Maximum XOR of Two Numbers",
+        "name": "Maximum XOR of Two Numbers in an Array",
         "diff": "Med",
         "how": "Binary trie (see §13).",
         "premium": false,
@@ -2528,7 +2528,7 @@ export const curriculum: Category[] = [
     "problems": [
       {
         "no": "28",
-        "name": "Find the Index of the First Occurrence",
+        "name": "Find the Index of the First Occurrence in a String",
         "diff": "Easy",
         "how": "KMP, or Z on p + '#' + s.",
         "premium": false,
@@ -2637,7 +2637,7 @@ export const curriculum: Category[] = [
       },
       {
         "no": "381",
-        "name": "… Duplicates allowed",
+        "name": "Insert Delete GetRandom O(1) - Duplicates allowed",
         "diff": "Hard",
         "how": "Map value to a set of indices.",
         "premium": false,
