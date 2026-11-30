@@ -114,6 +114,15 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 - Long single-line strings defeat `rg`/`ugrep` regexes such as `.{0,200}`; use a short Python snippet to search source text.
 - Python panels recurse past 1000 on chain-shaped trees; set `sys.setrecursionlimit` before measuring them.
 - Extra verified sources: Wikipedia `Quickselect`, `Counting_sort`, `Merge_sort`, `Binary_search_tree`, `Tree_traversal`, `Linked_list`, `Doubly_linked_list`, `Hash_table`, `Dynamic_array`, `All_nearest_smaller_values`, `Double-ended_queue`, `Cycle_detection`.
+- **Legend swatches (C3):** swatch colours come from `LEGEND_CLASS` in `src/lessons/TraceLesson.tsx` and the rules in `src/styles/styles.css`, not from the lesson. Compare each legend `kind` to its swatch rule and to the node CSS in `src/components/visuals/*.css`; a legend can contradict what the picture actually draws.
+- **Hidden cost in code panels (C1):** check the panel's real cost against the stated cost, including rescans inside generators and slices (`next(v for v in adj[u] if ...)` restarts each time). Measure the operation count on a worst-case input such as a star graph.
+- **"A stack does X" claims:** run the standard push-all version and compare its visit order with the trace; a peek-style panel and the textbook version can disagree.
+- **First operation of each preset:** check each preset's first message against the stats row and the empty structure. Messages generated for a non-empty structure are often false on the first insert (empty trie, empty heap).
+- **Empty-input conventions** (`startsWith("")`, empty list, empty graph) need a stated convention; special-case them in your own brute-force oracle.
+- **LeetCode tags vs intended solution (C4):** a row tagged with this topic may have a different standard solution (LC 14 is tagged Trie). Judge fit against the intended solution and run a reference solution; do not rely on the tag.
+- **Named, not demonstrated (C2):** a concept named in the chip, `when` or `core` that has no tab or how-step goes in the scope table as "named, not demonstrated" (Minor unless it is in the title).
+- **Version-dependent claims** ("Python only has min-heaps") must be checked against the live docs and `dir(module)` of the local Python.
+- Scratch files: write the scratch test with the Write tool and delete it in its own call by absolute path; use a unique heredoc delimiter per heredoc; name fetched pages by site, not by hash.
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
