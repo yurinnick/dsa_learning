@@ -13,3 +13,7 @@
 .lesson-sections a[aria-current='true'] { color: var(--ink); border-bottom-color: var(--blue); }
 .run-anchor { outline: none; }
 .skip-links { display: contents; }
+
+/* growth chart: callouts sit at the ends of their lines */
+.growth-tag--top { right: 72px; top: 4px; }
+.growth-tag--base { right: 8px; bottom: 30px; }

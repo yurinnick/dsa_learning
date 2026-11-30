@@ -57,11 +57,11 @@ export function GrowthChart() {
             <div aria-hidden="true" className="growth-cross" style={{ left: pct(at) }} />
             <div aria-hidden="true" className="growth-dot" style={{ left: pct(at), top: pct(1 - n / max), background: 'var(--orange)' }} />
             <div aria-hidden="true" className="growth-dot" style={{ left: pct(at), top: pct(1 - b / max), background: 'var(--blue)' }} />
-            <div aria-hidden="true" className="growth-tag" style={{ left: '58%', top: '52%' }}><i />one by one: n rounds</div>
-            <div aria-hidden="true" className="growth-tag" style={{ left: '50%', bottom: 36 }}><i className="log" />binary search: barely moves</div>
+            <div aria-hidden="true" className="growth-tag growth-tag--top"><i />one by one: n rounds</div>
+            <div aria-hidden="true" className="growth-tag growth-tag--base"><i className="log" />binary search: barely moves</div>
           </div>
           <div className="growth-x" aria-hidden="true">{xTicks.map((t, i) => <span key={i}>{t}</span>)}</div>
-          <div className="growth-axis"><span>Rounds needed, worst case (vertical)</span><span>Items in the list, n (horizontal)</span></div>
+          <div className="growth-axis"><span>Rounds needed, worst case</span><span>Items in the list, n</span></div>
         </div>
       </div>
       <div className="growth-readout" aria-live="polite">
