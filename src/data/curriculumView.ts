@@ -6,7 +6,7 @@ export const categoryBySlug = (slug: string) => curriculum.find((c) => c.slug ==
 export const partOf = (c: Category): Part => parts.find((p) => p.id === c.part)!
 export const pad = (n: number) => String(n).padStart(2, '0')
 
-const capitalize = (s: string) => s.replace(/^[a-z]{3,}(?=[ ,])/, (w) => w[0].toUpperCase() + w.slice(1))
+const capitalize = (s: string) => s.replace(/^(?:a|[a-z][a-z-]{2,})(?=[ ,])/, (w) => w[0].toUpperCase() + w.slice(1))
 
 /** Splits a trailing parenthetical off a title: "Binary Search (including x)" -> ["Binary Search", "Including x"]. */
 export function splitTitle(title: string): [string, string] {
