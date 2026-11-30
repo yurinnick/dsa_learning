@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Page } from '../components/Layout'
 import { usePageMeta } from '../components/usePageMeta'
+import { LessonNav, SkipToViz } from '../components/LessonNav'
 import { curriculum, type Category } from '../data/curriculum'
 import { complexityChips, firstSentence, leadOf, pad, partOf, splitTitle, topicPath } from '../data/curriculumView'
 
@@ -16,6 +17,7 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
   return (
     <Page main={false} wide>
       <div className="wrap wrap--wide lesson">
+        <SkipToViz scope={category.slug} />
         <nav aria-label="Breadcrumb" className="crumbs">
           <Link to="/#curriculum">Topics</Link>
           <span aria-hidden="true">/</span>
@@ -50,6 +52,7 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
                 <p>{category.when}</p>
               </section>
             )}
+            <LessonNav scope={category.slug} />
             {children}
             <nav aria-label="Lesson navigation" className="lesson-nav">
               {prev && <Link className="btn" to={topicPath(prev)}>Previous: {pad(prev.n)} {prev.title}</Link>}

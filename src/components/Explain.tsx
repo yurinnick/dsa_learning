@@ -36,7 +36,7 @@ export function Explainer({ explainer: e }: { explainer: LessonExplainer }) {
   const cols = e.example.columns.length
   return (
     <>
-      <section aria-label="Understand the idea" className="explain">
+      <section id="idea" data-nav="Idea" aria-label="Understand the idea" className="explain">
         <Head eyebrow="1 · THE IDEA" title={e.idea.title}>{rich(e.idea.intro)}</Head>
         <div className="explain-grid">
           <Card data={e.analogy} />
@@ -49,7 +49,7 @@ export function Explainer({ explainer: e }: { explainer: LessonExplainer }) {
         {e.extra && <Card wide data={e.extra} />}
       </section>
 
-      <section aria-label="A tiny example by hand" className="explain">
+      <section id="example" data-nav="Example" aria-label="A tiny example by hand" className="explain">
         <Head eyebrow="2 · A TINY EXAMPLE, BY HAND" title={e.example.title}>{rich(e.example.intro)}</Head>
         <div className="hand-scroll" tabIndex={0} role="region" aria-label={`${e.example.title} (scrollable)`}>
           <div className="hand-table" role="table" aria-label={e.example.title} style={{ '--cols': cols } as React.CSSProperties}>

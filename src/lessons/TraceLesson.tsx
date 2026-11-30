@@ -225,7 +225,9 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
     <LessonLayout category={category} showWhen={!def} showLead={!def?.explainer}>
       {def && <Explainer explainer={def.explainer} />}
       {def ? (
-        <TracePlayer key={category.slug} def={def} slug={category.slug} />
+        <div id="run" data-nav="Run it" tabIndex={-1} className="run-anchor">
+          <TracePlayer key={category.slug} def={def} slug={category.slug} />
+        </div>
       ) : (
         <section aria-label="Interactive trace" className="soon">
           <b>Interactive trace coming soon.</b>
@@ -234,7 +236,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
       )}
       {showTemplate && <TemplateCard template={category.template} />}
       {(def?.why || def?.pitfalls) && (
-        <section aria-label="Why it works" className="prose">
+        <section id="slip" data-nav={def.why ? 'Why it works' : 'Where people slip'} aria-label="Why it works" className="prose">
           {def.why && <><h2>Why it works</h2>{def.why}</>}
           {def.pitfalls && (
             <>

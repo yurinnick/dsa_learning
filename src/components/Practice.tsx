@@ -5,7 +5,7 @@ const levelClass = (diff: string) => (diff.includes('Hard') ? 'level--hard' : di
 
 export function Practice({ problems }: { problems: CurriculumProblem[] }) {
   return (
-    <section aria-label="Practice problems" className="practice">
+    <section id="practice" data-nav="Practice" aria-label="Practice problems" className="practice">
       <h2>Practice on LeetCode</h2>
       <div className="lc-wrap">
         <table className="lc-table">
