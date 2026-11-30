@@ -127,7 +127,8 @@ export function burstModelFor(nums: number[]): BurstModel {
     },
     legend: [
       { label: 'Cell being computed', kind: 'hot' },
-      { label: 'Sub-intervals it uses', kind: 'range' },
+      { label: 'Sub-intervals it uses', kind: 'soft' },
+      { label: 'Balloons inside the interval', kind: 'soft' },
       { label: 'Answer', kind: 'answer' },
     ],
     verify: { ok: answer === expected, text: `Matches the brute force over every burst order: ${expected} coins.`, note: 'Brute force recurses on all n! orders without intervals or memo.' },
@@ -267,7 +268,8 @@ export function tspModelFor(d: number[][]): TspModel {
       ]
     },
     legend: [
-      { label: 'State being extended', kind: 'range' },
+      { label: 'State being extended', kind: 'soft' },
+      { label: 'Last city of that state (dashed bit)', kind: 'dashed' },
       { label: 'Cell being updated', kind: 'hot' },
       { label: 'Answer', kind: 'answer' },
     ],
@@ -316,7 +318,7 @@ const ROB_CODE = [
 /** Heap-indexed values (children of i are 2i+1 and 2i+2); null is a missing house. */
 const TREES = [
   { label: 'Classic', heap: [3, 2, 3, null, 3, null, 1] },
-  { label: 'Full seven', heap: [3, 4, 5, 1, 3, null, 1] },
+  { label: 'Six houses', heap: [3, 4, 5, 1, 3, null, 1] },
   { label: 'Chain', heap: [4, 1, null, 2, null, null, null, 9] },
   { label: 'One house', heap: [5] },
 ]
@@ -396,7 +398,7 @@ export function robModelFor(heap: (number | null)[]): RobModel {
     } as RoundSpec<RobStep>,
     code: ROB_CODE,
     fileName: 'house_robber_iii.py',
-    problem: `tree (level order, null = no house) = [${heap.map((v) => v ?? 'null').join(', ')}]  (no two linked houses may both be robbed)`,
+    problem: `tree (heap order: children of position i sit at 2i+1 and 2i+2, null = no house) = [${heap.map((v) => v ?? 'null').join(', ')}]  (no two linked houses may both be robbed)`,
     status: (s) => ({ invariant: s.kind === 'done' ? undefined : 'a node returns only after both children have returned' }),
     stats: (i) => {
       const cur = steps[i]

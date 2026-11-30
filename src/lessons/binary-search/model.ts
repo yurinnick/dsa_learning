@@ -202,6 +202,7 @@ export function answerModel(preset: number, custom: number): BSModel {
     ],
     allTags,
     rounds: roundsOf('Work out the hours at this speed.'),
+    preamble: ['from math import ceil'],
     code: [
       'def min_speed(piles, h):',
       '    lo, hi = 1, max(piles)',

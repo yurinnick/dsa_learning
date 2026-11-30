@@ -28,12 +28,13 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'It only works if',
-    body: 'The graph has no cycle. With a cycle (A needs B and B needs A) no valid order exists, and the method says so by ordering fewer than n nodes. Always compare the final count with n. Several valid orders often exist, so any one is acceptable.',
+    body: 'The graph has **directed** edges (an undirected edge cannot say who goes first) and no cycle. With a cycle (A needs B and B needs A) no valid order exists, and the method says so by ordering fewer than n nodes. Always compare the final count with n.',
   },
   extra: {
     title: 'A second way: depth-first search',
     body: [
-      'The second tab (DFS) solves the same problem differently. **Depth-first search** dives along arrows as far as it can, and a node is finished only after everything it points at has finished. Write nodes down as they finish, then reverse that list: each node now sits before everything it points at. It spots a cycle when an arrow leads back to a node still on the current path.',
+      'The second tab (DFS) solves the same problem differently. **Depth-first search** dives along arrows as far as it can. Every node starts **white** (not visited), turns **gray** while it is on the current path, and turns **black** once everything it points at has finished. Write nodes down as they turn black, then reverse that list. An arrow to a gray node is a cycle.',
+      'Both tabs cost O(V + E) time (V courses, E prerequisites) and O(V) extra space. The recursive DFS panel hits Python\'s recursion limit on a chain of about 2000 courses. Several valid orders exist, so on "Build order" Kahn (queue, smallest first) gives 0, 1, 2, 3, 4, 5 and DFS (reversed finish order) gives 1, 0, 2, 4, 3, 5: both are correct.',
     ],
   },
   example: {

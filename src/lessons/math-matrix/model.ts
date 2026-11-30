@@ -127,7 +127,7 @@ export function rotateFor(input: number[][]): MatrixModel {
     problem: `m = ${show(input)}`,
     status: (s) => ({ label: s.label, invariant: 'invariant: every swap is its own inverse pair, so cells are only permuted, never lost' }),
     stats: (i) => steps[i].tiles,
-    legend: [{ label: 'Swapping now', kind: 'hot' }, { label: 'Already swapped', kind: 'range' }, { label: 'Row being reversed', kind: 'line' }],
+    legend: [{ label: 'Swapping now', kind: 'hot' }, { label: 'Already swapped', kind: 'answer' }, { label: 'Row being reversed', kind: 'line' }],
     verify: verdict(same(m, expected), 'the index formula out[i][j] = in[n-1-j][i]'),
     rounds: roundsOf(['ROW', 'SWAP'], 'Swap the first pair of this row.'),
   }
@@ -207,7 +207,7 @@ export function spiralFor(m: number[][]): MatrixModel {
     snap(9, `The right column is finished: right becomes ${right}.`, { 9: `right: ${right}` }, 1)
     const bottom = top <= bot
     snap(10, bottom
-      ? `top (${top}) <= bot (${bot}): a distinct bottom row remains.`
+      ? (span(left, right).length ? `top (${top}) <= bot (${bot}): a distinct bottom row remains.` : `top (${top}) <= bot (${bot}) holds, so the loop runs, but its columns range is empty (right ${right} is left of left ${left}), so nothing is read.`)
       : `top (${top}) > bot (${bot}): the bottom row was just read as the top row. Skipping it avoids reading it backwards a second time.`, { 10: `top <= bot: ${py(bottom)}` }, undefined, undefined, { answer: bottom ? 'read' : 'skip' })
     if (bottom) {
       edge(11, 12, span(left, right).reverse().map((c): Pos => [bot, c]), 'bottom edge', `right ${right} is left of left ${left}`, true)
@@ -216,7 +216,7 @@ export function spiralFor(m: number[][]): MatrixModel {
     }
     const leftCol = left <= right
     snap(14, leftCol
-      ? `left (${left}) <= right (${right}): a distinct left column remains.`
+      ? (span(top, bot).length ? `left (${left}) <= right (${right}): a distinct left column remains.` : `left (${left}) <= right (${right}) holds, so the loop runs, but its rows range is empty (bot ${bot} is above top ${top}), so nothing is read.`)
       : `left (${left}) > right (${right}): the left column was just read as the right column. Skipping it avoids reading it upward a second time.`, { 14: `left <= right: ${py(leftCol)}` }, undefined, undefined, { answer: leftCol ? 'read' : 'skip' })
     if (leftCol) {
       edge(15, 16, span(top, bot).reverse().map((r): Pos => [r, left]), 'left edge', `bot ${bot} is above top ${top}`, false)
@@ -245,7 +245,7 @@ export function spiralFor(m: number[][]): MatrixModel {
     problem: `m = ${show(m)}`,
     status: (s) => ({ label: s.label, invariant: 'invariant: the outlined rectangle holds exactly the cells not read yet' }),
     stats: (i) => steps[i].tiles,
-    legend: [{ label: 'Unread bounds', kind: 'line' }, { label: 'Reading now', kind: 'hot' }, { label: 'Already read', kind: 'range' }],
+    legend: [{ label: 'Unread bounds', kind: 'line' }, { label: 'Reading now', kind: 'hot' }, { label: 'Already read', kind: 'answer' }],
     verify: verdict(same(res, walked), 'a heading-and-turn walk that marks visited cells'),
     rounds: roundsOf(['READ', 'SHRINK'], 'When the edge is done, move that bound inward.'),
     options: [{ k: 'read', label: 'Read the bottom/left edge' }, { k: 'skip', label: 'Skip it' }],
@@ -264,8 +264,9 @@ const ZERO_INPUTS: number[][][] = [
   [[1, 0, 3], [4, 5, 6], [7, 8, 9]],
   [[1, 2, 3], [4, 0, 6], [0, 8, 9]],
   [[1, 2], [3, 4]],
+  [[0, 2, 3], [4, 5, 6], [7, 0, 9]],
 ]
-export const zeroesPresets = ['Zero inside', 'Zero in the first row', 'Zeros in column 0 and inside', 'No zeros']
+export const zeroesPresets = ['Zero inside', 'Zero in the first row', 'Zero in column 0 and inside', 'No zeros', 'Zero in the corner']
 
 const ZERO_CODE = [
   'def set_zeroes(m):',
@@ -372,7 +373,7 @@ export function zeroesFor(input: number[][]): MatrixModel {
     problem: `m = ${show(input)}`,
     status: (s) => ({ label: s.label, invariant: 'invariant: a zero in the first row or column means "zero this column or row", and the flags remember the margins themselves' }),
     stats: (i) => steps[i].tiles,
-    legend: [{ label: 'Checking', kind: 'hot' }, { label: 'Marker or original zero', kind: 'seen' }, { label: 'Zeroed', kind: 'range' }],
+    legend: [{ label: 'Checking', kind: 'hot' }, { label: 'Zero in the first row or column', kind: 'warm' }, { label: 'Zeroed', kind: 'answer' }],
     verify: verdict(same(m, expected), 'a version that stores the zero rows and columns in sets'),
     rounds: roundsOf(['CHECK', 'WRITE'], 'Write the result if needed.'),
     options: [{ k: 'zero', label: 'Make it zero' }, { k: 'keep', label: 'Keep it' }],

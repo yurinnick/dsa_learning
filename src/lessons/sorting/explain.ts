@@ -18,22 +18,24 @@ export const explainer: LessonExplainer = {
       'Look at the range `a[lo:hi]` (from `lo` up to, but not including, `hi`). If it holds one item, it is already sorted. Return.',
       'Otherwise find the middle, `mid`, and sort the left half `a[lo:mid]`, then the right half `a[mid:hi]`, by running these same steps on each half.',
       'Copy both sorted halves aside as `left` and `right`, with markers `i` and `j` at their fronts.',
-      'For each slot `k` from `lo` to `hi`, compare `left[i]` with `right[j]`. Write the smaller into `a[k]` and move that marker forward. On a tie, take the left one.',
+      'For each slot `k` from `lo` to `hi`, compare `left[i]` with `right[j]`. Write the smaller into `a[k]` and move that marker forward. On a tie, take the left one. Taking from the right also counts inversions: every item still waiting in `left` is bigger and out of order with it, so add that many.',
       'When one half runs out, the other half is copied over as it is. The whole range is now sorted.',
     ],
   },
   when: {
     title: 'Reach for it when',
-    body: 'A problem asks you to sort, and equal items must keep their original order (a **stable** sort). Or it asks you to count pairs that are out of order, called inversions (LeetCode 315). Also: you need the k-th largest item (quickselect, LeetCode 215), or the values are small whole numbers (counting sort).',
+    body: 'A problem asks you to sort, and equal items must keep their original order (a **stable** sort). Or it asks you to count pairs that are out of order, called inversions (related to LeetCode 315, which needs a count per element). Also: you need the k-th largest item (quickselect, LeetCode 215), or the values are small whole numbers (counting sort).',
   },
   limits: {
     title: 'Watch out for',
-    body: 'Merge sort needs extra memory for the copies. Quickselect picks one item, the pivot, to split the rest around. If the pivot is always the last item, already sorted input makes it crawl, because each round rules out only one item. Counting sort only works when values are whole numbers in a small known range.',
+    body: 'Merge sort needs O(n) extra memory for the copies. Quickselect picks one item, the pivot, to split the rest around. If the pivot is always the last item, sorted input makes it crawl when the target sits at the far end (k = n here), because each round rules out only one item. Counting sort needs whole numbers from 0 up to a small k; for negatives, subtract the minimum first.',
   },
   extra: {
     title: 'What the cost looks like',
     body: [
       'Halving 1,000 items takes about 10 levels (1,000 to 500 to 250 and so on down to 1). Each level writes every item once, so merge sort does around 10,000 writes, with about as many comparisons. Comparing every pair of items would take about 500,000 comparisons.',
+      'Merge sort is divide and conquer: split, solve each half, combine by merging. Quickselect splits too but keeps only one side. Any sort that compares items needs on the order of n log n comparisons (n items have n! orders, and each comparison at best halves the options); counting sort escapes this because it never compares.',
+      'Space: merge sort O(n) extra, quickselect O(1) extra, counting sort O(n + k). Quickselect averages O(n) because each round roughly halves the range (n + n/2 + n/4 + ... = 2n), but a pivot that removes one item per round gives O(n^2).',
     ],
   },
   example: {

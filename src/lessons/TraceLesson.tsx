@@ -15,6 +15,7 @@ import type { LegendKind, LessonDef, LessonModel, TraceStep } from './types'
 const LEGEND_CLASS: Record<LegendKind, string> = {
   range: '', hot: 'hot', dim: 'dim', answer: 'ans',
   node: 'round', seen: 'round soft', current: 'round hot', done: 'round done', line: 'line', checked: 'line-hot',
+  soft: 'soft', dark: 'dark', warm: 'warm', grey: 'grey', dashed: 'dashed', 'dashed-node': 'round dashed',
 }
 
 interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part?: 'picture' | 'notes' }
@@ -204,7 +205,7 @@ function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
             </details>
           </div>
         </div>
-        <CodePanel fileName={model.fileName} code={model.code} steps={model.steps} p={p} />
+        <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={p} />
         </div>
       </section>
     </>

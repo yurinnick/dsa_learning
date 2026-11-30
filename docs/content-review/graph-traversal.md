@@ -182,3 +182,16 @@ Contradictions: F2 (when to mark), F3 (what the stack holds, order), F4 (cost vs
 ## Unverified claims
 - LC 286 and LC 261 (premium): statements not available; fit judged from title and tags.
 - "DFS ... uses less memory on wide graphs": true for balanced wide graphs, no source fetched that states it as a rule; marked as F6 (one-sided).
+
+## Resolution
+- F1: fixed (retitled "Graph Traversal: BFS and DFS"; when/core/visualization updated; grid tab, components, multi-source go to `fixes/graph-traversal.todo.md`; rows 994, 286, 417, 130 removed, 200/695/1091 kept with a cells-are-nodes note).
+- F2: fixed (analogy now marks a room when it is added; pitfall 1 notes D would be queued twice).
+- F3: fixed (`how` says the stack holds the current path, one unvisited neighbour at a time, plus the reverse-order sentence; watch note and legend/lane hint say path/top).
+- F4: fixed (DFS panel keeps `it = {node: iter(adj[node])}`; O(V+E); panel lines shifted, hints and step.line updated; visit order unchanged on all presets).
+- F5: fixed (equal-cost-only plus Dijkstra in `when`; undirected stated in idea intro; tab renamed "BFS: queue, fewest edges").
+- F6: fixed (space cost in `extra` and chip; DFS memory claim made two-sided).
+- F7: fixed (`preamble: ['from collections import deque']`).
+- F8: fixed (BFS look step sets current to the front node; legend per tab, "Checked" only on BFS; orange wording says front/top).
+- F9: fixed (order Easy, Medium, Hard; added LC 1971 Easy).
+- F10: fixed (untaught-concept notes rewritten; 994/286/417/130 removed to TODO).
+- F11: not an issue (info only).

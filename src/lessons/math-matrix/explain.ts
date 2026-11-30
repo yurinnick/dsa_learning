@@ -8,8 +8,8 @@ export const explainer: LessonExplainer = {
   analogy: {
     title: 'Think of a photo in your hands',
     body: [
-      'Hold a printed photo. Flip it over a diagonal line, like folding a corner to the opposite corner. Then mirror every row left to right. You have turned the photo a quarter turn clockwise, and you never needed a second photo to do it.',
-      'The photo is the matrix and each pixel is a cell. The diagonal flip is the first loop (the transpose) and the row mirroring is the second loop. For the spiral, picture peeling an onion: you read the outer layer, then the four edges of the layer shrink inward.',
+      'Hold a printed photo. Reflect it in a mirror laid along the diagonal, then reflect every row left to right. The two reflections make a quarter turn clockwise, and you never needed a second photo to do it.',
+      'The photo is the matrix and each pixel is a cell. The diagonal flip is the first loop (the transpose) and the row mirroring is the second loop. For the spiral, picture peeling an onion: you read the outer layer, then the four edges of the layer shrink inward. For set zeroes, think of sticky notes along the top edge and left edge that say which rows and columns to blank.',
     ],
   },
   how: {
@@ -29,12 +29,12 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'The transpose must only cover cells with `j > i`. Swapping every pair swaps each one twice and gives the original grid back. Spiral loops need the two guards, or a single row gets read twice. In set zeroes, save `row0` and `col0` before writing markers.',
+    body: 'The transpose must only cover cells with `j > i`, or every pair swaps twice and the grid is unchanged. Rotate here needs a square grid (n x n): a non-square grid changes shape when it turns. Spiral loops need both guards: `top <= bot` stops a single row being read twice, and `left <= right` does the same for a single column. In set zeroes, save `row0` and `col0` before writing markers.',
   },
   extra: {
     title: 'What it costs',
     body: [
-      'Every cell is touched a few times, so the work grows with the number of cells. A 4 x 4 rotate does 6 swaps for the transpose and 8 for the row reversals, 14 in all. The extra memory stays constant: one temporary value for a swap, four bounds, or two flags. The zeroes variant avoids copying the grid by using the first row and column for its markers.',
+      'Every cell is touched a few times, so the work grows with the number of cells: O(m * n) for an m x n grid, which is O(n^2) for the n x n rotate. A 4 x 4 rotate does 6 swaps for the transpose and 8 for the row reversals, 14 in all. The extra memory stays constant: one temporary value for a swap, four bounds, or two flags. The zeroes variant avoids copying the grid by using the first row and column for its markers.',
     ],
   },
   example: {

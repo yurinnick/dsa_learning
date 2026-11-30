@@ -198,3 +198,18 @@ Consistency: `limits`, `idea`, `how`, `why` and pitfalls agree on parent skippin
 - The directed Euler existence conditions (out-in = 1 start, in-out = 1 end): the fetched cp-algorithms page covers undirected degrees; the directed rule was verified by brute force on 3000 random ticket multigraphs (panel validity equals existence) but not by a quoted sentence.
 - Articulation-point rule with root exception (F6): not quoted from a fetched page; reproduced by code.
 - Suggested replacement rows 1489 and 1557 (F10): not in the snapshot.
+
+## Resolution
+- F1: fixed (retitled to "Advanced Graph Algorithms (Bridges, Euler Paths)"; chip, `when`, `core`, `visualization` updated; SCC tab recorded in `fixes/advanced-graphs.todo.md`).
+- F2: fixed (Euler panel and model check out-in counts and the final route length and return `[]` with a "No route" step; two new presets "No route (counts)" and "No route (split)"; existence conditions and start rule added as a third `extra` paragraph because `limits` is capped at 420 characters; start-selection tab in TODO).
+- F3: fixed (bridges panel `preamble` defines import, `adj`, `disc`, `low`, `bridges`, `timer`).
+- F4: fixed (Euler preamble imports `Counter`, `defaultdict`; tab relabelled "Hierholzer (related to LC 332)"; panel keeps start "A", stated in the text).
+- F5: fixed (recursion-limit sentence in `limits`).
+- F6: fixed (pitfall 3 now names the root rule).
+- F7: fixed (chip: Bridges O(V+E); Hierholzer O(E), or O(E log E) with the sort).
+- F8: fixed (panel ends with `for s in adj: if s not in disc: dfs(s, None)`; step lines adjusted).
+- F9: fixed ("Ticket finished" now uses the `dark` swatch).
+- F10: fixed (rows 802, 399, 886 removed; listed in TODO).
+- F11: fixed (remaining rows are Hard only, in taught order; no Easy exists, noted in TODO).
+- F12: fixed (rewrote notes for 1192, 332, 2097).
+- F13: todo (only a `when` sentence for the Euler signal added; how-steps, analogy and example in TODO).

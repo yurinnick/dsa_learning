@@ -15,12 +15,19 @@ describe('hashOf', () => {
 describe('two sum', () => {
   it('finishes on the return line when a pair exists', () => {
     const m = twoSumModel(1, 0)
-    expect(last(m.steps).msg).toContain('Return [0, 1]')
+    expect(last(m.steps).msg).toContain('Return [1, 3]')
     expect(last(m.steps).cells.filter((c) => c.state === 'answer')).toHaveLength(2)
   })
   it('explains a collision without a false hit', () => {
     const miss = twoSumModel(0, 0).steps.find((s) => s.line === 4 && s.answer === 'miss' && s.msg.includes('different keys'))
     expect(miss).toBeDefined()
+  })
+  it('hit message names the bucket contents without calling the found key different', () => {
+    const hit = twoSumModel(0, 0).steps.find((s) => s.line === 4 && s.answer === 'hit')!
+    expect(hit.msg).toContain('Bucket 2 holds only 7')
+    expect(hit.msg).not.toContain('different')
+    const dup = twoSumModel(1, 0)
+    expect(dup.steps.some((s) => s.msg.includes('replacing the earlier index 0'))).toBe(true)
   })
   it('handles a single element with no solution', () => {
     const m = twoSumModel(3, 0)

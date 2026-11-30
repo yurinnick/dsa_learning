@@ -8,11 +8,11 @@ const lesson: LessonDef<UFModel> = {
   slug: 'union-find',
   variants: [
     {
-      key: 'count', label: 'Connected components, LC 323', presets: COUNT_SCENARIOS.map((s) => s.label),
+      key: 'count', label: 'Connected components (like LC 323)', presets: COUNT_SCENARIOS.map((s) => s.label),
       inputLabel: 'GRAPH', build: (preset) => buildUnionFind('count', preset),
     },
     {
-      key: 'redundant', label: 'Redundant connection, LC 684', presets: REDUNDANT_SCENARIOS.map((s) => s.label),
+      key: 'redundant', label: 'Redundant connection (like LC 684)', presets: REDUNDANT_SCENARIOS.map((s) => s.label),
       inputLabel: 'GRAPH', build: (preset) => buildUnionFind('redundant', preset),
     },
   ],

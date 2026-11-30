@@ -40,15 +40,15 @@ interface Scenario { label: string; n: number; edges: Edge[] }
 export const COUNT_SCENARIOS: Scenario[] = [
   { label: 'One tree', n: 6, edges: [[0, 1], [2, 3], [1, 3], [4, 5], [3, 5]] },
   { label: 'Groups + loner', n: 8, edges: [[0, 1], [2, 3], [1, 3], [4, 5], [6, 5], [3, 0]] },
-  { label: 'Repeated edges', n: 4, edges: [[0, 1], [1, 0], [0, 1], [2, 3]] },
+  { label: 'Repeated edges (not an LC input)', n: 4, edges: [[0, 1], [1, 0], [0, 1], [2, 3]] },
   { label: 'One node, no edges', n: 1, edges: [] },
 ]
 
 export const REDUNDANT_SCENARIOS: Scenario[] = [
   { label: 'Cycle closes late', n: 6, edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [4, 5]] },
-  { label: 'Parallel edge', n: 2, edges: [[0, 1], [1, 0]] },
+  { label: 'Parallel edge (not an LC input)', n: 2, edges: [[0, 1], [1, 0]] },
   { label: 'Merged pairs', n: 7, edges: [[0, 1], [2, 3], [4, 5], [1, 3], [5, 6], [3, 6], [0, 5]] },
-  { label: 'No cycle (a forest)', n: 6, edges: [[0, 1], [2, 3], [1, 3], [4, 5]] },
+  { label: 'No cycle (not an LC input)', n: 6, edges: [[0, 1], [2, 3], [1, 3], [4, 5]] },
 ]
 
 const SHARED_CODE = [
@@ -68,6 +68,13 @@ const SHARED_CODE = [
   '        rank[ra] += 1',
   '    return True',
 ]
+// Inputs: n nodes numbered 0..n-1 and edges, a list of (a, b) pairs. The numbered code is the indented body.
+const PREAMBLE = [
+  'def solve(n, edges):',
+  '    p = list(range(n))',
+  '    rank = [0] * n',
+]
+const indent = (lines: string[]) => lines.map((l) => '    ' + l)
 const CODE: Record<Mode, string[]> = {
   count: [...SHARED_CODE, 'count = n', 'for a, b in edges:', '    if union(a, b):', '        count -= 1', 'return count'],
   redundant: [...SHARED_CODE, 'for a, b in edges:', '    if not union(a, b):', '        return [a, b]', 'return []'],
@@ -232,7 +239,7 @@ export function traceUnionFind(mode: Mode, n: number, edges: Edge[]): UFModel {
   const verify = check(mode, n, edges, used, p, result)
   const tileEdges = (i: number) => String(Math.max(0, steps[i].edgeIdx + (steps[i].kind === 'done' ? 1 : 0)))
   return {
-    steps, code: CODE[mode], fileName: 'union_find.py', mode, n, edges, result, legend: LEGEND, verify, rounds: edges.length ? ROUNDS : NO_EDGE_ROUNDS,
+    steps, code: indent(CODE[mode]), preamble: PREAMBLE, fileName: 'union_find.py', mode, n, edges, result, legend: LEGEND, verify, rounds: edges.length ? ROUNDS : NO_EDGE_ROUNDS,
     problem: `${n} node${n === 1 ? '' : 's'} (0 to ${n - 1}), edges ${edges.length ? edges.map(([a, b]) => `(${a},${b})`).join(' ') : 'none'}`,
     status: (st) => ({
       label: st.edge ? `Edge ${st.edgeIdx + 1} of ${edges.length}` : 'Before the first edge',

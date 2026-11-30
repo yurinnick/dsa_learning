@@ -146,3 +146,13 @@ Hash costs: map claims "O(1)" unqualified (F2).
 ## Unverified claims
 - LeetCode statements, constraints and Easy-row suggestions (705, 706, 622, 981) not fetched; fit judged from snapshot tags and the standard solutions.
 - Wikipedia Cache replacement policies loaded but no sentence was needed; the LRU definition was checked by running the code.
+
+## Resolution
+- F1 fixed (retitled "Design Data Structures (LRU, Min Stack, Random Set)"; chip, `when`, `core`, `template`, `visualization` rewritten; reservoir, Fisher-Yates, weighted pick moved to `fixes/design.todo.md`; rows 398, 382, 384, 528 removed).
+- F2 fixed: `limits` and the chip now say expected O(1) for map calls, amortised for `append`, worst case for pointer and min-stack operations.
+- F3 fixed: how-step 1 says doubly linked and defines sentinels; one sentence on why a singly linked list or array is not enough (how-step 3 and `why`).
+- F4 fixed: `preamble: ['import random']` for the random-set panel; pick message handles n = 1 and mentions the fixed seeded picker (also in `watch.notice`).
+- F5 fixed: analogy says a looked-at coat moves to the front and stays; capacity, value and sentinels mapped. Analogy for the other two tabs: todo.
+- F6 fixed: rows reordered Easy, Med, Hard; added 706 Design HashMap (Easy) and 155 Min Stack (verified via GraphQL); 295 removed (in `heap`); randomized rows to todo. 460 and 432 kept.
+- F7 fixed: `getMin` and `getRandom` in panels; problem line now "LC 155".
+- F8 fixed: legend has dashed entries for the held node and the sentinels; `watch.notice` covers all three tabs.

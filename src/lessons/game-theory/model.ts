@@ -26,6 +26,8 @@ export interface NimModel extends LessonModel<NimStep> {
   stones: Record<string, number>
 }
 
+const st = (k: number) => `${k} stone${k === 1 ? '' : 's'}`
+const pl = (k: number) => `${k} pile${k === 1 ? '' : 's'}`
 const wl = (b: boolean): WL => (b ? 'W' : 'L')
 
 /** Brute force: the same game without a memo or any short circuit. */
@@ -35,7 +37,7 @@ export function plainWins(n: number, moves: readonly number[]): boolean {
 
 const NIM_GAMES = [
   { n: 5, moves: [1, 2, 3], label: 'n = 5, take 1-3' },
-  { n: 4, moves: [1, 2, 3], label: 'n = 4, take 1-3 (LC 292 loss)' },
+  { n: 4, moves: [1, 2, 3], label: 'n = 4, take 1-3 (a loss)' },
   { n: 0, moves: [1, 2, 3], label: 'n = 0 (no move)' },
   { n: 7, moves: [1, 3, 4], label: 'n = 7, take 1, 3 or 4' },
 ]
@@ -76,7 +78,7 @@ export function nimModel(preset: number, custom: number): NimModel {
       rec('hit', 3, id, here, `win(${n}) is already in memo as ${known}. Return it at once instead of re-exploring the same subtree.`, { 3: `n = ${n}, in memo: True, return: ${known}` }, true)
       return { node, won: known === 'W' }
     }
-    rec('call', 3, id, here, `Call win(${n}). It is not in memo, so evaluate every legal move from ${n} stones.`, { 3: `n = ${n}, in memo: False` }, true)
+    rec('call', 3, id, here, `Call win(${n}). It is not in memo, so evaluate every legal move from ${st(n)}.`, { 3: `n = ${n}, in memo: False` }, true)
     const legal = moves.filter((m) => m <= n)
     let won = false
     for (const m of legal) {
@@ -84,18 +86,18 @@ export function nimModel(preset: number, custom: number): NimModel {
       node.children!.push(child.node)
       if (!child.won) {
         won = true
-        rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a loss (L) for them. So win(${n}) is W, and any() stops here without trying other moves.`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is L: True` }, fresh(), `The opponent faces ${n - m} stones and it is L. What does any() do?`, 'stop')
+        rec('try', 4, id, here, `Taking ${m} leaves the opponent ${st(n - m)}, a loss (L) for them. So win(${n}) is W, and any() stops here without trying other moves.`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is L: True` }, fresh(), `The opponent faces ${st(n - m)} and it is L. What does any() do?`, 'stop')
         break
       }
       const more = legal[legal.length - 1] !== m
-      rec('try', 4, id, here, `Taking ${m} leaves the opponent ${n - m} stones, a win (W) for them, so this move is no good. ${more ? 'Try the next move.' : `No moves left: every move hands the opponent a win, so win(${n}) is L.`}`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is W: False` }, fresh(), `The opponent faces ${n - m} stones and it is W. What next?`, more ? 'next' : 'stop')
+      rec('try', 4, id, here, `Taking ${m} leaves the opponent ${st(n - m)}, a win (W) for them, so this move is no good. ${more ? 'Try the next move.' : `No moves left: every move hands the opponent a win, so win(${n}) is L.`}`, { 3: `n = ${n}, in memo: False`, 4: `m = ${m}, win(${n - m}) is W: False` }, fresh(), `The opponent faces ${st(n - m)} and it is W. What next?`, more ? 'next' : 'stop')
     }
     if (legal.length === 0) {
-      rec('try', 4, id, here, `Every move takes more than ${n} stones, so there is no legal move. any() over nothing is False: the player to move has already lost.`, { 3: `n = ${n}, in memo: False`, 4: 'any(): False' }, fresh())
+      rec('try', 4, id, here, `Every move takes more than ${st(n)}, so none is legal. any() sees only False, so the player to move has already lost.`, { 3: `n = ${n}, in memo: False`, 4: 'any(): False' }, fresh())
     }
     memo.set(n, wl(won))
     res[id] = wl(won)
-    rec('return', 5, id, here, `memo[${n}] = ${wl(won)} was just stored by the line above; return it: the player to move with ${n} stones ${won ? 'wins' : 'loses'} with best play.`, { 4: `memo[${n}]: ${wl(won)}`, 5: `return: ${wl(won)}` }, false)
+    rec('return', 5, id, here, `memo[${n}] = ${wl(won)} was just stored by the line above; return it: the player to move with ${st(n)} ${won ? 'wins' : 'loses'} with best play.`, { 4: `memo[${n}]: ${wl(won)}`, 5: `return: ${wl(won)}` }, false)
     return { node, won }
   }
 
@@ -123,7 +125,7 @@ export function nimModel(preset: number, custom: number): NimModel {
     hits,
     stones,
     steps,
-    problem: `${N} stones, each turn take ${moves.join(', ')}. The player who cannot move loses.   win(${N}) = ?`,
+    problem: `${st(N)}, each turn take ${moves.join(', ')}. The player who cannot move loses.   win(${N}) = ?`,
     fileName: 'game.py',
     status: (s) => ({
       label: `stack: ${s.path.map((id) => `win(${stones[id]})`).join(' > ')}`,
@@ -132,7 +134,8 @@ export function nimModel(preset: number, custom: number): NimModel {
     stats: tiles,
     legend: [
       { label: 'Call in progress', kind: 'current' },
-      { label: 'On the stack', kind: 'seen' },
+      { label: 'On the stack (thick blue ring)', kind: 'seen' },
+      { label: 'Answer reused from memo (thin blue ring)', kind: 'seen' },
       { label: 'Solved, W or L', kind: 'done' },
       { label: 'Root answer', kind: 'answer' },
     ],
@@ -143,7 +146,7 @@ export function nimModel(preset: number, custom: number): NimModel {
     },
     options: [{ k: 'stop', label: 'Stop: return now' }, { k: 'next', label: 'Try the next move' }],
     code: [
-      `MOVES = (${moves.join(', ')})`,
+      `MOVES = (${moves.join(', ')}${moves.length === 1 ? ',' : ''})`,
       'memo = {}',
       'def win(n):  # True if the player to move wins',
       '    if n in memo: return memo[n]',
@@ -204,7 +207,7 @@ export function stoneModel(preset: number): StoneModel {
     rec('diag', 4, i, i, [], `Only pile ${i} is left (${a[i]}), so the mover takes it: dp[${i}][${i}] = ${a[i]}. The opponent gets nothing more, so the lead is the whole pile.`, { 3: `i: ${i}`, 4: `dp[${i}][${i}]: ${a[i]}` }, true)
   }
   for (let len = 2; len <= n; len++) {
-    rec('length', 5, -1, -1, [], `Intervals of ${len} piles. Each needs only intervals of ${len - 1} piles, which are already filled.`, { 5: `length: ${len}` }, true)
+    rec('length', 5, -1, -1, [], `Intervals of ${pl(len)}. Each needs only intervals of ${pl(len - 1)}, which are already filled.`, { 5: `length: ${len}` }, true)
     for (let l = 0; l + len - 1 < n; l++) {
       const r = l + len - 1
       const tl = a[l] - dp[l + 1][r]!
@@ -213,7 +216,7 @@ export function stoneModel(preset: number): StoneModel {
       rec('pick', 8, l, r, from, `Piles ${l}..${r}. Take left: ${a[l]} - dp[${l + 1}][${r}] (${dp[l + 1][r]}) = ${tl}. Take right: ${a[r]} - dp[${l}][${r - 1}] (${dp[l][r - 1]}) = ${tr}. Subtracting the opponent's best lead from the remaining piles turns their play into a cost.`, { 6: `l: ${l}`, 7: `r: ${r}`, 8: `take_l: ${tl}, take_r: ${tr}` }, true, `Which pile gives a bigger lead on piles ${l}..${r}: left (${tl}) or right (${tr})?`, tl >= tr ? 'left' : 'right')
       dp[l][r] = Math.max(tl, tr)
       filled++
-      rec('set', 9, l, r, from, `dp[${l}][${r}] = max(${tl}, ${tr}) = ${dp[l][r]}: ${tl === tr ? 'both picks are equal' : tl > tr ? 'taking the left pile' : 'taking the right pile'} is optimal on this interval.`, { 9: `dp[${l}][${r}]: ${dp[l][r]}` }, false)
+      rec('set', 9, l, r, from, `dp[${l}][${r}] = max(${tl}, ${tr}) = ${dp[l][r]}: ${tl === tr ? 'both picks are equally good' : tl > tr ? 'taking the left pile is optimal' : 'taking the right pile is optimal'} on this interval.`, { 9: `dp[${l}][${r}]: ${dp[l][r]}` }, false)
     }
   }
   const d = dp[0][n - 1]!
@@ -249,8 +252,9 @@ export function stoneModel(preset: number): StoneModel {
       { label: 'SUBPROBLEMS (IF NO MEMO)', value: String(2 ** n - 1) },
     ],
     legend: [
-      { label: 'Interval in play', kind: 'range' },
-      { label: 'Cell being computed', kind: 'hot' },
+      { label: 'Interval in play (middle piles)', kind: 'soft' },
+      { label: 'Interval ends and cell being computed', kind: 'hot' },
+      { label: 'Cell read from', kind: 'soft' },
       { label: 'Answer', kind: 'answer' },
     ],
     verify: {

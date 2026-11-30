@@ -4,7 +4,7 @@ export const why = (
 
 export const pitfalls = [
   <>The label belongs to the player to move. A position that is L is good news for whoever just moved there, so negate when passing a result up.</>,
-  <>Memoize on the whole state. If the state is a bitmask or an interval plus who moves, leaving part of it out merges positions that are not equal.</>,
+  <>Memoize on everything the answer depends on (a bitmask of used numbers, an interval). Leaving part of it out merges positions that are not equal.</>,
   <>For interval DP, fill by increasing length. Filling by row from the top reads <code>dp[l+1][r]</code> before it exists.</>,
   <>Learning the pattern (n % 4 for take 1-3) is a shortcut only for that exact move set. Change the moves to 1, 3, 4 and it breaks.</>,
 ]

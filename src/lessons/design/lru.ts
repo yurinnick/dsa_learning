@@ -161,7 +161,7 @@ export function buildLru(cap: number, ops: LruOp[]): DModel {
     problem: `LC 146: capacity ${cap}: ${ops.map(label).join(', ')}`,
     status: (s) => ({ label: s.op || 'start', invariant: 'List order = recency (head side newest). Map and list always hold the same keys.' }),
     stats: (i) => steps[i].tiles,
-    legend: [{ label: 'In list', kind: 'range' }, { label: 'Touched now', kind: 'hot' }, { label: 'Held / being dropped', kind: 'dim' }],
+    legend: [{ label: 'In list', kind: 'range' }, { label: 'Touched now', kind: 'hot' }, { label: 'Held / being dropped (dashed)', kind: 'dashed' }, { label: 'head / tail sentinel (dashed, grey text)', kind: 'dashed' }],
     verify: {
       ok,
       text: ok ? `Matches brute force: ${gets.length} get result${gets.length === 1 ? '' : 's'}, final entries and recency order` : 'Mismatch with brute force',

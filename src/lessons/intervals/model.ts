@@ -73,8 +73,8 @@ export const mergePresets = MERGE_INPUTS.map((x) => x.label)
 const MERGE_CODE = [
   'def merge(intervals):',
   '    if not intervals: return []',
-  '    intervals.sort()',
-  '    out = [intervals[0]]',
+  '    intervals = sorted(intervals)',
+  '    out = [intervals[0][:]]',
   '    for s, e in intervals[1:]:',
   '        if s <= out[-1][1]:',
   '            out[-1][1] = max(out[-1][1], e)',
@@ -333,6 +333,7 @@ export function roomsTrace(input: Pair[]): IvModel {
   const note = hintTracker()
   let shown = false
   let cur = -1
+  let finished = false
   let rooms = 0
   let best = 0
   const push = (line: number, msg: string, extra: Partial<IvStep> = {}) =>
@@ -342,7 +343,7 @@ export function roomsTrace(input: Pair[]): IvModel {
       events: shown ? events.map((ev, k) => ({ x: ev.x, delta: ev.delta, current: k === cur })) : [],
       sweep: cur >= 0 ? { x: events[cur].x, count: rooms } : undefined,
       tiles: [
-        { label: 'EVENTS DONE', value: `${cur + 1} / ${events.length}` },
+        { label: 'EVENTS DONE', value: `${finished ? events.length : cur + 1} / ${events.length}` },
         { label: 'ROOMS NOW', value: String(rooms) },
         { label: 'PEAK', value: String(best) },
       ],
@@ -364,16 +365,17 @@ export function roomsTrace(input: Pair[]): IvModel {
     state[ev.who] = ev.delta > 0 ? 'active' : 'merged'
     if (rooms > best) {
       best = rooms
-      push(8, `${rooms} meetings are running at once, a new peak. best = ${best}.`, { hints: note({ 8: `best: ${best}` }) })
+      push(8, `${rooms} ${rooms === 1 ? 'meeting is' : 'meetings are'} running at once, a new peak. best = ${best}.`, { hints: note({ 8: `best: ${best}` }) })
     }
   })
   cur = -1
+  finished = true
   push(9, n ? `Return ${best}: the highest value the counter reached.` : 'Return 0.', { hints: note({ 9: `return: ${best}` }, true) })
   const expected = bruteRooms(input)
   return {
     steps, code: ROOMS_CODE, fileName: 'meeting_rooms_ii.py', problem: `intervals = ${list(input)}`,
     stats: (i) => steps[i].tiles,
-    legend: [{ label: 'Event now', kind: 'hot' }, { label: 'In progress', kind: 'seen' }, { label: 'Finished', kind: 'done' }, { label: 'Sweep line', kind: 'checked' }],
+    legend: [{ label: 'Event now', kind: 'hot' }, { label: 'Start event (+1)', kind: 'soft' }, { label: 'End event (-1)', kind: 'range' }, { label: 'In progress', kind: 'seen' }, { label: 'Finished', kind: 'done' }, { label: 'Sweep line', kind: 'checked' }],
     verify: {
       ok: best === expected,
       text: `Peak ${best} equals the brute-force maximum overlap.`,

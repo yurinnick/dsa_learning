@@ -176,7 +176,7 @@ export function dfsModel(root: TNode, order: Order): TModel {
     problem: `Binary tree with ${size} node${size === 1 ? '' : 's'}, ${ORDER_NAME[order].toLowerCase()} traversal`,
     status: () => ({ invariant: 'The call stack is exactly the path from the root to the current node.' }),
     stats: (i) => [
-      { label: 'Calls so far', value: String(steps[i].calls) },
+      { label: 'Calls (with empty spots)', value: String(steps[i].calls) },
       { label: 'Stack depth', value: String(steps[i].stack.length) },
       { label: 'Max stack depth', value: String(Math.max(...steps.slice(0, i + 1).map((s) => s.stack.length))) },
       { label: 'Output', value: `${steps[i].out.length} / ${size}` },
@@ -280,7 +280,7 @@ export function diameterModel(root: TNode): TModel {
     ],
     legend: [
       { label: 'Not reached', kind: 'node' }, { label: 'Waiting on children', kind: 'seen' },
-      { label: 'Running now', kind: 'current' }, { label: 'Returned (h = height)', kind: 'done' },
+      { label: 'Running now', kind: 'current' }, { label: 'Returned (h = nodes down)', kind: 'done' },
       { label: 'Best path so far', kind: 'line' }, { label: 'Final longest path', kind: 'answer' },
     ],
     rounds: roundsOf(['CALL', 'COMBINE'], ['Combine the two child heights: update best, return the height.']),
@@ -289,6 +289,8 @@ export function diameterModel(root: TNode): TModel {
 }
 
 /* ---------- Level order (LC 102) ---------- */
+
+const LEVEL_PREAMBLE = ['from collections import deque']
 
 const LEVEL_CODE = [
   'def level_order(root):',
@@ -363,7 +365,7 @@ export function levelModel(root: TNode | null): TModel {
   const expected = bruteLevels(root)
   const ok = same(v.levels, expected)
   return {
-    kind: 'level', root, size, steps, code: LEVEL_CODE, fileName: 'level_order.py',
+    kind: 'level', root, size, steps, preamble: LEVEL_PREAMBLE, code: LEVEL_CODE, fileName: 'level_order.py',
     problem: root ? `Binary tree with ${size} node${size === 1 ? '' : 's'}, level by level` : 'Empty tree (root is None)',
     status: () => ({ invariant: 'The queue holds only the current level and its children, and the queue length at the start of the level, len(q), separates them.' }),
     stats: (i) => [

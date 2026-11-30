@@ -11,9 +11,9 @@ const variant = (key: Algo, label: string) => ({
 const lesson: LessonDef<SPModel> = {
   slug: 'shortest-paths',
   variants: [
-    variant('dijkstra', 'Dijkstra, heap (LC 743)'),
-    variant('bellman', 'Bellman-Ford, rounds'),
-    variant('zeroone', '0-1 BFS, deque (LC 1368)'),
+    variant('dijkstra', 'Dijkstra, heap (technique for LC 743)'),
+    variant('bellman', 'Bellman-Ford, rounds (related to LC 787)'),
+    variant('zeroone', '0-1 BFS, deque (technique for LC 1368)'),
   ],
   Visual,
   explainer,

@@ -1,5 +1,5 @@
 export const why = (
-  <p>Each move is justified by a one-sided argument: the value you drop is compared against the best partner it could ever get, and even that best partner fails. Because the array is sorted (or the width only shrinks), no pair involving the dropped index can succeed, so ruling it out loses nothing. That is how n indices are settled with about 2n pointer moves instead of n(n-1)/2 pair checks.</p>
+  <p>Each move is justified by a one-sided argument: the value you drop is compared against the best partner it could ever get, and even that best partner fails. Because the array is sorted (or the width only shrinks), no pair involving the dropped index can succeed (or, for water, beat the best area so far), so ruling it out loses nothing. That is how n indices are settled with at most n pointer moves instead of n(n-1)/2 pair checks.</p>
 )
 
 export const pitfalls = [

@@ -190,6 +190,7 @@ const problemText = (g: Graph) =>
 
 const LEGEND_FRONTIER: SPModel['legend'] = [
   { label: 'Not reached', kind: 'node' },
+  { label: 'Start node (ringed)', kind: 'answer' },
   { label: 'Has a distance', kind: 'seen' },
   { label: 'Current', kind: 'current' },
   { label: 'Final', kind: 'done' },
@@ -281,6 +282,7 @@ function frontierModel(algo: 'dijkstra' | 'zeroone', g: Graph): SPModel {
   return {
     steps, algo, graph: g, source: SOURCE, result, rounds: FRONTIER_ROUNDS,
     code: heap ? DIJKSTRA_CODE : ZERO_ONE_CODE,
+    preamble: heap ? ['from heapq import heappop, heappush', 'from math import inf'] : ['from collections import deque', 'from math import inf'],
     fileName: heap ? 'dijkstra.py' : 'bfs01.py',
     problem: problemText(g),
     status: (s) => ({
@@ -360,7 +362,7 @@ function bellmanModel(g: Graph): SPModel {
   let finished = false
   for (let r = 1; r <= n - 1 && !finished; r++) {
     st.round = r
-    snap({ kind: 'round', line: 2, msg: `Round ${r} of ${n - 1}: look at every edge once, in the listed order. Round k makes sure every cheapest path of at most k edges is found.` }, { 2: `round: ${r} of ${n - 1}`, 3: 'changed: False' }, true)
+    snap({ kind: 'round', line: 2, msg: `Round ${r} of ${n - 1}: look at every edge once, in the listed order. After round k every cheapest path of at most k edges is found (some longer ones may be too).` }, { 2: `round: ${r} of ${n - 1}`, 3: 'changed: False' }, true)
     if (!relaxAll({ loop: 4, check: 5, relax: 6 }, false)) {
       st.done = g.ids.filter((id) => id in st.dist)
       snap({ kind: 'done', line: 7, msg: `No distance changed in round ${r}, so another round would not change anything either. Stop early with the distances found.` }, { 7: `changed: False, return: ${distList(g.ids, st.dist)}` })
@@ -382,10 +384,10 @@ function bellmanModel(g: Graph): SPModel {
   const ok = sameDist(g, result, brute)
   return {
     steps, algo: 'bellman', graph: g, source: SOURCE, result, rounds: BELLMAN_ROUNDS,
-    code: BELLMAN_CODE, fileName: 'bellman_ford.py', problem: problemText(g),
+    code: BELLMAN_CODE, preamble: ['from math import inf'], fileName: 'bellman_ford.py', problem: problemText(g),
     status: (s) => ({
       label: s.round === 0 ? 'Before round 1' : s.round >= n ? 'Extra check pass' : `Round ${s.round} of ${n - 1}`,
-      invariant: 'After round k, every cheapest path of at most k edges has been found.',
+      invariant: 'After round k, every cheapest path of at most k edges is found (longer ones may be too).',
     }),
     stats: (i) => {
       const s = steps[i]

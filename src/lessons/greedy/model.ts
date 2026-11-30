@@ -98,6 +98,7 @@ export function intervalModel(preset: number, input?: Interval[]): IntervalModel
   return {
     view: 'intervals', items, steps,
     rounds: roundSpec<IntervalStep>(['NEXT', 'CHECK', 'KEEP'], ['', 'Check whether it overlaps the last kept interval.', 'Keep it and move end.'], { 3: 0, 4: 1, 5: 2, 6: 2 }),
+    preamble: ['from math import inf'],
     code: [
       'def max_non_overlapping(intervals):',
       '    intervals.sort(key=lambda x: x[1])      # earliest end first',
@@ -112,7 +113,7 @@ export function intervalModel(preset: number, input?: Interval[]): IntervalModel
     problem: `intervals = [${iv.map(([s, e]) => `[${s},${e}]`).join(', ')}]   keep as many non-overlapping as possible`,
     status: (s) => ({
       label: s.end === null ? 'end = -inf' : `end = ${s.end}`,
-      invariant: 'invariant: kept intervals never overlap, and end is the earliest finish achievable by any valid pick so far',
+      invariant: 'invariant: kept intervals never overlap, and no valid pick of the same size finishes earlier than end',
     }),
     stats: (i) => [
       { label: 'KEPT', value: String(count(i, 'chosen')) },
@@ -259,7 +260,7 @@ export const GAS: { gas: number[]; cost: number[] }[] = [
   { gas: [1, 2, 3, 4, 5], cost: [3, 4, 5, 1, 2] },
   { gas: [2, 3, 4], cost: [3, 4, 3] },
   { gas: [5], cost: [4] },
-  { gas: [2, 3, 1, 5, 1], cost: [3, 4, 1, 2, 2] },
+  { gas: [0, 0, 2, 4, 6], cost: [3, 4, 1, 2, 2] },
 ]
 
 /** Tries every start and drives the full lap. Returns the first start that works, or -1. */
@@ -298,9 +299,11 @@ export function gasModel(preset: number, input?: { gas: number[]; cost: number[]
     tank += gain
     tanks[i] = tank
     const fail = tank < 0
-    push(5, `tank = ${tank} after driving the leg from ${start} to station ${i + 1}.`, i, { hints: note({ 5: `tank: ${tank}` }) })
+    push(5, `tank = ${tank}: the run from ${start} has now paid for the leg from station ${i} to station ${(i + 1) % n}.`, i, { hints: note({ 5: `tank: ${tank}` }) })
     push(6, fail
-      ? `tank is below 0: the car cannot leave station ${i}. No start between ${start} and ${i} works either, since each of them reaches ${i} with less fuel than the run from ${start}.`
+      ? `tank is below 0: the car cannot reach station ${(i + 1) % n}. ${i === start
+        ? `Station ${i} alone cannot cover its leg.`
+        : `No start between ${start + 1} and ${i} works either, since each of them reaches ${i} with less fuel than the run from ${start}.`}`
       : `tank is not negative, so the run from ${start} still works.`,
     i, { decision: true, answer: fail ? 'restart' : 'continue', prompt: `Is the tank below 0 at station ${i}?`, failed: fail, hints: note({ 6: `tank < 0: ${fail ? 'True' : 'False'}` }) })
     if (fail) {

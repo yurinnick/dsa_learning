@@ -16,7 +16,7 @@ export const explainer: LessonExplainer = {
     title: 'How insert works',
     steps: [
       'Start with `cur` at the root, the top node. If the tree is empty, the new value simply becomes the root.',
-      'Compare the new value `val` with `cur.val`. If they are equal, the value is already there, so stop and change nothing.',
+      'Compare the new value `val` with `cur.val`. If they are equal, the value is already there, so stop and change nothing (the trace shows this test as `equal: False` beside the equality line on every other step).',
       'If `val` is smaller, the next node `nxt` is the left child. If it is larger, `nxt` is the right child.',
       'If that child slot is empty, attach the new node there and stop. Nothing else in the tree moves.',
       'Otherwise move `cur` down to `nxt` and repeat from step 2.',
@@ -34,6 +34,7 @@ export const explainer: LessonExplainer = {
     title: 'The cost depends on the height',
     body: [
       'Each step goes down one level, so insert costs as many steps as the tree is tall. In a well-balanced tree of 1,000 nodes that is about 10 steps. But if you insert 1, 2, 3, 4, ... in order, every new node goes to the right and the tree becomes a straight chain: 1,000 nodes then means up to 1,000 steps, no better than scanning a list.',
+      'Random insertion order usually keeps the tree fairly short (average height about log n). Self-balancing trees such as AVL guarantee it, but this lesson covers only the plain BST.',
     ],
   },
   example: {

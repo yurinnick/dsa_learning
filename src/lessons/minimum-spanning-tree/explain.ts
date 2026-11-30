@@ -3,7 +3,7 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Connect everything with the least total weight',
-    intro: "Picture points (called **nodes**) joined by links (called **edges**) that each have a cost (the **weight**). Together they form a **weighted graph**. A **spanning tree** is a set of edges that connects every node with no loops, so it always uses exactly one edge fewer than there are nodes. Many such trees exist, and the **minimum spanning tree** is the one whose weights add up to the least. The key insight is greedy: build it by repeatedly taking the cheapest edge that does not make a loop, and you never need to undo a choice.",
+    intro: "Picture points (called **nodes**) joined by links (called **edges**) that each have a cost (the **weight**). Together they form a **weighted graph**. A **spanning tree** is a set of edges that connects every node with no loops, so it always uses exactly one edge fewer than there are nodes. The **minimum spanning tree** is the one whose weights add up to the least. The key insight is greedy: Kruskal repeatedly takes the cheapest edge that does not make a loop, and Prim grows one tree by repeatedly taking the cheapest edge leaving it. Either way you never undo a choice.",
   },
   analogy: {
     title: 'Think of laying cable between villages',
@@ -16,8 +16,8 @@ export const explainer: LessonExplainer = {
     title: 'How it works',
     steps: [
       "Kruskal: sort all edges by weight, cheapest first. Give every node its own **set** (a group of nodes already linked), tracked in the `parent` array. With `n` nodes you start with `n` sets.",
-      "Take the next edge and call `find` on both ends. `find` follows `parent` links up to the **root**, the node that names the set.",
-      "Call the two roots `ra` and `rb`. If they are equal, the ends are already connected, so the edge would close a loop: skip it. Otherwise set `parent[ra] = rb` to merge the two sets, add the weight to `total` and count the edge in `used`.",
+      "Take the next edge and call `find` on both ends. `find` follows `parent` links up to the **root**, the node that names the set, halving the path as it goes so later finds are shorter.",
+      "Call the two roots `ra` and `rb`. If they are equal, the ends are already connected, so the edge would close a loop: skip it. Otherwise put the root of the smaller set under the other (`parent[ra] = rb`) to merge the two sets, add the weight to `total` and count the edge in `used`.",
       "Stop once `used` reaches `n - 1`, the number of edges a tree needs. If edges run out first, the graph is not connected and there is no spanning tree.",
       "Prim: start the tree at one node, kept in the set `seen`. Push that node's edges into a **min-heap**, a box that always hands out the cheapest item first.",
       "Pop the cheapest edge. If its far node `v` is already in `seen`, skip it. Otherwise keep it, add `v`, and push `v`'s edges to nodes outside the tree.",
@@ -29,12 +29,13 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: "The graph must be connected and the edges must be undirected. If it is not connected, no spanning tree exists, so check the count of edges used or nodes reached. Equal weights allow several trees, all with the same total. A minimum spanning tree is not a set of shortest routes: it minimises the sum of all links, not the trip between two points.",
+    body: "The edges must be undirected. If the graph is not connected, no spanning tree exists, only a spanning forest, one tree per component. Kruskal builds all of it (Two components ends at total 8); Prim builds only the start's component (total 3). Equal weights allow several trees with the same total; distinct weights give exactly one. An MST is not a set of shortest routes.",
   },
   extra: {
     title: 'Two paths to the same total',
     body: [
-      "Kruskal works through all edges in sorted order and is handy when you already have a plain list of edges. Prim grows one tree from a start node and suits graphs stored as neighbour lists. With E edges, both run in time proportional to E times the log of E, which is roughly E times 10 for a thousand edges. The lesson has a tab for each so you can compare.",
+      "Kruskal works through all edges in sorted order and suits a plain list of edges. With path halving and union by size, as in the code, its cost is the sort: O(E log E), roughly E times 10 for a thousand edges. Prim grows one tree from a start node, suits neighbour lists, and with a heap costs O(E log V).",
+      "On a dense graph (about V squared edges) Prim without a heap is better: keep the cheapest known edge to each outside node and scan for the smallest, O(V^2), cheaper than sorting every edge. On a sparse graph both heap-based versions are about E log E. The lesson has a tab for each so you can compare.",
     ],
   },
   example: {

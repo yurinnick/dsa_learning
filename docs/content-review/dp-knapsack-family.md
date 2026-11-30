@@ -163,3 +163,16 @@ Step-to-code mapping: how-step 1 -> `dp = ...` and `dp[0] = ...` (all panels); s
 ## Unverified claims
 - LeetCode statements were not fetched; fit for 474, 879, 1049 rests on standard solutions that I ran against brute force and on snapshot tags.
 - The USACO page lists "Coin Combinations I/II (Unordered/Ordered)" labels; I did not rely on them.
+
+## Resolution
+- F1: fixed. Retitled "DP — Subset Sum & Coin Change (Knapsack Style)" (curriculum json: title, when, core, visualization); `when` drops "largest"/"stay under a limit"; `extra` says subset sum is a boolean knapsack and the weight/value version is not drawn. Weight/value tab in TODO.
+- F2: fixed. Legend now: hot, soft (read cell / option used), answer (finished item or answer cell), base cell (thick border).
+- F3: fixed. `limits` names pseudo-polynomial, O(T) space, T defined; chip rewritten.
+- F4: todo. 2D table behind the 1D row (TODO file).
+- F5: fixed. `limits` says combinations (LC 518) vs ordered sequences (LC 377); row 377 reworded.
+- F6: fixed. "at most 18 steps ... the tab does 13"; "every item adds a choice" intro.
+- F7: fixed. Positive whole numbers stated in `limits`.
+- F8: fixed. `watch.notice` reworded (options highlighted, both or none); sweep message says "over just 11" when first equals last; tab-direction comparison reworded.
+- F9: fixed. Parity/half-total clause in step 1, -1 clause in step 5, single-bill sentence in the analogy.
+- F10: fixed. Rows ordered 416, 322, 518, 377, 494, 474, 1049, 879; 494 note states parity and |target| <= total. No Easy row added (none verified; ledger found none).
+- F11: not an issue (info only).

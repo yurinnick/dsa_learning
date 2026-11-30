@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rotateFor, rotateModel, spiralFor, spiralModel, zeroesFor } from './model'
+import { rotateFor, rotateModel, spiralFor, spiralModel, zeroesFor, zeroesModel } from './model'
 
 function prng(seed: number) {
   let s = seed
@@ -56,6 +56,13 @@ describe('math-matrix model', () => {
 
   it('zeroes: a zero in the first row zeroes its column and the row itself', () => {
     expect(zeroesFor([[0, 2, 3], [4, 5, 6], [7, 8, 9]]).result).toEqual([[0, 0, 0], [0, 5, 6], [0, 8, 9]])
+  })
+
+  it('zeroes: the corner preset has both margin flags true', () => {
+    const m = zeroesModel(4)
+    expect(m.verify.ok).toBe(true)
+    expect(m.steps[2].label).toBe('row0 = True, col0 = True')
+    expect(m.result).toEqual([[0, 0, 0], [0, 0, 6], [0, 0, 0]])
   })
 
   const phases = (m: { steps: { ph?: number }[] }) => m.steps.map((s) => s.ph)

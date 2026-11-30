@@ -9,7 +9,7 @@ export const explainer: LessonExplainer = {
     title: 'Think of two runners on a track',
     body: [
       'Two runners start together. One jogs, the other sprints at exactly double the speed. If the track is a straight road, the sprinter reaches the end first, and at that moment the jogger has covered exactly half the distance: the jogger is standing at the middle of the road.',
-      'Now bend the end of the road back into a loop. The sprinter never finishes, and instead runs laps. Sooner or later the sprinter comes up behind the jogger and catches up, because the gap shrinks every round. The runners are the pointers, the road is the list, and "they meet" means "there is a loop".',
+      'Now bend the end of the road back into a loop. The sprinter never finishes, and instead runs laps. Sooner or later the sprinter comes up behind the jogger and catches up, because the gap shrinks every round. The runners are the pointers, the road is the list, and "they meet" means "there is a loop". Then send the jogger back to the start and let both walk at one speed: they meet where the loop begins (in an array, the road is "index to stored value").',
     ],
   },
   how: {
@@ -28,13 +28,14 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'It only works if',
-    body: 'Each step moves along a single path, so a node has just one next. Check that `fast` and the node after it exist before every double step, or odd-length lists crash. Also, with an even count of nodes there are two middles, and this loop returns the second one.',
+    body: 'Each step moves along a single path, so a node has just one next. Before every double step check both `fast` and `fast.next`: on odd-length lists `fast.next` is missing, on even-length lists `fast` itself becomes null, and either crashes. With an even count there are two middles, and this loop returns the second. The array version needs n + 1 values in 1..n, so every value is a valid index and a repeat must exist.',
   },
   extra: {
     title: 'Cost in plain terms',
     body: [
       'A loop is also detectable by writing down every node you visit and watching for a repeat. That works, but it needs memory that grows with the list: a million nodes means a million notes. Two pointers need just two variables, whatever the length. The time is still one pass: the pointers meet within about as many rounds as there are nodes, so a list of 1000 nodes needs at most a few thousand moves.',
       "The third tab shows a surprising use. In an array of n + 1 numbers, each between 1 and n, so at least one value repeats, treat each index as a node pointing to the index stored in it. The repeated value is the one node with two arrows pointing at it, which is exactly where the loop starts.",
+      'Speed 2 is the convention: any faster speed also meets, but a gap that shrinks by exactly one can never be jumped over, and phase 2 needs the 2:1 ratio. To get the cycle length, keep one pointer still after they meet and step the other until it returns.',
     ],
   },
   example: {

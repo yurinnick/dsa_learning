@@ -29,13 +29,14 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Where it goes wrong',
-    body: 'On a mismatch you must fall back to `lps[k-1]`, not `lps[k]`, and only while `k` is above 0. A rolling hash match is only a hint: two different words can share a hash, so you must still compare the letters before you trust it.',
+    body: 'On a mismatch you must fall back to `lps[k-1]`, not `lps[k]`, and only while `k` is above 0. A rolling hash match is only a hint: two different words can share a hash, so you must still compare the letters before you trust it. Z-function and Manacher are not covered here.',
   },
   extra: {
     title: 'What it costs, and the hash variant',
     body: [
-      'Each step either moves `i` right or makes `k` smaller, and `k` can only shrink as often as it has grown. So for a text of 1,000 letters KMP does at most about 2,000 compares, however nasty the input. Plain restart-from-scratch search can need up to the text length times the pattern length, for example 1,000 x 500 = 500,000 compares.',
-      'The **rolling hash** (Rabin-Karp) takes another route. It turns each window of the text into one small number, compares that with the pattern\'s number, and only reads letters when the numbers are equal. Sliding the window one place right costs one subtraction and one addition, not a re-hash of the whole window.',
+      'Each step either moves `i` right or makes `k` smaller, and `k` can only shrink as often as it has grown. So searching a text of 1,000 letters takes at most about 2,000 compares, and building the table is O(m) by the same argument: O(n+m) in all. Restarting from scratch can need nearly n x m compares (about 250,000 for 1,000 and 500).',
+      'The **rolling hash** (Rabin-Karp) turns each window into one number (letters as base-26 digits, kept mod a prime Q; this demo uses 97), compares it with the pattern\'s number, and reads letters only when they are equal. Sliding the window costs a subtract, a multiply and an add, not a re-hash.',
+      'Rabin-Karp is O(n+m) on average but O(nm) in the worst case, when many windows collide. Equal hashes must be verified, because different strings can share one. A large prime modulus makes false alarms rare; modulus 97 collides often (181 of the 17,576 three-letter strings share the hash of "aba"), so you can see one.',
     ],
   },
   example: {
@@ -54,6 +55,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch it on a text',
-    notice: 'In the KMP tabs the top row is the text and the bottom row the pattern under it. Blue cells are the matched prefix (green once a match is found), the orange pair is the comparison with a `=` or `≠` tag, and grey cells are skipped for good; the `lps` table fills in below. In the rolling hash tab, compare the bracket `hs` with `hp`; the False alarm preset shows a collision.',
+    notice: 'In the KMP tabs the top row is the text and the bottom row the pattern under it. Light blue cells are the matched prefix (solid blue once a match is found), the orange pair is the comparison with a `=` or `≠` tag, and grey cells are skipped for good; the `lps` table fills in below. In the rolling hash tab, compare the bracket `hs` with `hp`; the False alarm preset shows a collision.',
   },
 }

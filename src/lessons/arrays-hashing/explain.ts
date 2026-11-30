@@ -3,13 +3,14 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Remember what you have seen, and ask instead of searching',
-    intro: "Many problems ask \"have I met this before?\" Answering by re-reading the whole list for every item is slow: 1,000 items could mean about a million checks. A **hash map** stores pairs of a **key** (what you look things up by) and a **value** (what you saved under it). It is called a dictionary in Python. It turns a key into a bucket number with a **hash function**, then looks only in that bucket, so a lookup takes about one step. The real skill is choosing what to use as the key.",
+    intro: "Many problems ask \"have I met this before?\" Answering by re-reading the whole list for every item is slow: 1,000 items could mean about a million checks. A **hash map** stores pairs of a **key** (what you look things up by) and a **value** (what you saved under it); Python calls it a dictionary. A **hash function** turns the key into a bucket number, and the lookup looks only in that bucket, so it takes about one step on average. If many keys pile into one bucket it slows toward O(n), so real tables stay mostly empty and grow when they fill up. The real skill is choosing the key.",
   },
   analogy: {
     title: 'Think of a coat check',
     body: [
       'At a coat check you hand over a coat and get a numbered ticket. Later you show the ticket and the attendant walks straight to that hook. They never search the whole room.',
       'A hash map works the same way. The key is your ticket, the hash function is the rule that turns a ticket into a hook number, the bucket is the hook, and the stored value is the coat. Two tickets can point to the same hook. That is a **collision**, and the attendant simply checks the full ticket on that one hook.',
+      'Asking about a ticket nobody turned in is also fast: the attendant looks at that one hook, finds nothing and says no. A crowded room is slower, so real tables are built larger than needed.',
     ],
   },
   how: {
@@ -28,12 +29,13 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'The map costs memory: it can grow to hold every item. The key must be exactly what makes two items "the same". For anagrams that is the sorted letters, not the length. Also look up before you insert, or a number can pair with itself.',
+    body: 'The map costs memory: it can grow to hold every item. The key must be exactly what makes two items "the same" (for anagrams, the sorted letters, not the length) and must be immutable: a string or tuple, not a list. Also look up before you insert, or a number can pair with itself.',
   },
   extra: {
     title: 'The same trick with different keys',
     body: [
-      'The lesson has three tabs, and only the key changes. In Two Sum the key is the number you need. In Group Anagrams it is the word with its letters sorted, so "eat" and "tea" both become "aet". In Longest Consecutive Sequence you put every number in a set, then ask whether the number just below it exists. If it does not, that number starts a run of consecutive values.',
+      'The lesson has three tabs, and only the key changes. In Two Sum you store each value and ask about the value you need (target minus the current one). In Group Anagrams the key is the word with its letters sorted, so "eat" and "tea" both become "aet" (a tuple of letter counts works too). In Longest Consecutive Sequence you put every number in a set, then ask whether the number just below it exists. If not, that number starts a run.',
+      'Counting is the same trick with a number as the value: `counts[x] = counts.get(x, 0) + 1`. A **set** is a map that keeps only the keys, which is all you need to drop duplicates or ask "is it here?".',
     ],
   },
   example: {
@@ -52,6 +54,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the table fill up',
-    notice: 'The array is on top and the hash table is below it. The orange cell is the number being handled, and the grey ones are already done. This table has only 5 buckets and uses the key modulo 5 (the remainder after dividing by 5) as the bucket number, so collisions show up quickly: 8 and 3 both land in bucket 3. The label \"look up\" or \"insert\" marks the bucket being used. Switch tabs to see the other two keys.',
+    notice: 'The array is on top and the hash table below it. The orange cell is the number being handled; light blue cells were handled earlier (in Two Sum, they are stored in the map). This toy table has 5 buckets, never grows, and uses key mod 5 (the remainder after dividing by 5) as the bucket, so collisions show up fast: 8 and 3 both land in bucket 3. Labels \"look up\" and \"insert\" mark the bucket used. The anagram tab has one row per sorted key, with no hashing.',
   },
 }

@@ -6,8 +6,9 @@ export const why = (
 )
 
 export const pitfalls = [
-  <>Loop on <code>lo &lt;= hi</code> when checking single elements, and on <code>lo &lt; hi</code> for first-true searches.</>,
-  <>Move to <code>mid + 1</code> or <code>mid - 1</code> when mid is ruled out. Reusing it can loop forever.</>,
+  <>Loop on <code>lo &lt;= hi</code> when checking single elements, and on <code>lo &lt; hi</code> for first-true searches (the first position where a yes/no question turns to yes).</>,
+  <>With <code>lo &lt;= hi</code>, always move to <code>mid + 1</code> or <code>mid - 1</code>: reusing <code>mid</code> can loop forever. If you keep <code>mid</code> (<code>hi = mid</code>), loop on <code>lo &lt; hi</code> instead.</>,
+  <>In C++ or Java write <code>mid = lo + (hi - lo) // 2</code> so <code>lo + hi</code> cannot overflow (Python does not need it).</>,
   <>Try the missing-target input to watch the bracket collapse to nothing.</>,
   <>Switch to the answer-space variant to see the same loop run on a yes/no question.</>,
 ]

@@ -258,3 +258,23 @@ Visualization vs code: array status label `a[lo..hi]` and `lo <= hi` check agree
 - Rendered page at https://dsa.yurinnick.dev/topics/binary-search: returned HTTP 200, but I reviewed source files only, so layout, order of cards and colours as shown to the learner are unchecked (colour names checked in `ArrayStrip.css` only).
 - LeetCode editorials and discuss pages were not loaded; "standard or intended solution" for rows 74, 33, 153, 34, 1011, 410, 4, 162 rests on the problem statements' complexity requirements plus my own knowledge, not on a fetched editorial. The statements do require O(log n) for 704, 34, 4 ("The overall run time complexity should be O(log (m+n))"), and 162 ("You must write an algorithm that runs in O(log n) time").
 - I did not run the React components (visual rendering, interaction); trace data and code were checked by re-implementing the lesson's algorithms in Python from `model.ts`, not by executing the TypeScript. The Python re-implementation reproduces the same hours table and answers that `model.ts` computes (formulae are identical), but the exact trace messages were not diffed.
+
+## Resolution
+- F1 fixed: `limits` card reworded ("needs one safe look": yes/no question that flips once, sorted array the common case, rotated/peak rules noted); curriculum `core` and `when` reworded; row notes for 33, 153, 162 made consistent.
+- F2 fixed: `watch.notice` now says the bracket shrinks to about half its size.
+- F3 fixed: `extra` card gained two paragraphs (first-true loop `lo < hi` / `hi = mid`, bounds, definition of "first true", cost log(range) x one check); `when` names "minimize the maximum / maximize the minimum". Full how-steps and example for the answer tab are in the TODO file.
+- F4 fixed: pitfall now scopes the "loop forever" warning to `lo <= hi` and points to `lo < hi` when keeping `mid`.
+- F5 fixed: random-access precondition added to `limits`.
+- F6 fixed: `preamble: ['from math import ceil']` on the answer panel.
+- F7 fixed: complete `template` in curriculum JSON.
+- F8 fixed: complexity chip reworded without `N` and `ok`.
+- F9 fixed: analogy says numbers are the positions and covers the missing-target case.
+- F10 fixed: overflow pitfall added.
+- F11 fixed: example intro notes the visualization uses a ten-item list; how step 2 gives the rounding rule.
+- F12 fixed: rows reordered by difficulty (162 after 153, before the answer-space rows and Hards).
+- F13 fixed: `extra` card links the first-true loop to lower bound, LC 34 and LC 35; rows 35, 34, 153 notes say so. Full teaching is TODO.
+- F14 fixed: row 410 uses `k` and states bounds.
+- F15 fixed: how step 2 gives `mid = (lo + hi) // 2` and rounding.
+- F16 fixed: idea sentence covers the equal case.
+- F17 fixed: row 74 note defines `n` as columns.
+- Added Easy row LC 35 Search Insert Position (verified via LeetCode GraphQL: Easy, not premium).

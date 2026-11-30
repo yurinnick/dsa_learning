@@ -42,6 +42,14 @@ const SEG_PRESETS: SegCase[] = [
 ]
 export const segPresets = SEG_PRESETS.map((p) => p.label)
 
+// Shown above the numbered lines: the state the functions use, and how they are called.
+const segPreamble = (vals: number[]) => [
+  `a = [${vals.join(', ')}]   # the array`,
+  'n = len(a)',
+  't = [0] * (4 * n)   # node 1 is the root; 4n slots is always enough',
+  '# root calls: build(1, 0, n - 1), update(1, 0, n - 1, i, v), query(1, 0, n - 1, l, r)',
+]
+
 const SEG_CODE = [
   'def build(node, lo, hi):',
   '    if lo == hi: t[node] = a[lo]; return',
@@ -69,6 +77,8 @@ function shapeOf(id: number, lo: number, hi: number): SegShape {
 
 const walk = (s: SegShape, f: (n: SegShape) => void) => { f(s); if (s.left) { walk(s.left, f); walk(s.right!, f) } }
 const range = (s: SegShape) => `[${s.lo},${s.hi}]`
+/** Negative numbers in parentheses so `a + -3` reads as `a + (-3)`. */
+const sg = (x: number) => (x < 0 ? `(${x})` : String(x))
 
 const segRounds: RoundSpec<SegStep> = {
   labels: ['THIS NODE', 'NEXT NODE'],
@@ -127,8 +137,9 @@ export function segTrace(p: SegCase): SegModel {
     t[s.id] = l + r
     done.push(s.id)
     cur = s.id
-    visits++
-    const pulled = `t[${s.id}] = t[${s.left!.id}] + t[${s.right!.id}] = ${l} + ${r} = ${l + r}. A parent is always the sum of its two halves, so its range ${range(s)} stays correct.`
+    // Building counts each parent filled; on the way back up in an update the nodes were already counted going down.
+    if (phase === 'build') visits++
+    const pulled = `t[${s.id}] = t[${s.left!.id}] + t[${s.right!.id}] = ${sg(l)} + ${sg(r)} = ${sg(l + r)}. A parent is always the sum of its two halves, so its range ${range(s)} stays correct.`
     const hints = phase === 'build'
       ? noteB({ 3: `t[${s.left!.id}]: ${l}, t[${s.right!.id}]: ${r}`, 4: `t[${s.id}]: ${l + r}` }, true)
       : noteU({ ...updFrame(s), 10: `t[${s.id}]: ${l + r}` }, true)
@@ -156,7 +167,7 @@ export function segTrace(p: SegCase): SegModel {
       a[ui] = uv
       t[s.id] = uv
       done.push(s.id)
-      push(6, `Leaf ${range(s)} reached: t[${s.id}] = ${uv} (it was ${old}). Only the nodes above it can now be stale.`, noteU({ 5: `i: ${ui}, v: ${uv}`, 6: `t[${s.id}]: ${uv}` }, true))
+      push(6, `Leaf ${range(s)} reached: t[${s.id}] = ${sg(uv)} (it was ${sg(old)}). Only the nodes above it can now be stale.`, noteU({ 5: `i: ${ui}, v: ${uv}`, 6: `t[${s.id}]: ${uv}` }, true))
     } else {
       const goLeft = ui <= s.left.hi
       push(goLeft ? 8 : 9, `Node ${range(s)}: mid = ${s.left.hi}. Index ${ui} ${goLeft ? `<= ${s.left.hi}, so it lives in the left half` : `> ${s.left.hi}, so it lives in the right half`}.`,
@@ -185,7 +196,7 @@ export function segTrace(p: SegCase): SegModel {
     } else if (ql <= s.lo && s.hi <= qr) {
       counted.push(s.id)
       acc! += t[s.id]!
-      push(13, `Node ${range(s)} lies entirely inside [${ql},${qr}], so its stored sum ${t[s.id]} is used as is. Running total: ${acc}.`,
+      push(13, `Node ${range(s)} lies entirely inside [${ql},${qr}], so its stored sum ${sg(t[s.id]!)} is used as is. Running total: ${sg(acc!)}.`,
         noteQ(qryFrame(s), true), 'take')
     } else {
       push(15, `Node ${range(s)} only partly overlaps [${ql},${qr}]: neither all of it nor none of it counts, so split into both halves.`,
@@ -198,7 +209,7 @@ export function segTrace(p: SegCase): SegModel {
   query(shape)
   cur = -1
   const rootCovered = ql <= 0 && n - 1 <= qr
-  push(rootCovered ? 13 : 15, `sum(${ql}..${qr}) = ${acc}, assembled from ${counted.length} whole node${counted.length === 1 ? '' : 's'} instead of ${qr - ql + 1} separate cells.`,
+  push(rootCovered ? 13 : 15, `sum(${ql}..${qr}) = ${sg(acc!)}, assembled from ${counted.length} whole node${counted.length === 1 ? '' : 's'} instead of ${qr - ql + 1} separate cell${qr - ql + 1 === 1 ? '' : 's'}.`,
     noteQ({ ...qryFrame(shape), ...(rootCovered ? {} : { 15: `return: ${acc}` }) }, true))
   // Rounds: a node visit opens a round (row 0); the outcome that follows fills row 1.
   // Consecutive outcome steps alternate so a round never holds more than one per row.
@@ -223,7 +234,7 @@ export function segTrace(p: SegCase): SegModel {
   const ok = acc === want && nodesOk
 
   return {
-    family: 'seg', steps, rounds: segRounds, code: SEG_CODE, fileName: 'segment_tree.py', shape, query: [ql, qr],
+    family: 'seg', steps, rounds: segRounds, code: SEG_CODE, preamble: segPreamble(p.vals), fileName: 'segment_tree.py', shape, query: [ql, qr],
     problem: `a = [${p.vals.join(', ')}]   update(${ui}, ${uv})   sum(${ql}..${qr})`,
     status: (s) => ({
       label: s.cur < 0 ? undefined : `node ${s.cur}`,
@@ -287,6 +298,12 @@ const BIT_PRESETS: BitCase[] = [
 ]
 export const bitPresets = BIT_PRESETS.map((p) => p.label)
 
+const bitPreamble = (n: number) => [
+  `n = ${n}   # number of positions, counted from 1`,
+  'tree = [0] * (n + 1)   # tree[0] is never used',
+  '# build: tree starts at zero, then call add(i, a[i]) for every position i',
+]
+
 const BIT_CODE = [
   'def add(i, d):',
   '    while i <= n:',
@@ -346,7 +363,7 @@ export function bitTrace(p: BitCase): BitModel {
     touched.push(i)
     hot = i
     count++
-    push(2, `tree[${i}] += ${d}. It stores ${block(i)}, which include position ${ui}, so its total must change.`, note({ 1: 'i <= n: True', 2: `tree[${i}]: ${tree[i]}` }, true))
+    push(2, `tree[${i}] += ${sg(d)}. It stores ${block(i)}, which ${lowbit(i) === 1 ? 'is' : 'include'} position ${ui}${lowbit(i) === 1 ? ' itself' : ''}, so its total must change.`, note({ 1: 'i <= n: True', 2: `tree[${i}]: ${tree[i]}` }, true))
     const prev = i
     const next = i + lowbit(i)
     k = next
@@ -354,7 +371,7 @@ export function bitTrace(p: BitCase): BitModel {
     hot = 0
     push(3, `i += i & -i: ${prev} + ${lowbit(prev)} = ${next}${next > n ? `, past n = ${n}. No further cell covers position ${ui}.` : `. tree[${next}] is the next block that contains position ${ui}.`}`, note({ 3: `i: ${next}` }))
   }
-  push(1, `i is beyond n, so the loop ends after ${touched.length} cell${touched.length === 1 ? '' : 's'} instead of touching all ${n}.`, note({ 1: 'i <= n: False' }, true))
+  push(1, `i is beyond n, so the loop ends after ${touched.length} cell${touched.length === 1 ? '' : 's'}${touched.length === n ? '' : ` instead of touching all ${n}`}.`, note({ 1: 'i <= n: False' }, true))
 
   phase = 'query'
   const prefix = (end: number, slot: 0 | 1) => {
@@ -369,20 +386,20 @@ export function bitTrace(p: BitCase): BitModel {
       touched.push(i)
       hot = i
       count++
-      push(7, `s += tree[${i}] = ${tree[i]} (${block(i)}). Running total: ${s}.`, note({ 6: 'i > 0: True', 7: `s: ${s}` }, true))
+      push(7, `s += tree[${i}] = ${sg(tree[i])} (${block(i)}). Running total: ${sg(s)}.`, note({ 6: 'i > 0: True', 7: `s: ${s}` }, true))
       const next = i - lowbit(i)
       i = next
       hot = 0
       push(8, `i -= i & -i clears the lowest set bit${next === 0 ? ', leaving 0. The prefix is fully covered.' : `. The blocks before ${next + 1} are still unread, so jump to tree[${next}].`}`, note({ 8: `i: ${next}` }))
     }
     pr = slot === 0 ? [s, pr[1]] : [pr[0], s]
-    push(9, `prefix(${end}) = ${s}.`, note({ 6: 'i > 0: False', 9: `return: ${s}` }, true))
+    push(9, `prefix(${end}) = ${sg(s)}.`, note({ 6: 'i > 0: False', 9: `return: ${s}` }, true))
   }
   prefix(qr, 0)
   prefix(ql - 1, 1)
   const total = pr[0]! - pr[1]!
   touched = []
-  push(11, `range_sum(${ql}, ${qr}) = prefix(${qr}) - prefix(${ql - 1}) = ${pr[0]} - ${pr[1]} = ${total}.`, note({ 4: undefined, 5: undefined, 11: `${pr[0]} - ${pr[1]} = ${total}` }, true))
+  push(11, `range_sum(${ql}, ${qr}) = prefix(${qr}) - prefix(${ql - 1}) = ${sg(pr[0]!)} - ${sg(pr[1]!)} = ${sg(total)}.`, note({ 4: undefined, 5: undefined, 11: `${sg(pr[0]!)} - ${sg(pr[1]!)} = ${sg(total)}` }, true))
 
   let want = 0
   for (let k = ql; k <= qr; k++) want += a[k]
@@ -395,7 +412,7 @@ export function bitTrace(p: BitCase): BitModel {
   const ok = total === want && cellsOk
 
   return {
-    family: 'bit', n, steps, rounds: bitRounds, code: BIT_CODE, fileName: 'fenwick.py',
+    family: 'bit', n, steps, rounds: bitRounds, code: BIT_CODE, preamble: bitPreamble(n), fileName: 'fenwick.py',
     problem: `a = [${p.vals.join(', ')}] (1-indexed)   add(${ui}, ${d})   sum(${ql}..${qr})`,
     status: (st) => ({
       label: st.i > 0 ? `i = ${st.i} (binary ${st.i.toString(2)})` : undefined,
@@ -411,7 +428,7 @@ export function bitTrace(p: BitCase): BitModel {
     },
     legend: [
       { label: 'Cell just used', kind: 'hot' },
-      { label: 'Block read or changed', kind: 'range' },
+      { label: 'Block read or changed', kind: 'soft' },
     ],
     verify: {
       ok,

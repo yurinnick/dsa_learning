@@ -49,7 +49,7 @@ function walk(start: string | null, next: Map<string, string | null>, val: Map<s
   return out
 }
 
-type FinishArgs = Pick<LLModel, 'kind' | 'code' | 'fileName' | 'problem' | 'legend' | 'result' | 'rounds'> & {
+type FinishArgs = Pick<LLModel, 'kind' | 'code' | 'preamble' | 'fileName' | 'problem' | 'legend' | 'result' | 'rounds'> & {
   steps: LLStep[]
   /** Values `result` must equal. */
   expected: number[]
@@ -67,14 +67,22 @@ const finish = ({ steps, expected, also = true, text, note, ...rest }: FinishArg
 
 /* ---------- LC 206: reverse in place ---------- */
 
+const LISTNODE_PREAMBLE = [
+  'class ListNode:',
+  '    def __init__(self, val=0, next=None):',
+  '        self.val = val',
+  '        self.next = next',
+]
+
 const REVERSE_CODE = [
-  'prev, cur = None, head',
-  'while cur:',
-  '    nxt = cur.next',
-  '    cur.next = prev',
-  '    prev = cur',
-  '    cur = nxt',
-  'return prev',
+  'def reverse_list(head):',
+  '    prev, cur = None, head',
+  '    while cur:',
+  '        nxt = cur.next',
+  '        cur.next = prev',
+  '        prev = cur',
+  '        cur = nxt',
+  '    return prev',
 ]
 
 export function reverseModel(vals: number[]): LLModel {
@@ -83,7 +91,7 @@ export function reverseModel(vals: number[]): LLModel {
   const val = new Map(id.map((k, i) => [k, vals[i]]))
   const next = new Map<string, string | null>(id.map((k, i) => [k, id[i + 1] ?? null]))
   const done = new Set<string>()
-  const note = hintTracker([0])
+  const note = hintTracker([1])
   const nv = (k: string | null | undefined) => (k ? String(val.get(k)) : 'None')
   let prev: string | null = null
   let cur: string | null = id[0] ?? null
@@ -96,26 +104,26 @@ export function reverseModel(vals: number[]): LLModel {
     push({ ...s, hot: hotPtrs }, [{ nodes }], pointers, [tile('Reversed', done.size), tile('Left', vals.length - done.size), tile('cur', cur ? val.get(cur)! : 'null')])
   }
 
-  snap({ line: 0, hints: note({ 0: `prev: None, cur: ${nv(cur)}` }), msg: vals.length ? 'prev starts as null because the new tail of the list points at nothing. cur starts at the head.' : 'The list is empty: cur is null, so there is nothing to reverse.' })
+  snap({ line: 1, hints: note({ 1: `prev: None, cur: ${nv(cur)}` }), msg: vals.length ? 'prev starts as null because the new tail of the list points at nothing. cur starts at the head.' : 'The list is empty: cur is null, so there is nothing to reverse.' })
   while (cur) {
     nxt = next.get(cur) ?? null
-    snap({ line: 2, hints: note({ 1: `cur: ${nv(cur)}`, 2: `nxt: ${nv(nxt)}` }, true), msg: `Save cur.next in nxt. The next step overwrites that link, and without nxt the rest of the list would be unreachable.` }, ['next'])
+    snap({ line: 3, hints: note({ 2: `cur: ${nv(cur)}`, 3: `nxt: ${nv(nxt)}` }, true), msg: `Save cur.next in nxt. The next step overwrites that link, and without nxt the rest of the list would be unreachable.` }, ['next'])
     next.set(cur, prev)
-    snap({ line: 3, hints: note({ 3: `cur.next: ${nv(prev)}` }), msg: `Point cur.next back at prev (${prev ? val.get(prev) : 'null'}). This one link is now reversed.`, hotLinks: [cur] }, ['cur'])
+    snap({ line: 4, hints: note({ 4: `cur.next: ${nv(prev)}` }), msg: `Point cur.next back at prev (${prev ? val.get(prev) : 'null'}). This one link is now reversed.`, hotLinks: [cur] }, ['cur'])
     prev = cur
     done.add(cur)
-    snap({ line: 4, hints: note({ 4: `prev: ${nv(prev)}` }), msg: `Move prev onto cur: the reversed part now starts at ${val.get(cur)}.` }, ['prev'])
+    snap({ line: 5, hints: note({ 5: `prev: ${nv(prev)}` }), msg: `Move prev onto cur: the reversed part now starts at ${val.get(cur)}.` }, ['prev'])
     cur = nxt
-    snap({ line: 5, hints: note({ 5: `cur: ${nv(cur)}` }), msg: cur ? `Move cur to the saved node ${val.get(cur)} and repeat.` : 'cur becomes null: the old tail was the last node.' }, ['cur'])
+    snap({ line: 6, hints: note({ 6: `cur: ${nv(cur)}` }), msg: cur ? `Move cur to the saved node ${val.get(cur)} and repeat.` : 'cur becomes null: the old tail was the last node.' }, ['cur'])
     nxt = undefined
   }
-  snap({ line: 1, hints: note({ 1: 'cur: None' }, true), msg: 'cur is null, so the loop ends. Every link has been flipped and prev is the old tail.' })
-  snap({ line: 6, hints: note({ 6: `return: ${nv(prev)}` }), msg: prev ? `Return prev (${val.get(prev)}) as the new head.` : 'Return prev, which is still null: the empty list reversed is empty.' })
+  snap({ line: 2, hints: note({ 2: 'cur: None' }, true), msg: 'cur is null, so the loop ends. Every link has been flipped and prev is the old tail.' })
+  snap({ line: 7, hints: note({ 7: `return: ${nv(prev)}` }), msg: prev ? `Return prev (${val.get(prev)}) as the new head.` : 'Return prev, which is still null: the empty list reversed is empty.' })
 
   const result = walk(prev, next, val)
   return finish({
-    kind: 'reverse', steps, rounds: roundsOf(['SAVE', 'FLIP', 'SHIFT PREV', 'SHIFT CUR'], ['', 'Point cur.next back at prev.', 'Move prev onto cur.', 'Move cur to the saved node.'], { 2: 0, 3: 1, 4: 2, 5: 3, ...(vals.length ? {} : { 1: 0 as number }) }), code: REVERSE_CODE, fileName: 'reverse_list.py', problem: `head = [${vals.join(', ')}]`,
-    legend: [{ label: 'cur (being rewired)', kind: 'hot' }, { label: 'Already reversed', kind: 'done' }, { label: 'Not yet visited', kind: 'node' }],
+    kind: 'reverse', steps, rounds: roundsOf(['SAVE', 'FLIP', 'SHIFT PREV', 'SHIFT CUR'], ['', 'Point cur.next back at prev.', 'Move prev onto cur.', 'Move cur to the saved node.'], { 3: 0, 4: 1, 5: 2, 6: 3, ...(vals.length ? {} : { 2: 0 as number }) }), code: REVERSE_CODE, preamble: LISTNODE_PREAMBLE, fileName: 'reverse_list.py', problem: `head = [${vals.join(', ')}]`,
+    legend: [{ label: 'cur (being rewired)', kind: 'warm' }, { label: 'Already reversed', kind: 'done' }, { label: 'Not yet visited', kind: 'range' }],
     result, expected: vals.slice().reverse(), text: 'Checked against reversing the values with Array.reverse.',
     note: 'Walking the rewired links from the returned head gives the same sequence as the reversed array.',
   })
@@ -124,15 +132,16 @@ export function reverseModel(vals: number[]): LLModel {
 /* ---------- LC 21: merge two sorted lists ---------- */
 
 const MERGE_CODE = [
-  'dummy = tail = ListNode()',
-  'while a and b:',
-  '    if a.val <= b.val:',
-  '        tail.next, a = a, a.next',
-  '    else:',
-  '        tail.next, b = b, b.next',
-  '    tail = tail.next',
-  'tail.next = a or b',
-  'return dummy.next',
+  'def merge_two_lists(a, b):',
+  '    dummy = tail = ListNode()',
+  '    while a and b:',
+  '        if a.val <= b.val:',
+  '            tail.next, a = a, a.next',
+  '        else:',
+  '            tail.next, b = b, b.next',
+  '        tail = tail.next',
+  '    tail.next = a or b',
+  '    return dummy.next',
 ]
 
 export function mergeModel(av: number[], bv: number[]): LLModel {
@@ -144,7 +153,7 @@ export function mergeModel(av: number[], bv: number[]): LLModel {
   let ib = 0
   const out: string[] = []
   let tailAt = 'dummy'
-  const note = hintTracker([0])
+  const note = hintTracker([1])
   const nv = (k: string | undefined) => (k ? String(val.get(k)) : 'None')
 
   const snap = (s: StepInit, hotPtrs: string[] = []) => {
@@ -156,21 +165,21 @@ export function mergeModel(av: number[], bv: number[]): LLModel {
       pointers, [tile('Merged', out.length), tile('Left in a', aId.length - ia), tile('Left in b', bId.length - ib)])
   }
 
-  snap({ line: 0, hints: note({ 0: 'dummy = tail: D' }), msg: 'Start with a dummy node. tail always points at the end of the merged list, so the first real node needs no special case.' })
+  snap({ line: 1, hints: note({ 1: 'dummy = tail: D' }), msg: 'Start with a dummy node. tail always points at the end of the merged list, so the first real node needs no special case.' })
   while (ia < aId.length && ib < bId.length) {
     const takeA = av[ia] <= bv[ib]
     snap({
-      line: 2, hints: note({ 1: 'a and b: True', 2: `${av[ia]} <= ${bv[ib]}: ${takeA ? 'True' : 'False'}` }, true), decision: true, answer: takeA ? 'a' : 'b', prompt: 'Which node is attached next?',
+      line: 3, hints: note({ 2: 'a and b: True', 3: `${av[ia]} <= ${bv[ib]}: ${takeA ? 'True' : 'False'}` }, true), decision: true, answer: takeA ? 'a' : 'b', prompt: 'Which node is attached next?',
       msg: `Compare a (${av[ia]}) with b (${bv[ib]}). ${takeA ? (av[ia] === bv[ib] ? 'They are equal, and <= takes a so the order of equal values stays stable.' : 'a is smaller, so it goes next.') : 'b is smaller, so it goes next.'}`,
     }, ['a', 'b'])
     const old = tailAt
     const taken = takeA ? aId[ia++] : bId[ib++]
     out.push(taken)
-    snap({ line: takeA ? 3 : 5, hints: note({ [takeA ? 3 : 5]: `tail.next: ${val.get(taken)}, ${takeA ? 'a' : 'b'}: ${nv(takeA ? aId[ia] : bId[ib])}` }), msg: `Link tail.next to ${val.get(taken)} and advance ${takeA ? 'a' : 'b'}. Both lists are sorted, so nothing still waiting can be smaller.`, hotLinks: [old] }, [takeA ? 'a' : 'b'])
+    snap({ line: takeA ? 4 : 6, hints: note({ [takeA ? 4 : 6]: `tail.next: ${val.get(taken)}, ${takeA ? 'a' : 'b'}: ${nv(takeA ? aId[ia] : bId[ib])}` }), msg: `Link tail.next to ${val.get(taken)} and advance ${takeA ? 'a' : 'b'}. Both lists are sorted, so nothing still waiting can be smaller.`, hotLinks: [old] }, [takeA ? 'a' : 'b'])
     tailAt = taken
-    snap({ line: 6, hints: note({ 6: `tail: ${val.get(taken)}` }), msg: `Move tail onto ${val.get(taken)} so the next node is appended after it.` }, ['tail'])
+    snap({ line: 7, hints: note({ 7: `tail: ${val.get(taken)}` }), msg: `Move tail onto ${val.get(taken)} so the next node is appended after it.` }, ['tail'])
   }
-  snap({ line: 1, hints: note({ 1: 'a and b: False' }, true), msg: `${ia === aId.length ? 'List a' : 'List b'} is empty, so no more comparisons are needed.` })
+  snap({ line: 2, hints: note({ 2: 'a and b: False' }, true), msg: `${ia === aId.length ? 'List a' : 'List b'} is empty, so no more comparisons are needed.` })
   const rest = [...aId.slice(ia), ...bId.slice(ib)]
   const old = tailAt
   out.push(...rest)
@@ -178,10 +187,10 @@ export function mergeModel(av: number[], bv: number[]): LLModel {
   ib = bId.length
   if (rest.length) tailAt = rest[rest.length - 1]
   snap({
-    line: 7, hints: note({ 7: rest.length ? `tail.next: ${fmt(rest.map((k) => val.get(k)!))}` : 'tail.next: None' }), hotLinks: rest.length ? [old] : [],
-    msg: rest.length ? `Link tail.next to the remaining list (${rest.map((k) => val.get(k)).join(', ')}). It is already sorted and larger than everything merged, so it attaches in one move.` : 'Both lists ended together, so there is no remainder to attach.',
+    line: 8, hints: note({ 8: rest.length ? `tail.next: ${fmt(rest.map((k) => val.get(k)!))}` : 'tail.next: None' }), hotLinks: rest.length ? [old] : [],
+    msg: rest.length ? `Link tail.next to the remaining list (${rest.map((k) => val.get(k)).join(', ')}). It is already sorted and no smaller than anything merged, so it attaches in one move.` : 'Both lists ended together, so there is no remainder to attach.',
   }, rest.length ? ['tail'] : [])
-  snap({ line: 8, hints: note({ 8: `return: ${nv(out[0])}` }), msg: out.length ? `Return dummy.next (${val.get(out[0])}) and drop the dummy.` : 'Return dummy.next, which is null: both inputs were empty.' })
+  snap({ line: 9, hints: note({ 9: `return: ${nv(out[0])}` }), msg: out.length ? `Return dummy.next (${val.get(out[0])}) and drop the dummy.` : 'Return dummy.next, which is null: both inputs were empty.' })
 
   const next = new Map<string, string | null>(out.map((k, i) => [k, out[i + 1] ?? null]))
   const result = walk(out[0] ?? null, next, val)
@@ -190,8 +199,8 @@ export function mergeModel(av: number[], bv: number[]): LLModel {
   const tagged = [...av.map((v, i) => ({ v, src: 0, i })), ...bv.map((v, i) => ({ v, src: 1, i }))]
     .sort((x, y) => x.v - y.v || x.src - y.src || x.i - y.i)
   return finish({
-    kind: 'merge', steps, rounds: roundsOf(['COMPARE', 'LINK', 'MOVE TAIL'], ['', 'Link tail.next to the smaller node.', 'Move tail onto the new node.'], { 2: 0, 3: 1, 5: 1, 6: 2, ...(av.length && bv.length ? {} : { 1: 0 as number }) }), code: MERGE_CODE, fileName: 'merge_two_lists.py', problem: `a = [${av.join(', ') || ' '}], b = [${bv.join(', ') || ' '}]`,
-    legend: [{ label: 'Compared or tail', kind: 'hot' }, { label: 'Attached to merged', kind: 'done' }, { label: 'Dummy', kind: 'dim' }, { label: 'Waiting', kind: 'node' }],
+    kind: 'merge', steps, rounds: roundsOf(['COMPARE', 'LINK', 'MOVE TAIL'], ['', 'Link tail.next to the smaller node.', 'Move tail onto the new node.'], { 3: 0, 4: 1, 6: 1, 7: 2, ...(av.length && bv.length ? {} : { 2: 0 as number }) }), code: MERGE_CODE, preamble: LISTNODE_PREAMBLE, fileName: 'merge_two_lists.py', problem: `a = [${av.join(', ') || ' '}], b = [${bv.join(', ') || ' '}]`,
+    legend: [{ label: 'Tail (end of merged list)', kind: 'warm' }, { label: 'Attached to merged', kind: 'done' }, { label: 'Dummy (dashed)', kind: 'dashed' }, { label: 'Waiting', kind: 'range' }],
     result, expected: tagged.map((t) => t.v), also: same(out, tagged.map((t) => (t.src ? bId[t.i] : aId[t.i]))),
     text: 'Checked against a stable sort of the combined values, including which list each tied node came from.',
     note: 'Values and the origin of every node match a stable sort of the concatenation.',
@@ -201,14 +210,15 @@ export function mergeModel(av: number[], bv: number[]): LLModel {
 /* ---------- LC 19: remove nth from end ---------- */
 
 const REMOVE_CODE = [
-  'dummy = ListNode(0, head)',
-  'fast = slow = dummy',
-  'for _ in range(n):',
-  '    fast = fast.next',
-  'while fast.next:',
-  '    fast, slow = fast.next, slow.next',
-  'slow.next = slow.next.next',
-  'return dummy.next',
+  'def remove_nth_from_end(head, n):',
+  '    dummy = ListNode(0, head)',
+  '    fast = slow = dummy',
+  '    for _ in range(n):',
+  '        fast = fast.next',
+  '    while fast.next:',
+  '        fast, slow = fast.next, slow.next',
+  '    slow.next = slow.next.next',
+  '    return dummy.next',
 ]
 
 export function removeModel(vals: number[], n: number): LLModel {
@@ -220,7 +230,7 @@ export function removeModel(vals: number[], n: number): LLModel {
   let slow = -1
   let removed: string | null = null
   let walked = 0
-  const note = hintTracker([0, 1])
+  const note = hintTracker([1, 2])
   const nm = (i: number) => (i === 0 ? 'dummy' : String(val.get(id[i])))
 
   const snap = (s: StepInit, hotPtrs: string[] = [], showHead = false) => {
@@ -234,30 +244,30 @@ export function removeModel(vals: number[], n: number): LLModel {
     push({ ...s, hot: hotPtrs }, [{ nodes: shown }], pointers, [tile('n', n), tile('Gap', fast < 0 ? 0 : fast - slow), tile('Moves', walked)])
   }
 
-  snap({ line: 0, hints: note({ 0: `dummy.next: ${vals.length ? vals[0] : 'None'}` }), msg: `Put a dummy node before the head. If the node to delete is the head, slow can still stop on a real node (the dummy) just before it.` })
+  snap({ line: 1, hints: note({ 1: `dummy.next: ${vals.length ? vals[0] : 'None'}` }), msg: `Put a dummy node before the head. If the node to delete is the head, slow can still stop on the dummy, the node just before the head.` })
   fast = slow = 0
-  snap({ line: 1, hints: note({ 1: 'fast = slow: dummy' }), msg: 'fast and slow both start at the dummy.' }, ['fast', 'slow'])
+  snap({ line: 2, hints: note({ 2: 'fast = slow: dummy' }), msg: 'fast and slow both start at the dummy.' }, ['fast', 'slow'])
   for (let k = 1; k <= n; k++) {
     fast++
     walked++
-    snap({ line: 3, hints: note({ 2: `range: ${k} of ${n}`, 3: `fast: ${nm(fast)}` }, true), msg: k < n ? `Advance fast alone (${k} of ${n}). The gap between fast and slow grows to ${k}.` : `fast has moved ${n} steps, so it is exactly ${n} nodes ahead of slow. That gap is kept from now on.` }, ['fast'])
+    snap({ line: 4, hints: note({ 3: `range: ${k} of ${n}`, 4: `fast: ${nm(fast)}` }, true), msg: k < n ? `Advance fast alone (${k} of ${n}). The gap between fast and slow grows to ${k}.` : `fast has moved ${n} steps, so it is exactly ${n} nodes ahead of slow. That gap is kept from now on.` }, ['fast'])
   }
   while (next.get(id[fast])) {
     fast++
     slow++
     walked += 2
-    snap({ line: 5, hints: note({ 4: `fast.next: ${nm(fast)}`, 5: `fast: ${nm(fast)}, slow: ${nm(slow)}` }, true), msg: `Advance both by one. The gap stays ${n}, so slow is always ${n} nodes behind fast.` }, ['fast', 'slow'])
+    snap({ line: 6, hints: note({ 5: `fast.next: ${nm(fast)}`, 6: `fast: ${nm(fast)}, slow: ${nm(slow)}` }, true), msg: `Advance both by one. The gap stays ${n}, so slow is always ${n} nodes behind fast.` }, ['fast', 'slow'])
   }
-  snap({ line: 4, hints: note({ 4: 'fast.next: None' }, true), msg: `fast.next is null, so fast is on the last node. Since slow is ${n} behind, slow.next is the ${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'} node from the end.` })
+  snap({ line: 5, hints: note({ 5: 'fast.next: None' }, true), msg: `fast.next is null, so fast is on the last node. Since slow is ${n} behind, slow.next is the ${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'} node from the end.` })
   removed = id[slow + 1]
   next.set(id[slow], next.get(removed) ?? null)
-  snap({ line: 6, hints: note({ 6: `slow.next: ${next.get(id[slow]) ? val.get(next.get(id[slow])!) : 'None'}` }, true), msg: `Set slow.next to the node after ${val.get(removed)}. Nothing points at ${val.get(removed)} any more, so it is removed.`, hotLinks: [id[slow]] }, ['slow'])
-  snap({ line: 7, hints: note({ 7: `return: ${next.get('dummy') ? val.get(next.get('dummy')!) : 'None'}` }), msg: next.get('dummy') ? `Return dummy.next (${val.get(next.get('dummy')!)}).` : 'Return dummy.next, which is null: the only node was removed.' }, [], true)
+  snap({ line: 7, hints: note({ 7: `slow.next: ${next.get(id[slow]) ? val.get(next.get(id[slow])!) : 'None'}` }, true), msg: `Set slow.next to the node after ${val.get(removed)}. Nothing points at ${val.get(removed)} any more, so it is removed.`, hotLinks: [id[slow]] }, ['slow'])
+  snap({ line: 8, hints: note({ 8: `return: ${next.get('dummy') ? val.get(next.get('dummy')!) : 'None'}` }), msg: next.get('dummy') ? `Return dummy.next (${val.get(next.get('dummy')!)}).` : 'Return dummy.next, which is null: the only node was removed.' }, [], true)
 
   const result = walk(next.get('dummy') ?? null, next, val)
   return finish({
-    kind: 'remove', steps, rounds: roundsOf(['ADVANCE', 'CHECK'], ['', 'Check whether fast.next is null.'], { 3: 0, 5: 0, 4: 1 }), code: REMOVE_CODE, fileName: 'remove_nth_from_end.py', problem: `head = [${vals.join(', ')}], n = ${n}`,
-    legend: [{ label: 'fast (current)', kind: 'hot' }, { label: 'Dummy', kind: 'dim' }, { label: 'Node being removed', kind: 'node' }],
+    kind: 'remove', steps, rounds: roundsOf(['ADVANCE', 'CHECK'], ['', 'Check whether fast.next is null.'], { 4: 0, 6: 0, 5: 1 }), code: REMOVE_CODE, preamble: LISTNODE_PREAMBLE, fileName: 'remove_nth_from_end.py', problem: `head = [${vals.join(', ')}], n = ${n}`,
+    legend: [{ label: 'fast (current)', kind: 'warm' }, { label: 'Dummy (dashed)', kind: 'dashed' }, { label: 'Node being removed (dashed)', kind: 'dashed' }],
     result, expected: vals.filter((_, i) => i !== vals.length - n), text: 'Checked against deleting the element at index len - n from a plain array.',
     note: 'Following the links from dummy.next yields the array without the nth value from the end.',
   })
@@ -266,7 +276,7 @@ export function removeModel(vals: number[], n: number): LLModel {
 /* ---------- presets ---------- */
 
 export const REVERSE_PRESETS: { label: string; vals: number[] }[] = [
-  { label: '1 → 2 → 3 → 4 → 5', vals: [1, 2, 3, 4] },
+  { label: '1 → 2 → 3 → 4', vals: [1, 2, 3, 4] },
   { label: 'Empty', vals: [] },
   { label: 'One node', vals: [7] },
   { label: 'Duplicates 2,2,1,1', vals: [2, 2, 1, 1] },

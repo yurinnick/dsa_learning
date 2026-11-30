@@ -61,7 +61,7 @@ const verified = (ok: boolean, what: string, got: string): DPModel['verify'] => 
 
 const LEGEND: DPModel['legend'] = [
   { label: 'Computing now', kind: 'hot' },
-  { label: 'Computed from', kind: 'range' },
+  { label: 'Computed from', kind: 'soft' },
   { label: 'Ruled out', kind: 'dim' },
   { label: 'Answer', kind: 'answer' },
 ]
@@ -104,7 +104,7 @@ export function robberModel(preset: number): DPModel {
     const take = x + (i >= 2 ? (dp[i - 2] as number) : 0)
     const deps = i >= 2 ? [i - 1, i - 2] : [i - 1]
     const best = dp[i - 1] as number
-    add({ kind: 'loop', line: 2, hints: note({ 2: `i: ${i}` }, true), dp, cur: i, from: deps, hot: i - 1, best, ops: wins, decision: true, answer: take > skip ? 'take' : 'skip', prompt: `Predict: is it better to rob house ${i} (worth ${x}) or skip it?`, recurrence: `dp[${i}] = max(dp[${i - 1}], ${i >= 2 ? `dp[${i - 2}] + ` : ''}${x})`, msg: `House ${i} is worth ${x}. Either skip it and keep dp[${i - 1}], or rob it, which rules out house ${i - 1}${i >= 2 ? ` and builds on dp[${i - 2}]` : ''}.` })
+    add({ kind: 'loop', line: 2, hints: note({ 2: `i: ${i}` }, true), dp, cur: i, from: deps, hot: i - 1, best, ops: wins, decision: true, answer: take > skip ? 'take' : 'skip', prompt: `Predict: is it better to rob house ${i} (worth ${x}) or skip it?`, recurrence: `dp[${i}] = max(dp[${i - 1}], ${i >= 2 ? `dp[${i - 2}] + ` : ''}${x})`, msg: `House ${i} is worth ${x}. Either skip it and keep dp[${i - 1}], or rob it, which ${i >= 2 ? `rules out house ${i - 1} and builds on dp[${i - 2}]` : 'has no earlier neighbour to rule out'}.` })
     add({ kind: 'skip', line: 3, hints: note({ 3: `skip: ${skip}` }), dp, cur: i, from: [i - 1], hot: i - 1, best, ops: wins, recurrence: `skip = dp[${i - 1}] = ${skip}`, msg: `Skip house ${i}: the best loot stays dp[${i - 1}] = ${skip}.` })
     add({ kind: 'take', line: 4, hints: note({ 4: `take: ${take}` }), dp, cur: i, from: i >= 2 ? [i - 2] : [], hot: i - 1, best, ops: wins, recurrence: `take = ${x} + ${i >= 2 ? `dp[${i - 2}] = ${take}` : '0 = ' + take}`, msg: i >= 2 ? `Rob house ${i}: add ${x} to dp[${i - 2}] = ${dp[i - 2]}, the best from houses that are not its neighbour. That gives ${take}.` : `Rob house 1: there is no earlier house to skip over, so the loot is just ${x}.` })
     dp[i] = Math.max(skip, take)
@@ -228,7 +228,7 @@ export function coinModel(preset: number, custom: number): DPModel {
       invariant: 'invariant: dp[a] is the fewest coins for a using the coins tried so far for this amount',
     }),
     stats: (i) => [
-      { label: 'AMOUNTS FILLED', value: `${steps[i].cur < 0 ? amount + 1 : steps[i].cur} of ${amount + 1}` },
+      { label: 'AMOUNTS FILLED', value: `${steps[i].cur < 0 ? amount + 1 : Math.max(1, steps[i].cur)} of ${amount + 1}` },
       { label: 'COIN TRIES', value: String(steps[i].ops) },
       { label: 'FEWEST FOR NOW', value: steps[i].cur >= 0 ? show(steps[i].best) : String(ans) },
     ],
@@ -342,7 +342,7 @@ export function lisModel(preset: number): DPModel {
       invariant: 'invariant: dp[j] is final for every j before i, so extending from it is safe',
     }),
     stats: (i) => [
-      { label: 'ELEMENTS DONE', value: `${steps[i].cur < 0 ? n : Math.max(0, steps[i].cur)} of ${n}` },
+      { label: 'ELEMENTS DONE', value: `${steps[i].cur < 0 ? (steps[i].kind === 'init' ? 0 : n) : steps[i].cur} of ${n}` },
       { label: 'PAIRS CHECKED', value: `${steps[i].ops} of ${(n * (n - 1)) / 2}` },
       { label: 'LONGEST SO FAR', value: String(steps[i].best) },
     ],

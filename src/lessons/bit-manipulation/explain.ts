@@ -3,12 +3,12 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Numbers are rows of switches you can flip together',
-    intro: "Inside the computer every whole number is stored as a row of **bits**: tiny switches that are each either 0 or 1. For example 5 is `101`, which means switch on, switch off, switch on. **Bitwise operators** act on every switch of a number in a single step. The key insight is that a few of them undo themselves or touch only one switch, so problems that look like they need extra memory or a long loop can be solved with one number and one pass.",
+    intro: "Inside the computer every whole number is stored as a row of **bits**: tiny switches that are each either 0 or 1. For example 5 is `101`, which means switch on, switch off, switch on. **Bitwise operators** act on every switch of a number at once (for numbers that fit a machine word). The key insight is that a few of them undo themselves or touch only one switch, so problems that look like they need extra memory or a long loop can be solved with one number and one pass.",
   },
   analogy: {
     title: 'Think of a row of light switches',
     body: [
-      'Picture a row of light switches on a wall. A number is the pattern of which ones are up. Now you have a rule: "flip every switch that is up on my pattern card". The card plays the role of one number, the wall plays the role of the answer so far (`res`), and each switch is one bit.',
+      'Picture a row of light switches on a wall. A number is the pattern of which ones are up. Now you have a rule: "flip every switch that is up on my pattern card". The card plays the role of one number, the wall plays the role of the answer so far (`res`), and each switch is one bit. For subsets, the wall is the set of items: a switch that is up means the item goes into the bag.',
       "Apply the same card twice and every flipped switch is flipped back, so the wall looks as if you never touched it. That is **XOR**. Pairs of identical cards cancel out in any order, and only a card that has no twin leaves its mark. The other trick is counting the switches that are up: each time, you find the lowest one that is up and push it down. The number of pushes is the answer.",
     ],
   },
@@ -19,7 +19,7 @@ export const explainer: LessonExplainer = {
       'To find the value that appears once, start `res` at 0 and XOR every number into it. Pairs cancel, so what remains is the lonely value.',
       'To count the 1 bits of `x`, use `x & (x - 1)`. The **AND** operator `&` keeps a switch up only where both numbers have it up. Subtracting 1 turns the lowest 1 into 0 and the zeros below it into 1s, so AND with `x` clears exactly that one bit.',
       'Repeat `x &= x - 1` until `x` is 0 and add 1 to `c` each time. The loop runs once per 1 bit, not once per position.',
-      'To list every subset (every way to pick some of the items, or none) of `n` items, count a number called `mask` from 0 up to `2^n - 1`. Bit `i` of `mask` says whether item `i` is in (1) or out (0).',
+      'To list every subset (every way to pick some of the items, or none) of `n` items, count a number called `mask` from 0 up to `2^n - 1`. Bit `i` of `mask` says whether item `i` is in (1) or out (0). Bits are numbered from the right: bit 0 is the least significant, the rightmost switch.',
     ],
   },
   when: {
@@ -28,12 +28,13 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'It only works if',
-    body: 'XOR cancellation needs every other value to appear an even number of times; with triples the same loop gives nonsense. Subset masks double with each extra item: 20 items already means over a million masks. Check the number size too, because some languages use 32-bit signed integers.',
+    body: 'XOR cancellation needs every other value to appear an even number of times; with triples the same loop gives nonsense. Subset masks double with each extra item: 20 items already means over a million masks. Python ints never overflow, and a negative one acts as if it had endless leading 1 bits, so `x &= x - 1` never ends on it: mask with `x & 0xFFFFFFFF` first. Java, C and JavaScript wrap at 32 bits instead.',
   },
   extra: {
     title: 'What the cost looks like',
     body: [
       'Single number is one pass: 5 numbers means 5 XORs, and the array never needs a set or a counter. Counting bits runs once per 1 bit: 255 is `11111111` so it takes 8 rounds, while 64 is `1000000` and takes just 1. Subsets visit `2^n` masks: 4 items give 16 subsets.',
+      'Building every subset tests n bits per mask, so subsets cost O(n * 2^n) in total. Python also has `int.bit_count()`, which counts the 1 bits in one call; the loop above shows how that count works.',
     ],
   },
   example: {

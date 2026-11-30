@@ -204,3 +204,18 @@ How-steps to code: 1 -> rotate lines 2-4; 2 -> lines 5-7; 3 -> spiral lines 4-17
 ## Unverified claims
 - "Two reflections compose into a quarter turn" (`why`): verified numerically only (transpose then reverse each row equals the clockwise rotation for 3000 random matrices); I found no fetched sentence on the composition of two reflections (Wikipedia Rotation matrix and Reflection pages loaded but I did not locate the sentence).
 - Premium statements: none to check.
+
+## Resolution
+- F1: fixed (retitled "Matrix Manipulation (Rotate, Spiral, Set Zeroes)"; chip, `when`, `core`, `template`, `visualization` rewritten; math rows removed; math tab in TODO).
+- F2: fixed by retitle (geometry removed from the title; row 149 removed; geometry tab in TODO).
+- F3: fixed (chip now "O(m * n) time and O(1) extra space beyond the output ... rotate is n x n, so O(n^2)"; `extra` defines m x n).
+- F4: fixed (`limits` and pitfall 2 say rotate needs a square grid).
+- F5: fixed (pitfall 4 reworded: the interior turns zero).
+- F6: fixed (`limits` names both guards).
+- F7: fixed (pitfall 2 states the direction: reverse each row then transpose, or transpose then reverse the order of the rows).
+- F8: fixed (legend swatches: `answer` blue for finished cells, `warm` orange-soft for "Zero in the first row or column").
+- F9: fixed (guard messages say the loop runs but the range is empty, nothing is read, when that is the case).
+- F10: fixed (added preset "Zero in the corner" with row0 and col0 both true, test added; preset 2 renamed "Zero in column 0 and inside").
+- F11: fixed (rows ordered Easy then Medium).
+- F12: fixed for kept rows (notes rewritten); rows 50, 149, 202 removed to the TODO file.
+- F13: fixed (analogy reworded to mirror reflections, plus a sticky-note clause for set zeroes; `why` states the quarter-turn claim as a fact with the 2 x 2 example).

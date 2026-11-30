@@ -160,3 +160,15 @@ Contradictions: chip "O(h) space" vs BFS tab (F1); "at most one level" vs queue 
 ## Unverified claims
 - "minimum depth point to the queue version" (F5): no source fetched; judged by standard solutions only.
 - Princeton algs4 has no verified tree-traversal page on the allowed list, so no second source for the "queue space O(width)" claim beyond my probe; CLRS/Wikipedia BFS gave no tree-specific statement in the text I fetched.
+
+## Resolution
+- F1: fixed. `extra` now says the queue is about one level wide, O(w), about n/2 on a balanced tree; chip is "O(n) time. Space: O(h) for DFS, O(w) for BFS ...".
+- F2: fixed in text (one sentence in how step 3: own stack, in-order sorted on a BST); explicit-stack tab is todo.
+- F3: fixed. `extra` states h counts nodes (leaf 1, empty 0) and that some books use 0; diameter legend now "Returned (h = nodes down)".
+- F4: fixed. `preamble` of the level-order panel holds `from collections import deque` (step.line unchanged).
+- F5: fixed. `when` softened (BFS can stop at the first leaf; DFS with depth also works).
+- F6: fixed. Pitfall adds the Python ~1000-frame default limit.
+- F7: fixed. By-hand intro says it is a smaller tree than the presets.
+- F8: fixed (analogy clause: managers report their team's depth); Diameter how-step is todo.
+- F9: fixed. Stat relabelled "Calls (with empty spots)"; the pop highlight is left as is.
+- F10: fixed. Rows reordered Easy, Medium, Hard; added 94 and 111 (verified via LeetCode GraphQL, Easy, not premium); 437 removed to TODO.

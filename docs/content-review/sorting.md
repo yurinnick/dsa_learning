@@ -198,3 +198,18 @@ Running how[0..4] on `[6, 3, 8, 1]` reproduces the four by-hand rows. idea, limi
 - LC constraints (e.g. 912 value range, 215 n) and whether LC 169/164/451 intended solutions match the notes beyond tags: statements not fetched.
 - Quickselect "average O(n)" derivation: Wikipedia states the result; I did not find a second independent fetched source (cp-algorithms has no verified quickselect page). Bullinaria p79 only says quicksort can be modified to need only one sub-array for the top m items, and gives average O(n log n) for quicksort.
 - Counting sort in Bullinaria: the notes cover bin/bucket/radix (p83-84), not the prefix-count formulation; counting sort claims rest on Wikipedia and the code run.
+
+## Resolution
+- F1: todo (quickselect and counting how-steps, analogy, example in `fixes/sorting.todo.md`); partly fixed: `extra` now names divide and conquer, and explains quickselect's average O(n) versus O(n^2).
+- F2: fixed. Tab relabelled "Merge sort and inversion count (related to LC 315)"; panel comment, pitfall and LC 315 row say what LC 315 needs (add j when writing left[i], carry indices).
+- F3: fixed. Pitfall defines the Lomuto scheme and says `<=` does not help.
+- F4: fixed. Limits and pitfall say sorted input is slow when the target is at the far end (k = n), one round for k = 1.
+- F5: fixed. Chip now gives space and quickselect worst case; `extra` states space for all three.
+- F6: fixed. Limits and pitfall state non-negative integers and the offset; panel comment documents it (panel unchanged, so lines do not shift).
+- F7: fixed. Done message says two passes over the input plus one over the buckets.
+- F8: fixed. `extra` has the n log n comparison lower bound and why counting sort escapes it.
+- F9: todo (by-hand example for counting sort and quickselect).
+- F10: fixed. Row 169 removed (Boyer-Moore moved to the TODO file).
+- F11: fixed. 164 and 451 removed (TODO: bucket sort), 75 Sort Colors and 88 Merge Sorted Array (Easy, verified via GraphQL) added, order Easy then Med then Hard.
+- F12: fixed. Merge how-step 4 now explains the inversion count.
+- Data hygiene: fixed in `sorting.curriculum.json` (complete template, visualization, when, core).

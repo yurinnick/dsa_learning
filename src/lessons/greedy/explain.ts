@@ -8,7 +8,7 @@ export const explainer: LessonExplainer = {
   analogy: {
     title: 'Think of booking meetings in one room',
     body: [
-      'You manage a single meeting room, and people have requested time slots that may clash. You want to fit in as many meetings as possible. The tempting rule is to take the shortest ones, or the earliest starting ones, but both can go wrong.',
+      'You manage a single meeting room, and people have requested time slots that may clash. You want to fit in as many meetings as possible. The tempting rule is to take the shortest ones (for `[1,4]`, `[3,5]`, `[4,8]` it takes `[3,5]` and fits 1, not 2), or the earliest starting ones, but both can go wrong.',
       'A better rule: always accept the meeting that finishes first among those that still fit. It frees the room as early as possible, which leaves the most time for everyone else. The meeting request is an interval, the clock time when the last accepted meeting ends is `end`, and accepting a meeting means moving `end` forward. Two more problems in this lesson, Jump Game and Gas Station, use the same habit: one running number (`reach`, `tank`) replaces the whole history.',
     ],
   },
@@ -25,11 +25,11 @@ export const explainer: LessonExplainer = {
   },
   when: {
     title: 'Reach for it when',
-    body: 'The problem asks for the most, the fewest, or "is it possible", and you can sort the items or sweep over them once. Phrases like "maximum number of non-overlapping", "minimum number to remove", "can you reach the end" and "which starting station works" are all signals.',
+    body: 'The problem asks for the most, the fewest, or "is it possible" (words that also signal DP, so use greedy only when a safe choice can be argued), and you can sort the items or sweep over them once. Phrases like "maximum number of non-overlapping", "minimum number to remove", "can you reach the end" and "which starting station works" are all signals.',
   },
   limits: {
     title: 'It only works if',
-    body: 'You can argue that the greedy pick is never worse than any other pick. The sorting rule matters: sort by start time and the meeting example breaks, because a long meeting `[1,10]` that starts first would block `[2,3]` and `[4,5]`. Many problems look greedy but are not. Coin change with coins 1, 3 and 4 for amount 6 fails, because taking 4 first gives 3 coins while 3 and 3 needs only 2.',
+    body: 'The greedy choice must be safe (never worse than any other pick) and the rest must be the same problem, smaller. The sort rule matters: by start time, a long `[1,10]` would block `[2,3]` and `[4,5]`. Many problems look greedy but are not. Coin change with coins 1, 3 and 4 for amount 6 fails, because taking 4 first gives 3 coins while 3 and 3 needs only 2.',
   },
   extra: {
     title: 'It is fast because it never backtracks',

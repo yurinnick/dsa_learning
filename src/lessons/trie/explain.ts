@@ -28,12 +28,14 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'Each node holds its own table of children, so a trie can take a lot of memory when the words share little. A node you reach is not necessarily a word: only the end flag says so. A `.` that matches any letter forces you to try every child, so those searches can branch widely.',
+    body: 'Each node holds its own table of children, so a trie can take a lot of memory when the words share little. (With an array of 26 slots per node, each node is bigger still.) A node you reach is not necessarily a word: only the end flag says so. A `.` that matches any letter may have to try every child, so those searches can branch widely.',
   },
   extra: {
     title: 'What a lookup costs',
     body: [
-      'A lookup takes one step per letter. Finding `car` takes 3 steps whether the trie holds 10 words or 10 million, because it never compares against other words. In Big-O terms that is O(L), where L is the length of the word: the work depends on how long the word is, not on how many words are stored.',
+      'A lookup takes one step per letter. Finding `car` takes 3 steps whether the trie holds 10 words or 10 million, because it never compares against other words. In Big-O terms that is O(L), where L is the length of the word: the work depends on how long the word is, not on how many words are stored. This assumes a child is found in O(1), as with a dict or an array.',
+      'A hash set also finds an exact word in about O(L) time. What it cannot do cheaply is answer `startsWith`, because it would have to look at every stored word. A trie answers that in O(L) too, and can list words in alphabetical order.',
+      'Space: at most one node per stored letter plus the root, so O(total letters), where total letters is the sum of the word lengths. Sharing prefixes only shrinks that. The code here uses module functions, not the `class Trie` of LC 208.',
     ],
   },
   example: {

@@ -42,13 +42,23 @@ const roundsFor = (labels: string[], todo: string[], byLine: Record<number, numb
 const statsOf = (steps: AHStep[]) => (i: number) => steps[i].stats
 
 /** What sits in the bucket a key hashes to, as a sentence fragment for collision explanations. */
-function bucketNote(buckets: HashBucket[], key: number) {
+function bucketNote(buckets: HashBucket[], key: number, hit: boolean) {
   const b = hashOf(key)
   const keys = buckets[b].entries.map((e) => e.key)
-  return keys.length === 0
-    ? `Bucket ${b} is empty`
-    : `Bucket ${b} holds ${keys.join(', ')}, which hash to the same bucket but are different keys`
+  if (keys.length === 0) return `Bucket ${b} is empty`
+  if (hit) {
+    const others = keys.filter((k) => k !== String(key))
+    return others.length === 0
+      ? `Bucket ${b} holds only ${key}`
+      : `Bucket ${b} holds ${keys.join(', ')}; ${others.join(', ')} ${others.length === 1 ? 'is a different key' : 'are different keys'} with the same bucket number`
+  }
+  return keys.length === 1
+    ? `Bucket ${b} holds ${keys[0]}, which has the same bucket number but is a different key`
+    : `Bucket ${b} holds ${keys.join(', ')}, which have the same bucket number but are different keys`
 }
+
+/** Negative numbers in parentheses so "12 - (-6)" stays readable. */
+const par = (n: number) => (n < 0 ? `(${n})` : String(n))
 
 const hashBuckets = (m: Map<number, number | undefined>, states: Record<string, HashEntryState> = {}): HashBucket[] => {
   const bs: HashBucket[] = Array.from({ length: BUCKETS }, () => ({ entries: [] }))
@@ -62,7 +72,7 @@ interface TwoSumInput { label: string; nums: number[]; target: number }
 
 const TWO_SUM: TwoSumInput[] = [
   { label: 'Pair, collisions', nums: [8, 3, 14, -6, 7, 5], target: 12 },
-  { label: 'Duplicate values', nums: [3, 3, 4, 9, 1], target: 6 },
+  { label: 'Duplicate values', nums: [2, 2, 9, 5], target: 7 },
   { label: 'No solution', nums: [1, 4, 6, 9, 13, 2], target: 30 },
   { label: 'One element', nums: [5], target: 10 },
 ]
@@ -98,7 +108,7 @@ export function twoSumModel(preset: number, custom: number): AHModel {
       ...o,
       cells,
       buckets: hashBuckets(seen, o.states),
-      stats: [stat('LOOKUPS', lookups), stat('MAP SIZE', seen.size), stat('PAIRS BRUTE FORCE WOULD TRY', (Math.min(Math.max(i, 0), nums.length) * (Math.min(Math.max(i, 0), nums.length) - 1)) / 2)],
+      stats: [stat('LOOKUPS', lookups), stat('MAP SIZE', seen.size), stat('PAIRS A NESTED LOOP WOULD HAVE TRIED', ((c) => (c * (c + 1)) / 2)(Math.min(Math.max(i, 0), nums.length - 1)))],
     }))
   }
 
@@ -109,7 +119,7 @@ export function twoSumModel(preset: number, custom: number): AHModel {
     push(i, { line: 2, hints: note({ 2: `x: ${x}, i: ${i}` }, true), msg: `Take x = ${x} at index ${i}. Everything before index ${i} is already in the map.` })
     push(i, {
       line: 3, need, hints: note({ 3: `need: ${need}` }), incoming: { key: String(need), label: 'look up', bucket: hashOf(need) },
-      msg: `x needs a partner of ${target} - ${x} = ${need}. Hash ${need} to bucket ${hashOf(need)} to find out if it appeared earlier.`,
+      msg: `x needs a partner of ${target} - ${par(x)} = ${need}. Hash ${need} to bucket ${hashOf(need)} to find out if it appeared earlier.`,
     })
     lookups++
     const hit = seen.get(need)
@@ -119,8 +129,8 @@ export function twoSumModel(preset: number, custom: number): AHModel {
       prompt: `Predict: is ${need} already in the map?`,
       states: hit === undefined ? undefined : { [need]: 'hit' },
       msg: hit === undefined
-        ? `${bucketNote(snap, need)}, so ${need} is not in the map. No earlier element pairs with ${x}.`
-        : `${bucketNote(snap, need)}, and key ${need} is there (index ${hit}). ${need} + ${x} = ${target}.`,
+        ? `${bucketNote(snap, need, false)}, so ${need} is not in the map. No earlier element pairs with ${x}.`
+        : `${bucketNote(snap, need, true)}. The key ${need} being looked up is there (index ${hit}). ${need} + ${x} = ${target}.`,
     })
     if (hit !== undefined) {
       found = [hit, i]
@@ -130,10 +140,11 @@ export function twoSumModel(preset: number, custom: number): AHModel {
       })
       break
     }
+    const replaced = seen.get(x)
     seen.set(x, i)
     push(i, {
       line: 6, hints: note({ 6: `seen[${x}]: ${i}` }), incoming: { key: String(x), label: 'insert', bucket: hashOf(x) }, states: { [x]: 'new' },
-      msg: `Remember seen[${x}] = ${i} in bucket ${hashOf(x)}, so later elements can look ${x} up in O(1).`,
+      msg: `Remember seen[${x}] = ${i} in bucket ${hashOf(x)}${replaced === undefined ? '' : `, replacing the earlier index ${replaced}`}, so later elements can look ${x} up quickly.`,
     })
   }
   if (!found) {
@@ -166,9 +177,10 @@ export function twoSumModel(preset: number, custom: number): AHModel {
     status: () => ({ invariant: 'invariant: seen holds every value before the current index, so one lookup replaces a scan' }),
     stats: statsOf(steps),
     legend: [
-      { label: 'In the map', kind: 'range' },
+      { label: 'Handled earlier (in the map)', kind: 'soft' },
       { label: 'Current', kind: 'hot' },
       { label: 'Answer pair', kind: 'answer' },
+      { label: 'Lookup hit (table)', kind: 'done' },
     ],
     verify: {
       ok,
@@ -295,7 +307,7 @@ export function anagramModel(preset: number): AHModel {
     status: () => ({ invariant: 'invariant: two words share a bucket exactly when they have the same letters' }),
     stats: statsOf(steps),
     legend: [
-      { label: 'Placed (key under word)', kind: 'range' },
+      { label: 'Placed (key under word)', kind: 'soft' },
       { label: 'Current word', kind: 'hot' },
     ],
     verify: {
@@ -408,7 +420,7 @@ export function runModel(preset: number): AHModel {
   return {
     steps,
     rounds: roundsFor(['ASK', 'ACT'], ['', 'Act on the answer.'], { 4: 0, 5: 1, 6: 1, 7: 0, 8: 1 }),
-    arrayLabel: 'distinct numbers in first-seen order',
+    arrayLabel: 'distinct numbers in first-seen order (Python may visit a set in another order; the answer is the same)',
     tableTitle: 'set s',
     code: [
       'def longest_consecutive(nums):',
@@ -428,10 +440,11 @@ export function runModel(preset: number): AHModel {
     status: () => ({ invariant: 'invariant: only a number with no x - 1 in the set may start a run' }),
     stats: statsOf(steps),
     legend: [
-      { label: 'Current run', kind: 'range' },
+      { label: 'Current run', kind: 'soft' },
       { label: 'x and y', kind: 'hot' },
       { label: 'Skipped start', kind: 'dim' },
       { label: 'Best run', kind: 'answer' },
+      { label: 'Lookup hit (table)', kind: 'done' },
     ],
     verify: {
       ok,

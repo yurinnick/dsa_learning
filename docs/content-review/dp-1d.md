@@ -163,3 +163,16 @@ Step-to-code (robber): how-step 1 -> panel line 1 comment; 2 -> `dp = [0] * ...`
 ## Unverified claims
 - LeetCode statements/editorials not fetched; C4 fit rests on the standard recurrences, the `lc-snapshot.json` tags and my own runs of the three LC-shaped panels.
 - USACO intro-dp page loaded but is an index of external resources; no claim depends on it. Wikipedia Fibonacci number loaded but gives no statement on the O(1)-space iteration; the O(1) claim was checked by running the rolling-variable loop against the panel instead.
+
+## Resolution
+- F1: fixed. Chip (curriculum JSON) and `extra` now give per-tab time and space, O(n log n) LIS noted.
+- F2: fixed. `why` names optimal substructure and overlapping subproblems, plus memo vs tabulation; `limits` reworded. Naive-recursion tab is TODO.
+- F3: fixed. `when`, `core`, `limits`/`extra` aligned; O(1) space only for fixed look-back, not LIS or coin change. Counting and rolling-variable tabs are TODO.
+- F4: fixed. House 1 message no longer mentions house 0.
+- F5: fixed. Analogy and `limits` no longer claim the last line or prefixes always.
+- F6: fixed. Step-0 counters corrected; "Computed from" legend uses `soft`. The `base` border has no legend entry (not added).
+- F7: fixed. Row 1 reads "2 (no earlier house)"; outro states the walk-back rule.
+- F8: fixed (sentence in how-step 5 and outro); code for it is TODO.
+- F9: todo (folded into F2; tab in TODO).
+- F10: fixed. 53 moved after 213; 746 and 213 notes extended. LC 70 is already an Easy row, so none added.
+- F11: not an issue (info only).

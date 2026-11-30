@@ -62,6 +62,18 @@ export const EULER_GRAPHS: Graph[] = [
     directed: true,
   },
   {
+    label: 'No route (counts)',
+    nodes: [at('A', 100, 90), at('B', 100, 270), at('C', 460, 90), at('D', 460, 270)],
+    edges: [['A', 'B'], ['C', 'D']],
+    directed: true,
+  },
+  {
+    label: 'No route (split)',
+    nodes: [at('A', 100, 90), at('B', 100, 270), at('C', 460, 90), at('D', 460, 270)],
+    edges: [['A', 'B'], ['B', 'A'], ['C', 'D'], ['D', 'C']],
+    directed: true,
+  },
+  {
     label: 'No tickets',
     nodes: [at('A', 280, 180)],
     edges: [],
@@ -79,6 +91,8 @@ export interface AGStep extends TraceStep {
   /** Euler only: nodes appended so far, in post-order, until the final reverse. */
   route: string[]
   reversed: boolean
+  /** Euler only: no route exists, so the panel returns an empty list. */
+  refused?: boolean
   opts: string[]
   prompt: string
 }
@@ -157,11 +171,23 @@ const BRIDGE_CODE = [
   '            low[u] = min(low[u], low[v])',
   '            if low[v] > disc[u]:',
   '                bridges.append((u, v))',
-  'dfs("A", None)',
+  'for s in adj:',
+  '    if s not in disc: dfs(s, None)',
+]
+
+const BRIDGE_PREAMBLE = [
+  'import itertools',
+  'adj = {}  # adj[u]: neighbours of u, each edge stored both ways, sorted',
+  'disc, low, bridges = {}, {}, []',
+  'timer = itertools.count(1)  # 1, 2, 3, ...',
 ]
 
 const EULER_CODE = [
   'def find_itinerary(tickets):',
+  '    diff = Counter()',
+  '    for a, b in tickets: diff[a] += 1; diff[b] -= 1',
+  '    odd = sorted(d for d in diff.values() if d)',
+  '    if odd not in ([], [-1, 1]) or (odd and diff["A"] != 1): return []',
   '    adj = defaultdict(list)',
   '    for a, b in sorted(tickets, reverse=True): adj[a].append(b)',
   '    route = []',
@@ -170,8 +196,10 @@ const EULER_CODE = [
   '            visit(adj[u].pop())',
   '        route.append(u)',
   '    visit("A")',
-  '    return route[::-1]',
+  '    return route[::-1] if len(route) == len(tickets) + 1 else []',
 ]
+
+const EULER_PREAMBLE = ['from collections import Counter, defaultdict']
 
 export function buildBridges(preset: number): AGModel {
   const g = BRIDGE_GRAPHS[preset] ?? BRIDGE_GRAPHS[0]
@@ -241,7 +269,7 @@ export function buildBridges(preset: number): AGModel {
     }
   }
 
-  snap(11, `Call dfs(${g.nodes[0].id}, None). Each node gets a discovery time (d) and a low-link (l), the earliest time it can reach.`, '', { hints: note({ 11: `root: ${g.nodes[0].id}` }) })
+  snap(12, `Call dfs(${g.nodes[0].id}, None). Each node gets a discovery time (d) and a low-link (l), the earliest time it can reach.`, '', { hints: note({ 12: `root: ${g.nodes[0].id}` }) })
   dfs(g.nodes[0].id, null)
   stack.pop()
   const traced = found.map((e) => name(g, e))
@@ -251,7 +279,7 @@ export function buildBridges(preset: number): AGModel {
   const ok = [...traced].sort().join() === [...expect].sort().join()
   const bridgePhase: Record<number, number> = { 8: 0, 9: 1, 10: 2 }
   return {
-    mode: 'bridges', graph: g, steps, code: BRIDGE_CODE,
+    mode: 'bridges', graph: g, steps, code: BRIDGE_CODE, preamble: BRIDGE_PREAMBLE,
     rounds: {
       labels: ['PULL UP', 'TEST', 'RECORD'],
       todo: ['', 'Test whether the edge is a bridge.', 'Record it if it is.'],
@@ -293,7 +321,7 @@ export function buildEuler(preset: number): AGModel {
   const stack: string[] = []
   const route: string[] = []
   const seen = new Set<string>()
-  const note = hintTracker([2])
+  const note = hintTracker([6])
   const phases = new Map<AGStep, number>()
   const snap = (line: number, msg: string, extra: Partial<AGStep> = {}, reversed = false) => {
     const current = reversed ? '' : stack[stack.length - 1] ?? ''
@@ -315,50 +343,74 @@ export function buildEuler(preset: number): AGModel {
       if (rem[u].length) {
         const next = rem[u].map((t) => t.v)
         const { v, e } = rem[u].shift()!
-        snap(5, `${u} still has ${next.length === 1 ? 'a ticket' : 'tickets'} to ${next.join(', ')}. Always try the smallest destination first: ${v}.`, {
+        snap(9, `${u} still has ${next.length === 1 ? 'a ticket' : 'tickets'} to ${next.join(', ')}. Always try the smallest destination first: ${v}.`, {
           decision: next.length > 1, answer: v, opts: [...new Set(next)], prompt: `Predict: ${u} has tickets to ${next.join(', ')}. Which does the DFS use first?`,
-          hints: note({ 5: `adj[${u}]: ${short([...next].reverse())}` }, true),
+          hints: note({ 9: `adj[${u}]: ${short([...next].reverse())}` }, true),
         })
         phases.set(steps[steps.length - 1], 0)
         edgeStates[e] = 'tree'
         stack.push(v)
-        snap(6, `Spend ticket ${name(g, e)} and call visit(${v}). The ticket is gone for good, so no ticket is ever used twice.`, { hints: note({ 6: `pop: ${v}` }) })
+        snap(10, `Spend ticket ${name(g, e)} and call visit(${v}). The ticket is gone for good, so no ticket is ever used twice.`, { hints: note({ 10: `pop: ${v}` }) })
         phases.set(steps[steps.length - 1], 1)
         visit(v, e)
       } else {
-        snap(5, `${u} has no unused tickets. Nothing can follow ${u} from here, so it belongs at the end of whatever is not yet placed.`, { hints: note({ 5: `adj[${u}]: []` }, true) })
+        snap(9, `${u} has no unused tickets. Nothing can follow ${u} from here, so it belongs at the end of whatever is not yet placed.`, { hints: note({ 9: `adj[${u}]: []` }, true) })
         phases.set(steps[steps.length - 1], 0)
         route.push(u)
         seen.add(u)
         stack.pop()
         if (inEdge >= 0) edgeStates[inEdge] = 'mst'
-        snap(7, `Append ${u} to the route and return${stack.length ? ` to ${stack[stack.length - 1]}` : ''}. Nodes are appended when stuck, so the route is built backwards.`, { hints: note({ 7: `route: ${short(route)}` }) })
+        snap(11, `Append ${u} to the route and return${stack.length ? ` to ${stack[stack.length - 1]}` : ''}. Nodes are appended when stuck, so the route is built backwards.`, { hints: note({ 11: `route: ${short(route)}` }) })
         phases.set(steps[steps.length - 1], 1)
         return
       }
     }
   }
 
-  snap(2, `Sort the tickets in reverse so that pop() hands out the smallest destination first.`, { hints: note({ 2: `${g.edges.length} tickets sorted` }) })
-  snap(3, `The route list starts empty. Nodes will be appended to it as the DFS gets stuck.`, { hints: note({ 3: 'route: []' }) })
-  stack.push(start)
-  snap(8, `Call visit(${start}). A DFS from the start node will spend tickets until it gets stuck.`, { hints: note({ 8: `u: ${start}` }) })
-  visit(start, -1)
-  const itinerary = route.slice().reverse()
-  snap(9, `Reverse the route to get the itinerary: ${itinerary.join(' ')}. The first stuck node was the true last stop.`, { hints: note({ 9: `return: ${short(itinerary)}` }, true) }, true)
+  const diff: Record<string, number> = {}
+  g.nodes.forEach((n) => { diff[n.id] = 0 })
+  g.edges.forEach(([a, b]) => { diff[a] += 1; diff[b] -= 1 })
+  const odd = Object.values(diff).filter((d) => d).sort((p, q) => p - q)
+  const countsOk = odd.length === 0 || (odd.length === 2 && odd[0] === -1 && odd[1] === 1 && diff[start] === 1)
+  let itinerary: string[] = []
+  const fmtDiff = Object.entries(diff).filter(([, d]) => d).map(([id, d]) => `${id}: ${d > 0 ? '+' : ''}${d}`).join(', ')
+  if (!countsOk) {
+    snap(4, `Check the tickets out minus tickets in for each city (${fmtDiff}). A route that uses every ticket needs all zeros, or exactly +1 at the start ${start} and -1 at one other city. These counts do not fit.`,
+      { hints: note({ 4: `out - in: ${fmtDiff}` }) })
+    phases.set(steps[steps.length - 1], 0)
+    snap(4, `No route can use every ticket, so return an empty list instead of a wrong route.`, { refused: true })
+    phases.set(steps[steps.length - 1], 1)
+  } else {
+    snap(4, odd.length
+      ? `Check the tickets out minus tickets in (${fmtDiff}): ${start} has one extra ticket out and one city has one extra in, so a route can start at ${start}.`
+      : `Check the tickets out minus tickets in: every city has the same number in and out, so a route can start anywhere, and it ends where it started.`,
+    { hints: note({ 4: odd.length ? `out - in: ${fmtDiff}` : 'out - in: all 0' }) })
+    snap(6, `Sort the tickets in reverse so that pop() hands out the smallest destination first.`, { hints: note({ 6: `${g.edges.length} tickets sorted` }) })
+    snap(7, `The route list starts empty. Nodes will be appended to it as the DFS gets stuck.`, { hints: note({ 7: 'route: []' }) })
+    stack.push(start)
+    snap(12, `Call visit(${start}). A DFS from the start node will spend tickets until it gets stuck.`, { hints: note({ 12: `u: ${start}` }) })
+    visit(start, -1)
+    if (route.length === g.edges.length + 1) {
+      itinerary = route.slice().reverse()
+      snap(13, `Reverse the route to get the itinerary: ${itinerary.join(' ')}. The first stuck node was the true last stop.`, { hints: note({ 13: `return: ${short(itinerary)}` }, true) }, true)
+    } else {
+      snap(13, `The route has ${route.length} ${route.length === 1 ? 'node' : 'nodes'} but ${g.edges.length} tickets need ${g.edges.length + 1}: some tickets cannot be reached from ${start}. No route uses every ticket, so return an empty list.`,
+        { refused: true, hints: note({ 13: `return: []` }, true) })
+    }
+  }
 
   const expect = bruteItinerary(g, start)
-  const ok = itinerary.join('') === expect.join('') && itinerary.length === g.edges.length + 1
+  const ok = itinerary.join('') === expect.join('') && (itinerary.length === 0 || itinerary.length === g.edges.length + 1)
   return {
-    mode: 'euler', graph: g, steps, code: EULER_CODE,
+    mode: 'euler', graph: g, steps, code: EULER_CODE, preamble: EULER_PREAMBLE,
     rounds: {
       labels: ['CHECK', 'ACT'],
       todo: ['', 'Spend the ticket, or place the stuck node.'],
       phase: (s) => phases.get(s),
-    }, fileName: 'itinerary.py', result: itinerary.join(' '),
+    }, fileName: 'itinerary.py', result: itinerary.length ? itinerary.join(' ') : 'none',
     problem: `${g.label}: start at ${start}, tickets ${g.edges.length ? g.edges.map(([a, b]) => `${a}→${b}`).join(' ') : '(none)'}`,
     status: (s) => ({
-      label: s.reversed ? 'Itinerary ready' : `Route so far: ${s.route.length} of ${g.edges.length + 1} nodes`,
+      label: s.refused ? 'No route: return []' : s.reversed ? 'Itinerary ready' : `Route so far: ${s.route.length} of ${g.edges.length + 1} nodes`,
       invariant: 'A node joins the route only when it has no unused tickets.',
     }),
     stats: (i) => [
@@ -371,11 +423,11 @@ export function buildEuler(preset: number): AGModel {
       { label: 'Current', kind: 'current' },
       { label: 'Placed in route', kind: 'done' },
       { label: 'Ticket in use', kind: 'line' },
-      { label: 'Ticket finished (thick line)', kind: 'line' },
+      { label: 'Ticket finished (dark thick line)', kind: 'dark' },
     ],
     verify: {
       ok,
-      text: ok ? `Matches brute force: ${expect.join(' ')}` : `Does not match brute force (${expect.join(' ')})`,
+      text: ok ? `Matches brute force: ${expect.length ? expect.join(' ') : 'no route exists'}` : `Does not match brute force (${expect.length ? expect.join(' ') : 'no route'})`,
       note: 'Checked by backtracking through tickets in sorted order and keeping the first walk that uses all of them.',
     },
   }

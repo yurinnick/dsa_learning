@@ -204,10 +204,7 @@ export function tempsModel(a: number[]): SMModel {
   rec({ kind: 'done', line: 8, hints: note({ 8: `return: ${list(live.res as number[])}` }), msg: left ? `${left} day${left === 1 ? '' : 's'} left on the stack never meet a warmer day, so ${left === 1 ? 'its' : 'their'} res stays 0.` : 'The stack ended empty: every day found a warmer one.' })
   const result = live.res as number[]
   const ok = JSON.stringify(result) === JSON.stringify(bruteWarmer(a))
-  const rescan = a.reduce((s, x, i) => {
-    const j = a.findIndex((y, p) => p > i && y > x)
-    return s + (j < 0 ? a.length - 1 - i : j - i)
-  }, 0)
+  const rescan = (a.length * (a.length - 1)) / 2
   return {
     mode: 'temps', cells: a.map(String), nums: a, k: 0, result: JSON.stringify(result), steps, rounds,
     code: [
@@ -227,8 +224,8 @@ export function tempsModel(a: number[]): SMModel {
     stats: (i) => [
       { label: 'STACK SIZE', value: String(steps[i].stack.length) },
       { label: 'DAYS RESOLVED', value: String(count(steps, i, (st) => st.kind === 'set')) },
-      { label: 'PUSHES + POPS', value: String(count(steps, i, isWork)) },
-      { label: 'RESCANNING WOULD TAKE', value: `${rescan} compares` },
+      { label: 'PUSHES + POPS (MAX 2n)', value: `${count(steps, i, isWork)} of ${2 * a.length}` },
+      { label: 'RESCAN WORST CASE', value: `${rescan} compares` },
     ],
     legend: [
       { label: 'Waiting on the stack', kind: 'range' },
@@ -322,8 +319,8 @@ export function windowModel(a: number[], k: number): SMModel {
     stats: (i) => [
       { label: 'DEQUE SIZE', value: String(steps[i].stack.length) },
       { label: 'MAXES FOUND', value: `${count(steps, i, (st) => st.kind === 'emit')} of ${a.length - k + 1}` },
-      { label: 'PUSHES + POPS', value: String(count(steps, i, isWork)) },
-      { label: 'RESCANNING WOULD TAKE', value: `${k * (a.length - k + 1)} compares` },
+      { label: 'PUSHES + POPS (MAX 2n)', value: `${count(steps, i, isWork)} of ${2 * a.length}` },
+      { label: 'RESCAN, EVERY WINDOW', value: `${k * (a.length - k + 1)} compares` },
     ],
     legend: [
       { label: 'In the deque', kind: 'range' },

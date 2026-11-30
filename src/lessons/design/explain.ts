@@ -8,27 +8,27 @@ export const explainer: LessonExplainer = {
   analogy: {
     title: 'Think of a coat check with a rack',
     body: [
-      "A coat check has a ticket book and a rack. The ticket book says \"ticket 7 is on hook 12\", so you find any coat at once. The rack holds coats in order: the coat used most recently hangs at the front, the one untouched longest hangs at the back. Whenever someone collects a coat, you hang it back at the front.",
-      "The ticket book is the hash map, the rack is the linked list, and a coat is a node. When the rack is full and a new coat arrives, you remove the coat at the back (evict it) and tear its ticket out of the book. Forget the ticket and the book points at a coat that is gone. That is why both change together.",
+      "A coat check has a ticket book and a rack. The ticket book says \"ticket 7 is on hook 12\", so you find any coat at once. The rack holds coats in order: the coat used most recently hangs at the front, the one untouched longest hangs at the back. Whenever someone looks at a coat (a `get` or an update), you move it to the front of the rack; the coat stays on the rack.",
+      "The ticket book is the hash map, the rack is the linked list, and a coat is a node. The rack's number of hooks is the capacity, and what is stored in the coat is the value. A full rack makes you remove the coat at the back (evict it) and tear its ticket out of the book, or the book points at a gone coat. Two empty end hooks, the sentinels, mark the front and back.",
     ],
   },
   how: {
     title: 'How it works (LRU cache)',
     steps: [
-      'Make the map: each key points straight at its node. Make the list, with a `head` marker at the front and a `tail` marker at the back: the node next to `head` is the newest use, the node next to `tail` is the oldest.',
+      'Make the map: each key points straight at its node. Make a **doubly linked** list (each node has `prev` and `next`) with two **sentinels**, dummy nodes `head` and `tail` that are never evicted, so the list has no empty edge. The node next to `head` is the newest use, the one next to `tail` the oldest.',
       'To `get` a key, look it up in the map. If it is missing, answer -1 and change nothing. If it is there, you hold its node immediately.',
-      'Unlink that node from where it sits, which takes one step because it knows both neighbours. Then link it at the front: it is now the newest.',
+      'Unlink that node from where it sits, which takes one step because it knows both neighbours. A singly linked list would need a walk from `head` to find the previous node, and an array would shift O(n) items. Then link it at the front: it is now the newest.',
       'To `put` a new key when the cache is full, take the oldest node, the one just before `tail` (`tail.prev`), unlink it, and delete its key from the map.',
       'Then create the new node, add it to the map, and link it at the front. `put` on an existing key updates the value and also counts as a use.',
     ],
   },
   when: {
     title: 'Reach for it when',
-    body: 'The problem says "design a class" and demands every operation in constant time, meaning the cost does not grow with the amount of data. Look for two needs at once: find by key instantly plus remove the oldest or random item, or ask for the minimum while pushing and popping.',
+    body: 'The problem says "design a class" and demands every operation in constant time (O(1)), meaning the cost does not grow with the amount of data. Look for two needs at once: find by key instantly plus remove the oldest or random item, or ask for the minimum while pushing and popping.',
   },
   limits: {
     title: 'Where it goes wrong',
-    body: 'The two structures must never disagree. Remove an item from one but not the other and a later call returns stale data or the wrong item. Also, every operation must be a direct jump, never a search. One hidden walk through the list and the constant-time promise is gone.',
+    body: 'The two structures must never disagree. Remove an item from one but not the other and a later call returns stale data or the wrong item. Every operation must be a direct jump, never a search. O(1) holds on average for map calls, amortised for array `append`, and in the worst case for pointer moves and min-stack steps.',
   },
   extra: {
     title: 'The other two tabs use the same trick',
@@ -53,6 +53,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through the three designs',
-    notice: 'In the LRU tab, the chain of nodes (each shown as key:value, between the `head` and `tail` markers) sits above the map table. The highlighted node is the one touched right now, and a node drawn on its own under the label \"node in hand\" is out of the list for a moment. Watch the map and the list gain or lose a key together. The code panel highlights which line runs, and the stat tiles count hits, misses and evictions.',
+    notice: 'LRU tab: the chain (key:value nodes between the dashed `head` and `tail` sentinels) sits above the map; a dashed node under "node in hand" is out of the list for a moment. Min stack: pairs, top highlighted. Random set: the array and the value-to-index map; its random picks use a fixed seeded sequence, so a replay repeats. Tiles count hits, misses, evictions, size.',
   },
 }

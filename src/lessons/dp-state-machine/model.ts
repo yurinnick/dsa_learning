@@ -63,6 +63,8 @@ interface Update {
   value: (prev: Cell[], row: Cell[], p: number) => number
   msg: (v: number, p: number, prev: Cell[], row: Cell[]) => string
   prompt?: string
+  /** Option key that is the right answer to the prompt. */
+  pick?: (prev: Cell[], p: number) => string
 }
 
 interface Machine {
@@ -70,6 +72,7 @@ interface Machine {
   transitions: Transition[]
   init: number[]
   code: string[]
+  preamble: string[]
   fileName: string
   dayLine: number
   returnLine: number
@@ -119,7 +122,7 @@ function run(m: Machine, prices: number[]): SMModel {
         line: u.line, day: d, cur: u.col, best: best(),
         hints: note({ [u.line]: `${m.hintNames[u.col]}: ${py(row[u.col])}` }),
         from: u.deps.map(([w, c]) => [d + w, c] as Ref),
-        decision: u.prompt !== undefined, answer: u.prompt ? String(row[u.col]) : null, prompt: u.prompt ?? '',
+        decision: u.prompt !== undefined, answer: u.pick ? u.pick(prev, p) : null, prompt: u.prompt ?? '',
         msg: u.msg(num(row[u.col]), p, prev, row),
       })
     }
@@ -140,6 +143,7 @@ function run(m: Machine, prices: number[]): SMModel {
   return {
     steps,
     code: m.code,
+    preamble: m.preamble,
     fileName: m.fileName,
     prices,
     states: m.states,
@@ -158,7 +162,7 @@ function run(m: Machine, prices: number[]): SMModel {
     ],
     legend: [
       { label: 'Computing now', kind: 'hot' },
-      { label: 'Computed from', kind: 'range' },
+      { label: 'Computed from', kind: 'soft' },
       { label: 'Answer', kind: 'answer' },
     ],
     verify: {
@@ -188,6 +192,7 @@ const cooldown: Machine = {
     { from: 1, to: 2, label: 'cooldown ends' },
   ],
   init: [NEG, 0, 0],
+  preamble: ['from math import inf'],
   fileName: 'stock_cooldown.py',
   code: [
     'def max_profit(prices):',
@@ -205,7 +210,8 @@ const cooldown: Machine = {
     {
       col: 0, deps: [[0, 0], [0, 2]], line: 3,
       value: (v, _r, p) => Math.max(num(v[0]), num(v[2]) - p),
-      prompt: 'Predict: what is the best profit if we end this day holding a share?',
+      prompt: 'Which is better today: keep holding, or buy today from rest?',
+      pick: (v, p) => (num(v[2]) - p > num(v[0]) ? 'buy' : 'hold'),
       msg: (x, p, v) => `hold = max(keep ${fmt(v[0])}, buy today ${num(v[2]) - p}) = ${x}. Buying must start from rest (not from sold), which is what enforces the cooldown.`,
     },
     {
@@ -216,10 +222,10 @@ const cooldown: Machine = {
     {
       col: 2, deps: [[0, 2], [0, 1]], line: 5,
       value: (v) => Math.max(num(v[2]), num(v[1])),
-      msg: (x, _p, v) => `rest = max(rest ${fmt(v[2])}, yesterday's sold ${fmt(v[1])}) = ${fmt(x)}. A sale yesterday becomes free to buy again only today, one day later.`,
+      msg: (x, _p, v) => `rest = max(rest ${fmt(v[2])}, yesterday's sold ${fmt(v[1])}) = ${fmt(x)}. A sale yesterday makes today the cooldown day; from tomorrow you may buy again.`,
     },
   ],
-  commit: { line: 6, msg: 'All three new values were computed from yesterday, so they are assigned together. Updating one at a time would let today\'s sale feed today\'s buy and skip the cooldown.' },
+  commit: { line: 6, msg: 'All three new values were computed from yesterday, so they are assigned together. Assigning one at a time would let sold read today\'s new hold and rest read today\'s new sold, and the cooldown would vanish.' },
   answerCol: (r) => (num(r[1]) >= num(r[2]) ? 1 : 2),
   best: (r) => Math.max(num(r[1]), num(r[2])),
   hintNames: ['new_hold', 'new_sold', 'new_rest'],
@@ -227,7 +233,7 @@ const cooldown: Machine = {
   commitHint: (r, f) => `hold, sold, rest: ${r.map(f).join(', ')}`,
   roundLabels: ['HOLD', 'SOLD', 'REST', 'COMMIT'],
   roundTodo: ['', 'Sell today from yesterday\'s hold.', 'Free a share sold yesterday.', 'Assign all three together.'],
-  invariant: 'hold: ends holding. sold: sold today. rest: no share and free to buy. Values are best profit so far.',
+  invariant: 'hold: ends holding. sold: sold today. rest: no share and did not sell today, so tomorrow you may buy. Values are best profit so far.',
   recurrence: {
     0: 'hold = max(hold, rest - p)',
     1: 'sold = hold + p',
@@ -246,12 +252,16 @@ export const twoPresets = ['Two rallies', 'One long climb', 'Only falling', 'Sma
 const twoTransactions: Machine = {
   states: ['buy1', 'sell1', 'buy2', 'sell2'],
   transitions: [
-    { from: 0, to: 0, label: 'keep first share' },
+    { from: 0, to: 0, label: 'keep, or buy first share: -p' },
     { from: 0, to: 1, label: 'sell first: buy1 + p' },
     { from: 1, to: 2, label: 'buy second: sell1 - p' },
     { from: 2, to: 3, label: 'sell second: buy2 + p' },
+    { from: 1, to: 1, label: 'keep sell1' },
+    { from: 2, to: 2, label: 'keep second share' },
+    { from: 3, to: 3, label: 'keep sell2' },
   ],
   init: [NEG, 0, NEG, 0],
+  preamble: ['from math import inf'],
   fileName: 'stock_two_transactions.py',
   code: [
     'def max_profit(prices):',

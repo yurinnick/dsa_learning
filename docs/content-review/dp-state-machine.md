@@ -163,3 +163,16 @@ Lesson table: `-1 | -inf | 0`, `-1 | 1 | 0`, `-1 | 2 | 1`, `1 | -1 | 2`, `1 | 3 
 - LeetCode constraints (188: k and n limits) and whether the `k >= n/2` shortcut is needed for time or memory on LeetCode: GraphQL not queried; the shortcut itself I verified numerically only as "k = 6 and 50 give the unlimited answer".
 - "The reversed update order is the common textbook form": no fetched source; verified only by running it (F1).
 - No external page states the stock recurrences; correctness rests on the brute-force comparisons above (3000 random arrays per variant).
+
+## Resolution
+- F1: fixed. Pitfall 4 now says in-place order is safe for two transactions (same-day buy and sell earns 0) and the reversed order gives the same answer; cooldown same-day read is not safe.
+- F2: partly fixed, rest todo. `extra` now defines the four states, the -inf / 0 initialisation (`[9, 1]` returns 9 if buys start at 0), in-place order and answer `sell2`; full how-steps are in the TODO file. Pitfall 2 now covers buy1/buy2.
+- F3: fixed. `rest` message and `rest` definition say today is the cooldown day and the buy is tomorrow.
+- F4: fixed. Commit message and pitfall 1 name the real mechanism (`sold` reads today's new `hold`, `rest` reads today's new `sold`) with `[1, 2, 3, 0, 2]` giving 4 instead of 3.
+- F5: fixed. Complexity chip now O(n)/O(1) for fixed states and O(nk) time, O(k) space for k transactions (curriculum JSON).
+- F6: fixed. Both panels have `preamble: ['from math import inf']`; no line indices changed.
+- F7: fixed. Tab 2 arrow list has the buy1 start/keep edge and self-loops on sell1, buy2, sell2; watch notice says each arrow is one way a day can continue. Drawn diagram is todo.
+- F8: todo. Fee, k, unlimited and single-transaction tabs listed in the TODO file; rows kept with honest notes.
+- F9: fixed. Legend swatch uses kind `soft`.
+- F10: fixed. Notes for 121 and 188 rewritten, 122/714 notes honest, rows ordered Easy to Hard in teaching order.
+- F11: fixed. Predict prompt reworded and answer is `hold` or `buy`, matching the options.

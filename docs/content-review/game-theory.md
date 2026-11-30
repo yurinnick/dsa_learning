@@ -146,3 +146,16 @@ Analogy: pile of coins = n; friend = opponent; notebook = memo; "line `any(... n
 
 ## Unverified claims
 LC 292 constraint n up to 2^31 - 1 and the LC 464 early-exit rules are from memory; LeetCode statements were not fetched. LC 1140 and 375 recurrences confirmed only by my knowledge of the standard solutions plus (375) the computed values.
+
+## Resolution
+- F1 fixed: `extra` now defines minimax and names tab 2's form negamax; tab 1 relabelled. Full min/max walkthrough is in the TODO file.
+- F2 fixed: `idea` states finite, no draws, perfect information, perfect play; `limits` states normal play, repeating positions, and that ties on tab 2 are scored by a lead. Misere/cycles demo is a TODO.
+- F3 fixed: `limits` and pitfall 2 now say the turn is part of the key only for absolute results.
+- F4 fixed: tab label "Win/lose memo search (the idea behind LC 292)", preset "(a loss)", example outro explains the n % 4 pattern and that LC 292 has a closed form because n reaches 2^31; LC 292 row note rewritten.
+- F5 fixed in part: `core` says Nim/XOR is not covered; Nim / Sprague-Grundy tab is a TODO.
+- F6 fixed: `extra` defines a state and derives states x moves for both tabs; chip made per-tab.
+- F7 fixed: legend gains "Answer reused from memo (thin blue ring)", "On the stack (thick blue ring)" (the shared `seen` swatch cannot show ring thickness; text carries the difference), tab 2 "Interval in play" uses the soft swatch, "Interval ends and cell being computed" (hot), and "Cell read from".
+- F8 fixed: "equally good", singular/plural of stone and pile, the n = 0 message no longer says any() sees nothing.
+- F9 fixed: 877, 486, 464 notes rewritten (always-True shortcut, early exits, mask key); rows already ordered Easy then Medium; 877/486 kept (both DP).
+- F10 fixed in part: `extra` contrasts top-down tab 1 with bottom-up tab 2; tab 2 how-steps are a TODO.
+- Python `MOVES = (4)` pitfall: cannot occur with current presets and custom input, but the generator now emits a trailing comma for a single move.

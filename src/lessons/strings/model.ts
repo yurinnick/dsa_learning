@@ -38,7 +38,7 @@ const kmpRounds = (second: string, todo: string, loops: boolean): RoundSpec<KmpS
 })
 
 const BRIEF_KMP: LegendItem[] = [
-  { label: 'Matched prefix', kind: 'range' },
+  { label: 'Matched prefix', kind: 'soft' },
   { label: 'Comparing', kind: 'hot' },
   { label: 'Skipped for good', kind: 'dim' },
   { label: 'Found', kind: 'answer' },
@@ -217,7 +217,7 @@ export function repeatModel(preset: number): KmpModel {
     kind: 'done', line: 6, phase: 'lps', i: n, k: last, off: n - last, decision: false, answer: null, prompt: '', pair: false, lps,
     hints: { ...steps[steps.length - 1].hints, 6: `lps[-1]: ${last}, return: ${result ? 'True' : 'False'}` },
     msg: result
-      ? `lps[-1] = ${last}, so the shortest period is n - ${last} = ${n - last}, and ${n - last} divides ${n}: s is "${s.slice(0, n - last)}" repeated ${n / (n - last)} times.`
+      ? `lps[-1] = ${last}, so s overlaps itself when shifted by n - ${last} = ${n - last}: that is the shortest period, and ${n - last} divides ${n}: s is "${s.slice(0, n - last)}" repeated ${n / (n - last)} times.`
       : last === 0
         ? `lps[-1] = 0: no proper prefix is also a suffix, so s has no period shorter than itself.`
         : `lps[-1] = ${last} gives a candidate period of ${n - last}, but ${n - last} does not divide ${n}, so the last block would be cut short: not a repeated pattern.`,
@@ -226,7 +226,7 @@ export function repeatModel(preset: number): KmpModel {
   return {
     kind: 'kmp', steps, text: s, pat: s, code: REPEAT_CODE, fileName: 'repeated.py',
     problem: `s = "${s}"  (LC 459, is s a block repeated two or more times?)`,
-    status: (st) => ({ label: `i = ${st.i}, k = ${st.k}`, invariant: 'The shortest period of any prefix is its length minus its longest border.' }),
+    status: (st) => ({ label: `i = ${st.i}, k = ${st.k}`, invariant: 'A border of length b means the prefix equals itself shifted by (length - b), so its shortest period is length minus longest border.' }),
     stats: kmpStats(steps, false), legend: BRIEF_KMP,
     rounds: kmpRounds('RECORD', 'Record the border length in lps.', n > 1),
     verify: {
@@ -276,6 +276,11 @@ const mod = (x: number) => ((x % RK_MOD) + RK_MOD) % RK_MOD
 
 /** Direct polynomial hash, recomputed from scratch (used only for checking). */
 export const directHash = (w: string) => mod([...w].reduce((a, c, j) => a + val(c) * RK_BASE ** (w.length - 1 - j) % RK_MOD, 0))
+
+const RK_PREAMBLE = [
+  `def val(c):`,
+  `    return ord(c) - 96   # a=1 ... z=26`,
+]
 
 const RK_CODE = [
   `def rabin_karp(s, p):`,
@@ -347,7 +352,7 @@ export function rkModel(preset: number): RkModel {
   const expected = bruteFind(s, p)
   const hashesOk = steps.every((st) => st.kind !== 'cmp' || st.hs === directHash(s.slice(st.i, st.i + m)))
   return {
-    kind: 'rk', steps, text: s, pat: p, code: RK_CODE, fileName: 'rabin_karp.py',
+    kind: 'rk', steps, text: s, pat: p, code: RK_CODE, preamble: RK_PREAMBLE, fileName: 'rabin_karp.py',
     problem: `s = "${s}", p = "${p}"  (find p in s with a rolling hash, as in LC 28 and LC 187)`,
     status: (st) => ({
       label: st.hs === null ? 'no hashes yet' : `hs = ${st.hs}${st.hp === null ? '' : `, hp = ${st.hp}`}`,
@@ -356,7 +361,7 @@ export function rkModel(preset: number): RkModel {
     stats: (idx) => {
       const seen = steps.slice(0, idx + 1)
       return [
-        { label: 'WINDOWS HASHED', value: String(seen.filter((x) => x.kind === 'cmp').length) },
+        { label: 'WINDOWS HASHED', value: String(seen.filter((x) => x.kind === 'roll').length + (seen.some((x) => x.kind === 'hash' && x.hs !== null) ? 1 : 0)) },
         { label: 'HASH MATCHES', value: String(seen.filter((x) => x.kind === 'cmp' && x.hs === x.hp).length) },
         { label: 'FALSE ALARMS', value: String(seen.filter((x) => x.kind === 'verify').length) },
         { label: 'WINDOW i', value: String(steps[idx].i) },
@@ -364,8 +369,8 @@ export function rkModel(preset: number): RkModel {
     },
     rounds: rkRounds(m <= n),
     legend: [
-      { label: 'Window in play', kind: 'range' },
-      { label: 'Hash match, checking', kind: 'hot' },
+      { label: 'Characters matched in the check', kind: 'soft' },
+      { label: 'First differing character', kind: 'hot' },
       { label: 'Already passed', kind: 'dim' },
       { label: 'Found', kind: 'answer' },
     ],

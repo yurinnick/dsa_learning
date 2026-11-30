@@ -66,12 +66,12 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
   const note = hintTracker()
   const p = [0]
   const low = (k: number) => pad(p.slice(1, k + 1), n)
-  rec(mk({ line: 1, top: nums, low: low(0), hints: note({ 1: 'prefix: [0]' }), msg: 'Start with prefix = [0]. Entry prefix[i] will hold the sum of the first i numbers, so prefix[0] is the empty sum.' }), 0)
+  rec(mk({ line: 0, top: nums, low: low(0), hints: note({ 0: 'prefix: [0]' }), msg: 'Start with prefix = [0] (built once, before any query). Entry prefix[i] will hold the sum of the first i numbers, so prefix[0] is the empty sum.' }), 0)
   nums.forEach((x, i) => {
     p.push(p[i] + x)
     rec(mk({
-      line: 3, top: nums, low: low(i + 1), cur: i, hotLow: [i],
-      hints: note({ 2: `x: ${x}`, 3: `prefix[${i + 1}]: ${p[i + 1]}` }, true),
+      line: 2, top: nums, low: low(i + 1), cur: i, hotLow: [i],
+      hints: note({ 1: `x: ${x}`, 2: `prefix[${i + 1}]: ${p[i + 1]}` }, true),
       msg: `prefix[${i + 1}] = prefix[${i}] + a[${i}] = ${p[i]} + ${x} = ${p[i + 1]}. One new addition reuses everything already summed.`,
     }), i + 1)
   })
@@ -91,7 +91,7 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
   rec(mk({
     ...view, done: true, phase: 2,
     hints: note({ 4: `return: ${got}` }),
-    msg: `${p[r + 1]} - ${p[l]} = ${got}. ${l > 0 ? `The shared part a[0..${l - 1}] cancels, leaving` : 'Nothing was removed, leaving'} a[${l}..${r}]. One subtraction, however long the range.`,
+    msg: `${p[r + 1]} - ${p[l]} = ${got}. ${l > 0 ? `The shared part a[0..${l - 1}] cancels, leaving` : 'Nothing was removed, leaving'} a[${l}..${r}]. One subtraction, however long the range, because the prefix list was already built.`,
     work: `${p[r + 1]} - ${p[l]} = ${got}`,
   }), n)
 
@@ -102,11 +102,12 @@ export function rangeModel(nums: number[], l: number, r: number): PSModel {
     fileName: 'range_sum.py',
     rounds: roundsOf(['END', 'START', 'SUBTRACT'], ['Look up the prefix before the range.', 'Subtract the two prefixes.']),
     problem: `nums = [${nums.join(', ')}]   query sum(nums[${l}..${r}])`,
+    preamble: [`nums = [${nums.join(', ')}]`],
     code: [
-      'def range_sum(nums, l, r):',
-      '    prefix = [0]',
-      '    for x in nums:',
-      '        prefix.append(prefix[-1] + x)',
+      'prefix = [0]',
+      'for x in nums:',
+      '    prefix.append(prefix[-1] + x)',
+      'def range_sum(l, r):',
       '    return prefix[r + 1] - prefix[l]',
     ],
     status: () => ({ invariant: 'invariant: prefix[i] = sum of the first i numbers' }),
@@ -159,7 +160,7 @@ export function subarrayModel(nums: number[], k: number): PSModel {
     freq.set(pre, (freq.get(pre) ?? 0) + 1)
     rec(mk({
       ...base, line: 5, phase: 2, hints: note({ 5: `freq[${pre}]: ${freq.get(pre)}` }), map: entries(freq.get(pre) === 1 ? 'new' : 'hot', pre),
-      msg: `Record pre = ${pre} (seen ${plural(freq.get(pre)!, 'time')} now) for later elements. It goes in after the lookup, so the empty subarray is never counted.`,
+      msg: `Record pre = ${pre} (seen ${plural(freq.get(pre)!, 'time')} now) for later elements. It goes in after the lookup, so the current prefix never matches itself (that would count an empty subarray).`,
       work: `count = ${count}`,
     }))
   })

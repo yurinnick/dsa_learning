@@ -10,7 +10,7 @@ export const why = (
 
 export const pitfalls = [
   <>Start <code>best</code> from the first real window, not <code>0</code>. With the all-negative input, a zero start returns a sum no window has.</>,
-  <>Shrinking needs a monotone rule. With negative numbers, "sum at least target" is not monotone, so the window cannot shrink greedily; use prefix sums and a map instead.</>,
+  <>Shrinking needs a monotone rule. With negative numbers, "sum at least target" is not monotone, so the window cannot shrink greedily. A different technique is needed: prefix sums with a monotonic deque (LC 862). A map of prefix sums works only for a sum exactly equal to the target (LC 560).</>,
   <>For the shortest window, record the answer inside the shrink loop, before moving <code>l</code>. Recording after the loop sees an invalid window.</>,
-  <>Track <code>have</code> against distinct letters, not <code>len(t)</code>. A letter needed twice must reach its full count before it adds one to <code>have</code>, which the "AAB" input shows.</>,
+  <>Keep one convention for <code>have</code>. Here it counts distinct letters that reached their needed count, so compare it with <code>total = len(need)</code>, not <code>len(t)</code>; mixing the two breaks the "AAB" input.</>,
 ]

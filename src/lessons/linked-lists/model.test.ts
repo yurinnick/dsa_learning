@@ -60,27 +60,27 @@ describe('linked-lists model', () => {
 
   it('reverse hints show saved, rewired and moved values', () => {
     const { steps } = reverseModel([1, 2, 3])
-    expect(hintAt(steps, 0, 0)).toBe('prev: None, cur: 1')
-    expect(hintAt(steps, 1, 2)).toBe('nxt: 2')
-    expect(hintAt(steps, 2, 3)).toBe('cur.next: None')
-    expect(hintAt(steps, 2, 2)).toBe('nxt: 2')
-    expect(hintAt(steps, 5, 2)).toBe('nxt: 3')
-    expect(hintAt(steps, 5, 4)).toBeUndefined()
+    expect(hintAt(steps, 0, 1)).toBe('prev: None, cur: 1')
+    expect(hintAt(steps, 1, 3)).toBe('nxt: 2')
+    expect(hintAt(steps, 2, 4)).toBe('cur.next: None')
+    expect(hintAt(steps, 2, 3)).toBe('nxt: 2')
+    expect(hintAt(steps, 5, 3)).toBe('nxt: 3')
+    expect(hintAt(steps, 5, 5)).toBeUndefined()
   })
 
   it('merge hints show the comparison and the linked node', () => {
     const { steps } = mergeModel([1, 3], [2, 4])
-    expect(hintAt(steps, 1, 2)).toBe('1 <= 2: True')
-    expect(hintAt(steps, 2, 3)).toBe('tail.next: 1, a: 3')
-    expect(hintAt(steps, 4, 2)).toBe('3 <= 2: False')
-    expect(hintAt(steps, 5, 5)).toBe('tail.next: 2, b: 4')
+    expect(hintAt(steps, 1, 3)).toBe('1 <= 2: True')
+    expect(hintAt(steps, 2, 4)).toBe('tail.next: 1, a: 3')
+    expect(hintAt(steps, 4, 3)).toBe('3 <= 2: False')
+    expect(hintAt(steps, 5, 6)).toBe('tail.next: 2, b: 4')
   })
 
   it('remove hints track fast and slow', () => {
     const { steps } = removeModel([1, 2, 3, 4], 2)
-    expect(hintAt(steps, 2, 3)).toBe('fast: 1')
-    expect(hintAt(steps, 3, 3)).toBe('fast: 2')
-    expect(hintAt(steps, 4, 5)).toBe('fast: 3, slow: 1')
+    expect(hintAt(steps, 2, 4)).toBe('fast: 1')
+    expect(hintAt(steps, 3, 4)).toBe('fast: 2')
+    expect(hintAt(steps, 4, 6)).toBe('fast: 3, slow: 1')
   })
 
   it('rounds: reverse iterations run SAVE, FLIP, SHIFT PREV, SHIFT CUR', () => {

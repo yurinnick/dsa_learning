@@ -4,7 +4,7 @@ export const why = (
 
 export const pitfalls = [
   <>Reaching a node is not the same as finding a word. After inserting <code>car</code> and <code>card</code>, searching <code>ca</code> reaches a node but its flag is off, so only <code>startsWith</code> says yes.</>,
-  <>A wildcard turns the walk into a DFS. A pattern of only dots can visit every node at that depth, so the O(L) bound no longer holds; only the plain letters keep it narrow.</>,
-  <>Insert and search both need the end flag on the root if empty strings are allowed; forgetting it makes <code>insert("")</code> vanish.</>,
-  <>When removing a word, only delete nodes that have no children and are not another word's end. Cutting a shared node erases words that merely share its prefix.</>,
+  <>A wildcard turns the walk into a depth-first search (DFS): try one child, and back up if it fails. A pattern of only dots can visit every node at that depth, so the O(L) bound no longer holds. LC 211 allows at most 2 dots, which keeps it small.</>,
+  <>If you allow the empty word, <code>insert("")</code> must set the flag on the root itself, and <code>search("")</code> then reads it. Here <code>startsWith("")</code> is always True, even on an empty trie, because the root is reached. LC 208 never sends an empty word.</>,
+  <>To remove a word, clear its end flag first. Then, walking back up, delete a node only while it has no children and is not another word's end. Cutting a shared node erases words that merely share its prefix. For <code>car</code> and <code>card</code>, removing <code>car</code> only clears one flag.</>,
 ]

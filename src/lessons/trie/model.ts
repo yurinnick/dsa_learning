@@ -186,7 +186,9 @@ export function trieTrace(ops: Op[]): TrieModel {
         msg: !fresh
           ? `This node is already a word end, so inserting "${w}" again changes nothing.`
           : created === 0
-            ? `Flag this node as a word end. No node was added: "${w}" was already a prefix of another word.`
+            ? (w === ''
+              ? 'The empty word has no letters, so no node is added: the root already exists, and the flag goes on the root itself.'
+              : `Flag this node as a word end. No node was added: "${w}" was already a prefix of another word.`)
             : `Flag this node as a word end (double ring). "${w}" is stored.`,
       })
       continue
@@ -242,8 +244,8 @@ export function trieTrace(ops: Op[]): TrieModel {
     status: (s) => ({ label: `prefix "${spelled(s.path[s.path.length - 1])}"`, invariant: INVARIANT }),
     stats: (i) => [
       { label: 'WORDS STORED', value: String(steps[i].words) },
-      { label: 'NODES', value: String(steps[i].nodes) },
-      { label: 'LETTERS IF SEPARATE', value: String(steps[i].letters) },
+      { label: 'NODES (WITH ROOT)', value: String(steps[i].nodes) },
+      { label: 'LETTERS IF SEPARATE (NO ROOT)', value: String(steps[i].letters) },
     ],
     legend: LEGEND,
     rounds: BUILD_ROUNDS,
@@ -283,6 +285,21 @@ const WILD_CODE = [
   '            return False',
   '        return dfs(n.ch[c], i + 1)',
   '    return dfs(root, 0)',
+]
+
+const WILD_PREAMBLE = [
+  'class Node:',
+  '    def __init__(self): self.ch, self.end = {}, False',
+  'root = Node()',
+  'def insert(word):',
+  '    n = root',
+  '    for c in word:',
+  '        if c not in n.ch:',
+  '            n.ch[c] = Node()',
+  '        n = n.ch[c]',
+  '    n.end = True',
+  "for w in ['bad', 'bat', 'dad', 'mad']:",
+  '    insert(w)',
 ]
 
 /** A round is one call up to its own return; the steps that call a child or resume after one use the message bar. */
@@ -364,7 +381,7 @@ export function wildTrace(words: string[], q: string): TrieModel {
 
   const expected = bruteWild(words, q)
   return {
-    steps, results: [found], code: WILD_CODE, fileName: 'wildcard.py',
+    steps, results: [found], code: WILD_CODE, preamble: WILD_PREAMBLE, fileName: 'wildcard.py',
     problem: `words = [${words.map((w) => `"${w}"`).join(', ')}]   search("${q}")`,
     status: (s) => ({ label: `prefix "${spelled(s.path[s.path.length - 1])}"`, invariant: INVARIANT }),
     stats: (i) => [

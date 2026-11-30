@@ -1,5 +1,5 @@
 export const why = (
-  <p>Each set is a tree and its root is the set's name, so two nodes are connected exactly when their roots match. Linking by rank keeps trees shallow (a tree of rank r holds at least 2^r nodes, so depth is at most log n). Path halving then shortens every path the find walks, so the work spent climbing is paid back on later finds.</p>
+  <p>Each set is a tree and its root is the set's name, so two nodes are connected exactly when their roots match. Linking by rank keeps trees shallow (a tree of rank r holds at least 2^r nodes, so depth is at most log n). Path halving then shortens the path each find walks (about half of it), so over many operations the climbing cost averages out to almost constant (amortized O(alpha(n)) with rank).</p>
 )
 
 export const pitfalls = [

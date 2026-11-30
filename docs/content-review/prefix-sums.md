@@ -203,3 +203,19 @@ Running how[0..3] on the by-hand example reproduces the same four rows. Idea, wh
 - LC constraints and the claim that overflow is irrelevant for LC 303/560: statements not fetched (F8).
 - Fit of 525, 974, 304: rated from the snapshot's title/tags and the standard solution; no statement fetched.
 - USACO Guide silver/prefix-sums: loaded, but the fetch tool returned a summary that says difference arrays, 2D prefix sums, overflow and the hash-map count are not on that page; so those are not cited from it. I did not try other USACO pages (not on the verified list).
+
+## Resolution
+- F1 fixed: range panel now builds `prefix` once at module level (preamble defines `nums`), then `def range_sum(l, r): return prefix[r + 1] - prefix[l]`; step lines and hints shifted (0, 2, 4); verified against brute force on the presets; start and final messages say the build happens once.
+- F2 fixed: complexity chip per tab; `limits` states rebuild on change and that a difference array is read after all updates; `extra` states space, the Fenwick tree (not covered) and the difference-array costs.
+- F3 fixed: how[3], pitfall 2 and the record step message now say the current prefix would match itself and count an empty subarray.
+- F4 fixed: `why` explains the map uses only equality of prefix values, so negatives work, and why a sliding window fails.
+- F5 fixed: "index 3 to index 7 (counting from 0)", analogy mentions the starting reading 0, `core` uses `prefix[r+1] - prefix[l]` with `nums[l..r]`.
+- F6 fixed: how[4] defines the difference array by its two point updates and the running sum; analogy gains a difference-array paragraph. General non-zero-start case recorded as todo.
+- F7 fixed/todo: LC 304 removed from `problems`; 2D tab in the TODO file.
+- F8 fixed: `limits` has the fixed-width overflow sentence.
+- F9 fixed: example outro adds the range-sum clause for `[3, 1, 4, 1, 5]`.
+- F10 fixed: rows reordered Easy first; verified Easy row 724 Find Pivot Index added; 304 removed (todo).
+- F11 fixed: 974 note rewritten (equal remainders, seed, negative remainders); 303/560/525 notes sharpened.
+- F12 not an issue (informational); the first-index hint is now explicit in the 525 note.
+- F13 fixed: analogy covers the difference array.
+- F14 not an issue (informational).

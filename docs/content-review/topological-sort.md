@@ -150,3 +150,12 @@ Step-to-code mapping (Kahn): how[0] = panel lines 1-3; how[1] = 4-5; how[2] = 7;
 ## Unverified claims
 - LeetCode statements and standard solutions for 269 and 1136 (premium, no statement), and the 2115 suggestion in F6 (from memory, not in the snapshot).
 - That 310's standard solution is peeling by degree (from knowledge of the problem; statement not fetched).
+
+## Resolution
+- F1: fixed. Kahn model gets `preamble: ['from collections import deque']`; panel lines and `step.line` unchanged.
+- F2: fixed. `extra.body` now explains white, gray and black and the cycle rule (full DFS how-steps in the TODO file).
+- F3: fixed. `extra.body` explains that Kahn and DFS give different valid orders on "Build order" (0..5 versus 1,0,2,4,3,5).
+- F4: fixed. Rows 207 and 210 notes state edge b to a for each pair [a, b] (curriculum JSON); the in-lesson problem line is generated and already says "a to b: a comes first".
+- F5: fixed. 310 kept with a note that it is not a topological sort (undirected, degree-1 peeling); `limits` now says edges must be directed.
+- F6: fixed. Order 207, 210, 802, 2115, 310, 1136, 269; premium flags kept; 802 kept; added LC 2115 (verified with GraphQL: Medium, free).
+- F7: fixed. `extra.body` states O(V+E) time, O(V) extra space and the recursion limit near 2000 chain nodes; complexity chip updated.

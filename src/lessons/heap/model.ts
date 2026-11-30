@@ -98,6 +98,11 @@ const M = SIFT_CODE.length
 const show = (a: number[]) => `[${a.slice(0, 6).join(', ')}${a.length > 6 ? ', …' : ''}]`
 const SIFT_LINES = [1, 2, 3, 4, 7, 8, 9, 10, 11]
 const CLEAR: Record<number, undefined> = Object.fromEntries(SIFT_LINES.map((l) => [l, undefined]))
+const ordinal = (n: number) => {
+  const r = n % 100
+  const s = r >= 11 && r <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'
+  return `${n}${s}`
+}
 const tf = (b: boolean) => (b ? 'True' : 'False')
 const values = (n: number) => `${n} value${n === 1 ? '' : 's'}`
 
@@ -145,7 +150,7 @@ class Tracer {
       const hint = (u: Record<number, string | undefined>) => this.note(fresh ? { ...CLEAR, ...u } : u)
       if (e.t === 'pick') {
         const hints = hint({ 7: `c: ${e.kids[0]}`, 8: `${a[e.kids[1]]} < ${a[e.kids[0]]}: ${tf(e.j === e.kids[1])}` })
-        this.add('pick', L.pick, `Slot ${e.i} holds ${a[e.i]}. Its children are ${a[e.kids[0]]} and ${a[e.kids[1]]}. Only the ${rule} child, ${a[e.j]}, can safely move up, because it would then sit above the other child, so compare against it.`, mark(e.i, e.kids), { hints })
+        this.add('pick', L.pick, `Slot ${e.i} holds ${a[e.i]}. Its children are ${a[e.kids[0]]} and ${a[e.kids[1]]}. Only the ${rule} child, ${a[e.j]}, can safely move up, because it can then sit above the other child without breaking the rule, so compare against it.`, mark(e.i, e.kids), { hints })
       } else if (e.t === 'cmp') {
         const x = a[e.i]
         const word = dir === 'up' ? rule : (h.max ? 'smaller' : 'larger')
@@ -202,7 +207,7 @@ const LABELS: Record<string, string> = {
 
 function assemble(
   t: Tracer,
-  o: Pick<HModel, 'code' | 'fileName' | 'problem' | 'nums' | 'streamTitle' | 'outTitle' | 'outState' | 'showArray' | 'verify' | 'options' | 'rounds'>
+  o: Pick<HModel, 'code' | 'fileName' | 'problem' | 'nums' | 'streamTitle' | 'outTitle' | 'outState' | 'showArray' | 'verify' | 'options' | 'rounds' | 'preamble'>
     & { invariant: string; resultLabel: string },
 ): HModel {
   const { invariant, resultLabel, ...rest } = o
@@ -213,14 +218,15 @@ function assemble(
     status: (s) => ({ label: LABELS[s.kind], invariant }),
     stats: (i) => [
       { label: 'HEAP SIZE', value: steps[i].heaps.map((h) => h.vals.length).join(' + ') },
-      { label: 'COMPARISONS', value: String(steps[i].cmps) },
+      { label: 'PARENT CHECKS', value: String(steps[i].cmps) },
       { label: 'SWAPS', value: String(steps[i].swaps) },
       { label: resultLabel, value: steps[i].result },
     ],
     legend: [
       { label: 'Value being moved', kind: 'hot' },
-      { label: 'Compared with', kind: 'range' },
-      { label: 'Settled sub-heap or answer', kind: 'done' },
+      { label: 'Compared with (Top K end: the kept values)', kind: 'soft' },
+      { label: 'Settled in heapify', kind: 'done' },
+      { label: 'Answer', kind: 'answer' },
     ],
   }
 }
@@ -303,15 +309,15 @@ export function buildTopK(nums: number[], k: number): HModel {
   const marks: Marks = Object.fromEntries(h.a.map((_, i) => [i, 'visited']))
   if (full) marks[0] = 'answer'
   t.add('done', M + 8, full
-    ? `The heap holds the ${k} largest values and its root ${h.a[0]} is the smallest of them, so ${h.a[0]} is the ${k}-th largest.`
-    : `The stream ended with only ${h.a.length} value${h.a.length === 1 ? '' : 's'}, fewer than k = ${k}, so there is no ${k}-th largest and the function returns None.`, { 0: marks }, { hints: t.note({ [M + 8]: `return: ${full ? h.a[0] : 'None'}` }, true) })
+    ? `The heap holds the ${k} largest values and its root ${h.a[0]} is the smallest of them, so ${h.a[0]} is the ${ordinal(k)} largest.`
+    : `The stream ended with only ${h.a.length} value${h.a.length === 1 ? '' : 's'}, fewer than k = ${k}, so there is no ${ordinal(k)} largest and the function returns None.`, { 0: marks }, { hints: t.note({ [M + 8]: `return: ${full ? h.a[0] : 'None'}` }, true) })
 
   const sorted = [...nums].sort((x, y) => y - x)
   const expected = nums.length >= k ? sorted[k - 1] : null
   const got = full ? h.a[0] : null
   const keptOk = h.a.length === Math.min(k, nums.length) && [...h.a].sort((x, y) => y - x).every((v, i) => v === sorted[i])
   return assemble(t, {
-    code: TOPK_CODE, fileName: 'top_k.py', problem: `Stream [${nums.join(', ')}], find the ${k}-th largest`,
+    code: TOPK_CODE, fileName: 'top_k.py', problem: `Stream [${nums.join(', ')}], find the ${ordinal(k)} largest`,
     nums, streamTitle: 'Stream', outTitle: 'Evicted values (too small to matter)', outState: 'dim', showArray: true,
     invariant: `At rest every parent is at most its children, and the heap keeps only the k = ${k} largest values.`,
     resultLabel: 'ROOT', options: SWAP_OPTIONS,
@@ -320,7 +326,7 @@ export function buildTopK(nums: number[], k: number): HModel {
       todo: ['', 'Change the heap.', 'Sift the moved value into place.'],
       phase: (s) => s.phase,
     },
-    verify: verifyText(got === expected && keptOk, 'sorting the whole stream in descending order', `${k}-th largest is ${expected ?? 'None'}`),
+    verify: verifyText(got === expected && keptOk, 'sorting the whole stream in descending order', `the ${ordinal(k)} largest is ${expected ?? 'None'}`),
   })
 }
 
@@ -390,7 +396,7 @@ export function buildHeapify(nums: number[]): HModel {
     if (h.a.length) t.sift(0, 'down', 0)
   }
   t.phase = undefined
-  t.add('done', M + 10, `The heap is empty and the output holds all ${n} value${n === 1 ? '' : 's'} in ascending order, because each pop removed the smallest value that was left.`, {}, { hints: t.note({ [M + 10]: `return: ${show(t.out)}` }, true) })
+  t.add('done', M + 10, `The heap is empty and the output holds all ${n} value${n === 1 ? '' : 's'} in ascending order, because each pop removed the smallest value that was left. (A real in-place heap sort swaps the root to the end of the same array instead of copying; this panel copies for clarity.)`, {}, { hints: t.note({ [M + 10]: `return: ${show(t.out)}` }, true) })
 
   const expected = [...nums].sort((a, b) => a - b)
   const ok = isHeap(heaped) && t.out.length === n && t.out.every((v, i) => v === expected[i])
@@ -417,6 +423,12 @@ const MEDIAN_PRESETS: { label: string; nums: number[] }[] = [
   { label: 'Single value', nums: [4] },
 ]
 export const medianPresets = MEDIAN_PRESETS.map((p) => p.label)
+
+const medianPreamble = (nums: number[]) => [
+  'import heapq',
+  `stream = [${nums.join(', ')}]`,
+  '# lo is a max-heap stored as negated values (the tree below shows them as positive)',
+]
 
 const MEDIAN_CODE = [
   'class MedianFinder:',                                           // 0
@@ -503,9 +515,9 @@ export function buildMedian(nums: number[]): HModel {
   // Brute force: sort every prefix and read the middle; the traced medians came from the heap roots.
   const expected = nums.map((_, i) => median(nums.slice(0, i + 1)))
   return assemble(t, {
-    code: MEDIAN_CODE, fileName: 'median_finder.py', problem: `Stream [${nums.join(', ')}], report the median after each value`,
+    code: MEDIAN_CODE, preamble: medianPreamble(nums), fileName: 'median_finder.py', problem: `Stream [${nums.join(', ')}], report the median after each value`,
     nums, streamTitle: 'Stream', outTitle: 'Medians so far', outState: 'plain', showArray: false,
-    invariant: 'Every lower value is at most every upper value, and the lower half has the same size or one more.',
+    invariant: 'Every lower value is at most every upper value, and the lower half has the same size as the upper half or one more.',
     resultLabel: 'MEDIAN NOW',
     rounds: {
       labels: ['READ', 'ADD', 'PASS UP', 'RECEIVE'],

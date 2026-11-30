@@ -8,14 +8,14 @@ export const explainer: LessonExplainer = {
   analogy: {
     title: 'Think of a shop ledger with subtotal slips',
     body: [
-      'A shop writes one line per day of sales. To answer "how much did we sell from day 3 to day 7?" you could add up five lines, and next year that is hundreds. So the clerk also keeps slips: one for each half of the year, one for each quarter, one for each month, and so on down to single days.',
+      'A shop writes one line per day of sales. To answer "how much did we sell from day 3 to day 7?" you could add up five lines, and next year that is hundreds. So the clerk also keeps slips: one for the whole year, one for each half, one for each quarter, one for each eighth, and so on, halving each time down to single days.',
       'The mapping is direct. A day is an array cell, a slip is a **node** (one box in the tree picture), and the big slips sit above the small ones they are made from. To answer a question, you pick up whole slips that fit inside the stretch and ignore slips that do not touch it. If a day is corrected, only the slips covering that day need rewriting, one per size.',
     ],
   },
   how: {
     title: 'How the segment tree works',
     steps: [
-      'Build it: every leaf (a node with no children) copies one array value. Every other node stores the sum of its two children, so the root holds the sum of everything.',
+      'Build it: every leaf (a node with no children) copies one array value. Every other node stores the sum of its two children, so the root holds the sum of everything. Each node is filled once, so the build costs O(n).',
       'Update: walk down from the root, using `mid` (the middle position of the range of that node) to choose the left or right half that holds the position `i`. Change the leaf there.',
       'On the way back up, recompute each parent as left child plus right child. Only the nodes on this one path can be wrong, so only they are redone.',
       'Query `l` to `r`: if a node lies completely outside the stretch, return 0 and do not look inside it.',
@@ -25,18 +25,18 @@ export const explainer: LessonExplainer = {
   },
   when: {
     title: 'Reach for it when',
-    body: 'The statement mixes changes and range questions on one array, such as "update a value" together with "sum of items l to r". If there are no changes, a simple running-total array is enough. Range minimum or maximum questions fit too, since a node can store those instead.',
+    body: 'The statement mixes changes and range questions on one array, such as "update a value" together with "sum of items l to r". If there are no changes, a simple running-total array is enough. Choose the Fenwick tree for sums and counts (short code, one flat table). Choose the segment tree for minimum, maximum or anything richer than a sum.',
   },
   limits: {
     title: 'It needs and costs',
-    body: 'It needs a way to merge the answers of two neighbouring ranges into one, and sums merge by simple addition (so do minimum and maximum). The tree takes extra memory, up to about 4 times the array length in the simple recursive form. Each change or query visits only about one node per level of the tree, and the tree has roughly log2 of the array length levels (about 20 for a million cells), not one visit per cell.',
+    body: 'A segment tree needs a way to merge two neighbouring ranges (sum, minimum, maximum). A basic Fenwick tree does point update plus prefix query and needs an operation you can undo, so sums work but min and max do not. Range updates need two Fenwick trees or lazy propagation. Memory is O(n), up to 4n slots for the recursive tree. A walk visits about one node per level, about 20 levels for a million cells.',
   },
   extra: {
-    title: 'The Fenwick tree is the same trade, smaller',
+    title: 'The Fenwick tree: a smaller table with a narrower job',
     body: [
       'The second tab keeps no nodes at all, only one flat table. Cell `i` stores the sum of a block of positions that ends at `i`. The block length is the value of the lowest 1 bit in `i` written in binary: cell 6 (110) covers 2 positions, cell 4 (100) covers 4, cell 5 (101) covers 1.',
       'To get the **prefix sum** of positions 1 to 6 (everything from the start up to 6), read cell 6, which covers 5 to 6. Removing its lowest 1 bit gives 4, so read cell 4, which covers 1 to 4. Removing the lowest bit again gives 0, so stop. Two reads instead of six. A range sum from `l` to `r` is the prefix up to `r` minus the prefix up to `l - 1`.',
-      'An update goes the other way: add the change to cell `i`, then add the lowest 1 bit to `i` to reach the next block that contains the position, until `i` passes `n`. For 8 items no walk touches more than 4 cells. Positions start at 1 here, and the update adds a change amount rather than setting a new value.',
+      'An update goes the other way: add the change to cell `i`, then add the lowest 1 bit to `i` to reach the next block containing the position, until `i` passes `n`. For 8 items no walk touches more than 4 cells. Build by n adds, O(n log n), or in O(n) by pushing each finished cell into `i + (i & -i)`. LC 307 differs: it is 0-indexed and sets a value, so use index + 1 and add `val - old`.',
     ],
   },
   example: {

@@ -162,7 +162,7 @@ export function subsetsFor(input: number[]): BTModel {
   const nums = sorted(input)
   const r = recorder()
   const note = hintTracker([1])
-  r.snap({ kind: 'init', line: 1, hints: note({ 1: `nums: ${fmt(nums)}` }), msg: `Sort the input to ${fmt(nums)} so equal values sit next to each other. The tree below will have one node per subset.` }, null, null)
+  r.snap({ kind: 'init', line: 1, hints: note({ 1: `nums: ${fmt(nums)}` }), msg: `Sort the input to ${fmt(nums)} so equal values sit next to each other. The tree below has one call per distinct subset; skipped duplicates appear dimmed.` }, null, null)
 
   const bt = (node: Mut, start: number) => {
     const path = fmt(r.values)
@@ -181,7 +181,7 @@ export function subsetsFor(input: number[]): BTModel {
         r.prune(dup)
         r.snap({
           kind: 'skip', line: 7, hints: note({ 5: `i: ${i}`, 6: 'dup: True', 7: `skip i = ${i}` }, true), decision: true, answer: 'skip', prompt,
-          msg: `${v} equals the sibling before it. A branch starting with this ${v} would repeat every subset the first ${v} branch already produced, so skip it.`,
+          msg: `${v} equals the sibling before it. A branch starting with this ${v} could only produce subsets the first ${v} branch already produced, so skip it.`,
         }, null, null)
         continue
       }
@@ -330,7 +330,7 @@ export function comboFor(input: number[], target: number): BTModel {
     rounds: COMBO_ROUNDS,
     tiles: (s) => [
       { label: 'SOLUTIONS', value: String(s.results.length) }, { label: 'REMAINING', value: s.remain === null ? '-' : String(s.remain) },
-      { label: 'PRUNED', value: String(s.pruned) }, { label: 'CALLS', value: String(s.calls) },
+      { label: 'BREAKS', value: String(s.pruned) }, { label: 'CALLS', value: String(s.calls) },
     ],
   })
 }
@@ -341,7 +341,7 @@ export const queenPresets = [4, 1, 2, 3]
 export const queenLabels = ['4 queens', '1 queen', '2 queens (none)', '3 queens (none)']
 
 const QUEENS_CODE = [
-  'def solve_n_queens(n):',
+  'def solve_n_queens(n):  # LC 51 turns each queens list into "."/"Q" strings',
   '    cols, d1, d2, res = set(), set(), set(), []',
   '    queens = []  # queens[r] = column of the queen in row r',
   '    def bt(r):',

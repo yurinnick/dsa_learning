@@ -269,3 +269,22 @@ Contradictions: none between `when`, `limits`, `idea`, `why`, `pitfalls`. Termin
 - MIT OCW 6.006: the course page loaded but has no union-find content; I could not find a second lecture-notes source beyond cp-algorithms, algs4 and Wikipedia (the CMU PDF was fetched but I did not read it). Cost claims therefore rest on three sources, which are independent enough for alpha(n), but I have no MIT/CLRS section citation for it (CLRS ch. 19 "Data Structures for Disjoint Sets" is from memory, unfetched).
 - How the page renders in the browser (https://dsa.yurinnick.dev/topics/union-find): not loaded; the colour claims were checked against `Tree.css` source only.
 - Whether the `template` and `complexity` fields are shown to learners on the page: assumed from the README ("Title, topic facts (`when`, `core`, `complexity`...), template") and not checked in the UI.
+
+## Resolution
+- F1 fixed: curriculum template now links by rank; complexity chip says amortized O(alpha(n)) and that it needs compression AND rank (compression alone O(log n)); core names halving.
+- F2 fixed: `limits` says two-way links, undirected only, directed graphs can give false loops; how-step 5 and the 684 row say undirected.
+- F3 fixed: `limits` now says the standard structure cannot split or delete efficiently, offline reverse trick.
+- F4 fixed: how-step 2 defines path halving as a form of path compression touching every other node; `core` uses the same words.
+- F5 todo: no toggle exists; `extra` reworded to match (demo always uses both); TODO item holds the n=1000 numbers.
+- F6 fixed: how-step 1 says ranks start at 0; step 4 adds the rank increment on a tie.
+- F7 fixed: intro defines disjoint set union / DSU.
+- F8 fixed: `extra` states amortized alpha(n), inverse Ackermann, and size as an alternative.
+- F9 fixed in part: row 5 notes `p[3] = 0`; the extra skipped-edge row is todo.
+- F10 fixed: variants labelled "like LC 323/684"; invalid presets labelled "(not an LC input)".
+- F11 fixed: watch notice says a changed pointer is also orange.
+- F12 fixed: LC 128 removed (todo item); LC 1971 added as the Easy row.
+- F13 fixed: rows ordered Easy, Medium, Hard (305 last); extra variants 1319/947/1202/399/685 are todo (not added, not verified).
+- F14 fixed: 1584 how matches the MST lesson (Kruskal, Prim also works); 547 how notes DFS and the online advantage.
+- F15 fixed: `preamble` defines `solve(n, edges)`, `p` and `rank`; code body is indented, line numbers unchanged.
+- F16 fixed: analogy says the bigger club's president stays and that people re-report to their boss's boss.
+- F17 fixed: `why` says halving shortens the walked path and the cost is amortized.

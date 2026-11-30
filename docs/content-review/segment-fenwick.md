@@ -160,3 +160,16 @@ No premium rows. No LC number appears in lesson text except the two variant labe
 ## Unverified claims
 - Wikipedia Fenwick tree and Segment tree, Princeton algs4: not fetched (cp-algorithms covered every cost claim; second source for the Fenwick `O(N log N)`/`O(N)` build and `4n` bound is my own run).
 - LeetCode statements, constraints and 218/699 editorial intent: not read; tags only.
+
+## Resolution
+- F1: fixed. Both panels get a `preamble` built from the preset: segment (`a`, `n`, `t = [0] * (4 * n)`, root call forms `(1, 0, n - 1)`), Fenwick (`n`, `tree = [0] * (n + 1)`, build comment). All 8 wrapped panels checked against a brute-force array (300 random arrays each, mixed ops): 0 mismatches. `step.line` unchanged.
+- F2: fixed. Fenwick tab relabelled "Fenwick tree: point update and prefix sum (the idea behind LC 307)"; `extra` states the build costs and that LC 307 is 0-indexed and sets a value (use index + 1 and add `val - old`). Fenwick build phase in the visual: todo.
+- F3: fixed. `when`, `limits` and the `extra` title/`why` wording now say when to prefer which, that a basic Fenwick tree does point update plus prefix query and needs an undoable operation (no min/max), and that range update needs two Fenwick trees or lazy propagation. "Same trade, smaller" removed.
+- F4: todo. Rows 218 and 699 removed from `problems` (curriculum JSON); lazy propagation tab listed in the TODO file.
+- F5: fixed. Complexity chip states per-op, build and space costs; how-step 1 says the segment build is O(n).
+- F6: partly fixed, partly todo. Rows 315, 327, 493 removed (coordinate compression untaught) and listed in the TODO file; 307 and 2407 kept with rewritten notes. No Easy/Medium bridge row added (none verified; listed in TODO).
+- F7: fixed. Update-phase pulls on the way back up no longer increment NODES VISITED (each node counted once going down).
+- F8: fixed. Fenwick legend swatch uses `soft` (blue-soft fill, blue border) matching the touched cells.
+- F9: fixed for the analogy (whole year, halves, quarters, eighths, halving down to days). Numbered Fenwick how-steps and analogy mapping: todo.
+- F10: fixed. Negatives in parentheses, singular/plural ("1 separate cell", "is position itself"), and "instead of touching all n" omitted when all cells are touched.
+- Hygiene: truncated `template` completed in the curriculum JSON; `core`, `when`, `visualization` corrected there.

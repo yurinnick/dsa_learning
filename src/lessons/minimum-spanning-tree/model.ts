@@ -71,13 +71,15 @@ export function bruteForceMst(n: number, edges: Edge[]): number {
 
 const LEGEND_KRUSKAL: MstModel['legend'] = [
   { label: 'Edge being tested', kind: 'hot' },
-  { label: 'Kept edge (dark blue)', kind: 'line' },
+  { label: 'Ends of the tested edge', kind: 'current' },
+  { label: 'Kept edge (dark blue)', kind: 'dark' },
   { label: 'Rejected (cycle)', kind: 'dim' },
   { label: 'Node in a merged set', kind: 'seen' },
 ]
 const LEGEND_PRIM: MstModel['legend'] = [
   { label: 'Edge just popped', kind: 'hot' },
-  { label: 'Kept edge (dark blue)', kind: 'line' },
+  { label: 'Kept edge (dark blue)', kind: 'dark' },
+  { label: 'Edge waiting in the heap (blue)', kind: 'line' },
   { label: 'Skipped (stale)', kind: 'dim' },
   { label: 'Reachable by a heap edge', kind: 'seen' },
   { label: 'Tree node', kind: 'done' },
@@ -86,7 +88,7 @@ const LEGEND_PRIM: MstModel['legend'] = [
 const verdict = (n: number, result: number, edgesUsed: number) =>
   result >= 0
     ? `The tree has ${edgesUsed} edges and total weight ${result}.`
-    : `Only ${edgesUsed} of the ${n - 1} edges needed were found: the graph is not connected, so no spanning tree exists.`
+    : `Only ${edgesUsed} of the ${n - 1} edges needed were found: the graph is not connected, so no spanning tree exists (the total shown covers only the edges kept so far).`
 
 /** Shortens a long list to its first few items plus an ellipsis. */
 const brief = (items: string[], max = 4) => (items.length > max ? [...items.slice(0, max), '…'] : items).join(', ')
@@ -106,19 +108,27 @@ export const ROUNDS: Record<Algo, RoundSpec<MStep>> = {
 
 const KRUSKAL_CODE = [
   'def kruskal(n, edges):',
-  '    parent = list(range(n))',
-  '    def find(x):',
-  '        while parent[x] != x: x = parent[x]',
+  '    parent, size = list(range(n)), [1] * n',
+  '    def find(x):                      # path halving',
+  '        while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]',
   '        return x',
   '    edges.sort()                      # (w, a, b)',
   '    total = used = 0',
   '    for w, a, b in edges:',
   '        ra, rb = find(a), find(b)',
   '        if ra == rb: continue         # same set: a cycle',
-  '        parent[ra] = rb               # union',
+  '        if size[ra] > size[rb]: ra, rb = rb, ra   # smaller set goes under the larger',
+  '        parent[ra] = rb; size[rb] += size[ra]     # union',
   '        total += w; used += 1',
   '        if used == n - 1: break',
   '    return total if used == n - 1 else -1',
+]
+
+const KRUSKAL_PREAMBLE = ['# edges = [(w, a, b), ...] for nodes 0..n-1, undirected']
+
+const PRIM_PREAMBLE = [
+  'from heapq import heappush, heappop',
+  '# adj[u] = [(v, w), ...]: neighbours of u with edge weights; start is any node',
 ]
 
 const PRIM_CODE = [
@@ -162,6 +172,7 @@ function describe(algo: Algo, g: Graph, edges: Edge[], steps: MStep[], result: n
   }
   return {
     steps, algo, graph: g, edges, result, stats, rounds: ROUNDS[algo], code: algo === 'kruskal' ? KRUSKAL_CODE : PRIM_CODE,
+    preamble: algo === 'kruskal' ? KRUSKAL_PREAMBLE : PRIM_PREAMBLE,
     fileName: algo === 'kruskal' ? 'kruskal.py' : 'prim.py',
     problem: `Weighted graph with ${n} node${n === 1 ? '' : 's'} and ${edges.length} edge${edges.length === 1 ? '' : 's'}, find a minimum spanning tree`,
     legend: algo === 'kruskal' ? LEGEND_KRUSKAL : LEGEND_PRIM,
@@ -189,7 +200,8 @@ export function kruskalModel(g: Graph): MstModel {
   const n = g.pos.length
   const edges = sortEdges(g)
   const parent = g.pos.map((_, i) => i)
-  const find = (x: number) => { while (parent[x] !== x) x = parent[x]; return x }
+  const size = g.pos.map(() => 1)
+  const find = (x: number) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x] } return x }
   const accepted: number[] = []
   const rejected: number[] = []
   let total = 0
@@ -206,8 +218,8 @@ export function kruskalModel(g: Graph): MstModel {
     const e = edges[i]
     const nm = edgeName(e)
     at({ kind: 'consider', line: 7, edge: i, msg: `Next cheapest edge: ${nm}, weight ${e.w}.`, hints: note({ 7: `w: ${e.w}, a: ${nodeName(e.a)}, b: ${nodeName(e.b)}` }, true) })
-    const ra = find(e.a)
-    const rb = find(e.b)
+    let ra = find(e.a)
+    let rb = find(e.b)
     const same = ra === rb
     at({
       kind: 'find', line: 8, edge: i, decision: true, answer: same ? 'skip' : 'add',
@@ -219,22 +231,25 @@ export function kruskalModel(g: Graph): MstModel {
     })
     if (same) {
       rejected.push(i)
-      at({ kind: 'skip', line: 9, edge: i, msg: `Skip ${nm}: adding it would close a cycle, and the cheaper edges already connect these nodes.`, hints: note({ 9: 'ra == rb: True' }) })
+      at({ kind: 'skip', line: 9, edge: i, msg: `Skip ${nm}: adding it would close a cycle, and edges no heavier than this one already connect these nodes.`, hints: note({ 9: 'ra == rb: True' }) })
       continue
     }
+    const swap = size[ra] > size[rb]
+    if (swap) [ra, rb] = [rb, ra]
     parent[ra] = rb
-    at({ kind: 'union', line: 10, edge: i, changed: ra, msg: `Union: parent[${nodeName(ra)}] = ${nodeName(rb)}. The two sets are now one.`, hints: note({ 9: 'ra == rb: False', 10: `parent[${nodeName(ra)}]: ${nodeName(rb)}` }) })
+    size[rb] += size[ra]
+    at({ kind: 'union', line: 11, edge: i, changed: ra, msg: `Union: parent[${nodeName(ra)}] = ${nodeName(rb)}${swap ? ', so the smaller set goes under the larger one' : ''}. The two sets are now one.`, hints: note({ 9: 'ra == rb: False', 11: `parent[${nodeName(ra)}]: ${nodeName(rb)}` }) })
     accepted.push(i)
     total += e.w
-    at({ kind: 'add', line: 11, edge: i, msg: `Keep ${nm}: total becomes ${total} with ${accepted.length} of ${n - 1} edges.`, hints: note({ 11: `total: ${total}, used: ${accepted.length}` }) })
+    at({ kind: 'add', line: 12, edge: i, msg: `Keep ${nm}: total becomes ${total} with ${accepted.length} of ${n - 1} edges.`, hints: note({ 12: `total: ${total}, used: ${accepted.length}` }) })
     if (accepted.length === n - 1) {
       broke = true
-      at({ kind: 'break', line: 12, msg: i < edges.length - 1 ? `${n - 1} edges connect all ${n} nodes, so stop. The ${edges.length - 1 - i} remaining edge${edges.length - 1 - i === 1 ? '' : 's'} could only add cycles.` : `${n - 1} edges connect all ${n} nodes.`, hints: note({ 12: `used == ${n - 1}: True` }) })
+      at({ kind: 'break', line: 13, msg: i < edges.length - 1 ? `${n - 1} edges connect all ${n} nodes, so stop. The ${edges.length - 1 - i} remaining edge${edges.length - 1 - i === 1 ? '' : 's'} could only add cycles.` : `${n - 1} edges connect all ${n} nodes.`, hints: note({ 13: `used == ${n - 1}: True` }) })
     }
   }
   const result = accepted.length === n - 1 ? total : -1
   const sets = parent.filter((p, k) => p === k).length
-  at({ kind: 'done', line: 13, msg: result >= 0 ? verdict(n, result, accepted.length) : `${verdict(n, result, accepted.length)} ${sets} sets remain.`, hints: note({ 13: `return: ${result}` }, true) })
+  at({ kind: 'done', line: 14, msg: result >= 0 ? verdict(n, result, accepted.length) : `${verdict(n, result, accepted.length)} ${sets} sets remain, so the kept edges form a spanning forest.`, hints: note({ 14: `return: ${result}` }, true) })
   return describe('kruskal', g, edges, steps, result, bruteForceMst(n, edges))
 }
 

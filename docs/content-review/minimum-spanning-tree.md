@@ -173,3 +173,16 @@ Order is Medium, Medium, Hard, Hard; there is no Easy MST problem in the snapsho
 ## Unverified claims
 - 1135 and 1168 statements (premium, not available); fit rated from title and tags.
 - Whether the live site ships exactly this CSS; I judged colours from the repository files, not a screenshot.
+
+## Resolution
+- F1: fixed. Kruskal panel now has path halving in `find` and union by size (new `size` array, one added line); the model does the same, `step.line` and hints shifted (union 11, add 12, break 13, done 14); explainer and chip say O(E log E) holds with these.
+- F2: fixed. Kept-edge swatch uses `dark`; Prim legend gains "Edge waiting in the heap (blue)".
+- F3: fixed. Skip message now says "edges no heavier than this one".
+- F4: fixed. Cut property states no chosen edge crosses the cut and "a cheapest edge"; cycle property named; idea sentence covers both algorithms.
+- F5: fixed. `limits` explains the spanning forest and why Total weight ends at 8 (Kruskal) vs 3 (Prim) on Two components; final Kruskal message says the kept edges form a spanning forest.
+- F6: fixed. `extra` adds dense vs sparse guidance and array Prim O(V^2); chip lists both costs.
+- F7: fixed. Prim `preamble` imports `heappush`/`heappop` and states the `adj` shape; Kruskal preamble states the `edges` shape.
+- F8: fixed. Kruskal legend gains "Ends of the tested edge".
+- F9: fixed. 1584 note reworded; notes for 1135, 1489, 1168 made specific (premium flags kept); no verified Easy/Medium row fits, so none added (todo for a Prim-specific exercise).
+- F10: fixed in passing: `limits` now says distinct weights give exactly one tree.
+- Hygiene (`visualization`): fixed in curriculum JSON.

@@ -237,6 +237,7 @@ export function buildForGraph(algo: Algo, g: Digraph): TopoModel {
     const hasPop = steps.some((st) => st.kind === 'pop')
     return {
       ...base, steps, order, problem, fileName: 'kahn.py',
+      preamble: ['from collections import deque'],
       // Without any pop (every node waits on another) the setup steps form the only round.
       rounds: hasPop ? {
         labels: ['TAKE', 'REMOVE EDGES'],

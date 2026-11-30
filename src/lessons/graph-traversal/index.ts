@@ -10,7 +10,7 @@ const variant = (key: Algo, label: string) => ({
 
 const lesson: LessonDef<GModel> = {
   slug: 'graph-traversal',
-  variants: [variant('bfs', 'BFS: queue, shortest paths'), variant('dfs', 'DFS: stack, deep first')],
+  variants: [variant('bfs', 'BFS: queue, fewest edges'), variant('dfs', 'DFS: stack, deep first')],
   Visual,
   explainer,
   why,

@@ -16,7 +16,7 @@ const P = program({
   pop: '        self.stack.pop()',
   topDef: '    def top(self):',
   top: '        return self.stack[-1][0]',
-  minDef: '    def get_min(self):',
+  minDef: '    def getMin(self):',
   min: '        return self.stack[-1][1]',
 })
 
@@ -85,7 +85,7 @@ export function buildMinStack(ops: MinOp[]): DModel {
   return {
     steps, code: P.code, fileName: 'min_stack.py',
     rounds: roundsOf(['COMPARE', 'STORE'], ['', 'Store the value with that minimum.']),
-    problem: `LC 155 (extra classic pairing): ${ops.map(label).join(', ')}`,
+    problem: `LC 155: ${ops.map(label).join(', ')}`,
     status: (s) => ({ label: s.op || 'start', invariant: 'Slot i stores min(values[0..i]). Slots are only added or removed at the top.' }),
     stats: (i) => steps[i].tiles,
     legend: [{ label: 'Stored pair', kind: 'range' }, { label: 'Top / just pushed', kind: 'hot' }],

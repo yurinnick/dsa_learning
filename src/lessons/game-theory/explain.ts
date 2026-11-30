@@ -3,7 +3,7 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Every position is already won or lost, so label it once',
-    intro: "In a two-player game where both sides play perfectly, every position is either a win or a loss for the player whose turn it is. You can work out which by looking one move ahead: a position is a **win** (W) if some move leaves your opponent in a **loss** (L), and a loss if every move leaves them in a win. The same position often shows up again by a different route, so you write each answer down in a **memo** (a notebook of answers) and never solve it twice.",
+    intro: "In a finite game with no draws, where both players see everything and play perfectly, every position is a win or a loss for the player to move. Look one move ahead: a position is a **win** (W) if some move leaves your opponent in a **loss** (L), and a loss if every move leaves them in a win. The same position often shows up again, so write each answer in a **memo** (a notebook of answers) and never solve it twice.",
   },
   analogy: {
     title: 'Think of a pile of coins and a rule',
@@ -28,13 +28,14 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'The memo key must hold everything that matters about the position, such as the piles left and whose turn it is. Leave something out and two different positions share one answer. Also, a W or L belongs to the player about to move, so flip it when you pass it up to the player before.',
+    body: 'Here the player who cannot move loses; games with repeating positions need extra care, and ties (tab 2) are scored by a lead, not W or L. The memo key must hold everything the answer depends on, such as the piles left. Stored from the view of the player to move (as here) the turn is not in the key; an absolute score needs it. Flip W or L when passing it up.',
   },
   extra: {
     title: 'When the score matters, track the lead',
     body: [
-      'The second tab asks a different question: take the leftmost or rightmost pile each turn, and say if player 1 can finish with at least as many stones. Instead of W or L, each cell `dp[l][r]` (a table entry for piles `l` to `r`) stores the best lead the player to move can get over their opponent on piles `l` to `r`.',
-      'Taking the left pile gives `a[l]` stones, but then your opponent leads by `dp[l+1][r]` on what remains, so you subtract it. Taking the larger of the left and right choices (`max`) covers both players. With 20 piles, plain recursion could explore about a million (2 to the power 20) positions; the table has only about 200 cells (n squared, halved).',
+      'The second tab asks a different question: take the leftmost or rightmost pile each turn, and say if player 1 can finish with at least as many stones. Each cell `dp[l][r]` (a table entry for piles `l` to `r`) stores the best lead the player to move can get over their opponent on those piles. Tab 1 is top-down (recursion plus a memo); tab 2 fills its table bottom-up, by interval length.',
+      'This is minimax: you pick the move that maximises your result, the opponent picks the reply that minimises it. In a zero-sum game the opponent\'s best is your negative, so one `max` of (pile taken minus the opponent\'s best lead `dp[l+1][r]`) does both jobs. That one-`max` form is called negamax.',
+      'A state is one position. With a memo each state is solved once and tries each of its moves once, so the cost is states times moves: n + 1 states times 3 moves in tab 1, about n squared over 2 intervals times 2 picks in tab 2. With 20 piles, plain recursion could explore about a million (2 to the power 20) positions; the table has about 200 cells.',
     ],
   },
   example: {
@@ -49,7 +50,7 @@ export const explainer: LessonExplainer = {
       ['`4`', 'Take 1 leaves 3 (W). Take 2 leaves 2 (W). Take 3 leaves 1 (W)', 'L'],
       ['`5`', 'Take 1 leaves 4 (L), so stop here', '**W, take 1**'],
     ],
-    outro: 'Every move from 4 stones hands your opponent a win, so 4 is a loss, and 5 is a win because you can leave exactly 4. The visualizer asks for the same answers, but starts at 5 and works down to the smaller piles through recursion.',
+    outro: 'Losing piles are 0, 4, 8, ...: from a multiple of 4 every move leaves a non-multiple, and from any other pile you can leave a multiple. LC 292 itself has the closed form n % 4 != 0 because n can reach 2^31; the visualizer starts at 5 and recurses down.',
   },
   watch: {
     title: 'Now watch the recursion fill the memo',

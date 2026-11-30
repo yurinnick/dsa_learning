@@ -21,7 +21,7 @@ const P = program({
   remSwap: '        self.vals[i], self.pos[last] = last, i',
   remPop: '        self.vals.pop(); del self.pos[v]',
   remRet: '        return True',
-  rndDef: '    def get_random(self):',
+  rndDef: '    def getRandom(self):',
   rnd: '        return self.vals[random.randrange(len(self.vals))]',
 })
 
@@ -115,7 +115,7 @@ export function buildRandomSet(ops: SetOp[]): DModel {
     } else {
       const i = pick(vals.length)
       picks.push(vals[i])
-      emit(P.at.rnd, `Pick a random index in 0..${vals.length - 1}: index ${i}, so ${vals[i]}. Each of the ${vals.length} elements has probability 1/${vals.length} because the array has no holes.`, `return: ${vals[i]}`, {}, { hot: [i] })
+      emit(P.at.rnd, `Pick a random index in 0..${vals.length - 1}: index ${i}, so ${vals[i]}. ${vals.length === 1 ? 'The only element has probability 1' : `Each of the ${vals.length} elements has probability 1/${vals.length}`} because the array has no holes (the demo uses a fixed seeded picker).`, `return: ${vals[i]}`, {}, { hot: [i] })
     }
   }
 
@@ -125,7 +125,7 @@ export function buildRandomSet(ops: SetOp[]): DModel {
     && JSON.stringify([...vals].sort((a, b) => a - b)) === JSON.stringify(want.members)
     && vals.every((v, i) => pos.get(v) === i) && pos.size === vals.length
   return {
-    steps, code: P.code, fileName: 'randomized_set.py',
+    steps, code: P.code, preamble: ['import random'], fileName: 'randomized_set.py',
     rounds: roundsOf(['FIND', 'WRITE', 'FINISH', 'RETURN'], ['', 'Write the new entries.', 'Leave the array dense.', 'Return True.']),
     problem: `LC 380: ${ops.map(label).join(', ')}`,
     status: (s) => ({ label: s.op || 'start', invariant: 'pos[vals[i]] == i for every i, and vals has no holes.' }),

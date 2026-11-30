@@ -40,8 +40,9 @@ const show = (v: number | boolean) => (v === true ? 'T' : v === false ? 'F' : v 
 
 const LEGEND: KnapModel['legend'] = [
   { label: 'Cell being computed', kind: 'hot' },
-  { label: 'Cell it reads from', kind: 'range' },
-  { label: 'Item finished', kind: 'done' },
+  { label: 'Cell it reads from, or the option used', kind: 'soft' },
+  { label: 'Item finished (top strip) or answer cell', kind: 'answer' },
+  { label: 'Base cell dp[0] (thick border)', kind: 'range' },
 ]
 
 type Cell = number | boolean
@@ -112,7 +113,7 @@ function trace(s: Spec): KnapModel {
       }, true),
       item: k, line: ts.length ? lines.sweep : lines.loop,
       msg: ts.length
-        ? `Take ${s.itemName} ${x}. Sweep t from ${first} ${first <= last ? 'up' : 'down'} to ${last}; smaller cells cannot use it.`
+        ? `Take ${s.itemName} ${x}. Sweep t ${first === last ? `over just ${first}` : `from ${first} ${first < last ? 'up' : 'down'} to ${last}`}; smaller cells cannot use it.`
         : `${x} is bigger than ${target}, so no cell can use this ${s.itemName} and the row stays as it is.`,
     })
     for (const t of ts) {

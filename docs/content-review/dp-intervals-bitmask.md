@@ -190,3 +190,16 @@ Easy-to-hard: no Easy row; order not rising (F10). Duplicates: none. Premium: no
 - Digit DP: no source loaded (cp-algorithms and USACO URLs 404), so the proposed definition of `tight` in F1 is from standard practice, not a fetched page; test it with a brute force if implemented.
 - Tree DP definition: no fetched source; verified by the lesson's brute force and my own subset brute force over 300 trees.
 - LC statements and constraints (n limits for 312, 847, 698) not read.
+
+## Resolution
+- F1: fixed. Retitled "DP — Intervals, Bitmask & Tree"; digit DP removed from `when`/`core`/`visualization`, LC 233 removed; digit DP tab in `fixes/dp-intervals-bitmask.todo.md`.
+- F2: fixed. Chip now states time and space per technique; `extra` states TSP 2^n x n^2 time and 2^n x n memory.
+- F3: fixed. `extra` says about n cubed / 6 tries, 220 for 10 balloons.
+- F4: fixed. Both swatches use `soft`; added "Balloons inside the interval" and the dashed last-city bit entries.
+- F5: fixed. Preset renamed "Six houses".
+- F6: fixed. Problem line says heap order with the 2i+1 / 2i+2 rule.
+- F7: fixed. Tab label "Bitmask DP, travelling salesman (LC 943 uses the same state)".
+- F8: fixed. Column shows `k = index (value)` and the losing option (8) for the two-balloon rows.
+- F9: fixed. Watch notice states `(rob, ?)`, odd masks only, and A as the rightmost bit.
+- F10: fixed in part. Rows reordered Med then Hard, 847 and 233 notes rewritten (233 removed); no Easy row added (none verified; listed in TODO).
+- F11: fixed in part. Analogy has a clause for the other tabs, how-step 5 covers the TSP close and `max(dfs(root))`, `when` bitmask signal widened; full how-steps and by-hand rows for the other tabs are TODO.

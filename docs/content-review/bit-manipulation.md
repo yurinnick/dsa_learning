@@ -148,3 +148,14 @@ Contradictions: `core` "shifts multiply or divide by 2" vs Python floor semantic
 ## Unverified claims
 - "`1 << 31` is negative" in JavaScript was not executed (no JS REPL used here); supported by MDN's 32-bit signed conversion statement but I did not quote it.
 - LC statements and constraints (for example LC 190/191 input as unsigned 32-bit) were not fetched; fit judged from tags and reference solutions.
+
+## Resolution
+- F1: fixed. Complexity chip is per tab (O(n) single number, O(set bits) popcount, O(n * 2^n) subsets); `extra` states the subsets cost.
+- F2: fixed. Popcount panel masks `x` to 32 bits (`c, x = 0, x & 0xFFFFFFFF`) with a preamble comment, so negatives terminate; `limits` and a new pitfall cover Python negatives (`~x == -x - 1`, `>>` floors, masking for LC 371/190); LC 371 row note says masking is needed. Model and panel agree on 0..255 (masking is a no-op there).
+- F3: fixed. "Pair cancelling" is said only when `res == x`; otherwise the message says each bit position cancels in pairs of 1s.
+- F4: fixed in part (bit 0 = least significant sentence added); how-steps for shifts, bit-i test, OR/NOT, set/clear/toggle, `n & -n` (LC 260) are todo.
+- F5: fixed. Legend kinds now `soft` (set cells) and `dashed` (mask cells).
+- F6: fixed in part. Line-3 message says chips update next step; analogy covers subsets. A separate step for `out = []` is todo.
+- F7: fixed. Intro says "for numbers that fit a machine word"; `int.bit_count()` mentioned in `extra`.
+- F8: fixed. Easy rows first, LC 231 added (verify in todo, GraphQL blocked), 421 and 78 notes rewritten.
+- Also: `core`, `when`, `visualization` reworded in the curriculum JSON.

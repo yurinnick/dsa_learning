@@ -40,7 +40,7 @@ export interface MergeModel extends LessonModel<MergeStep> {
 }
 
 const MERGE_CODE = [
-  'def merge_sort(a, lo, hi):          # sorts a[lo:hi], returns the inversion count',
+  'def merge_sort(a, lo, hi):          # sorts a[lo:hi]; returns total inversions (LC 315 needs one per item)',
   '    if hi - lo <= 1:',
   '        return 0',
   '    mid = (lo + hi) // 2',
@@ -380,7 +380,7 @@ export interface CountModel extends LessonModel<CountStep> {
 }
 
 const COUNT_CODE = [
-  'def counting_sort(a, k):             # every value is an int in 0..k',
+  'def counting_sort(a, k):             # ints in 0..k (negatives: subtract min first)',
   '    count = [0] * (k + 1)',
   '    for x in a:',
   '        count[x] += 1',
@@ -447,7 +447,7 @@ export function countOf(input: number[]): CountModel {
       msg: `Read a[${i}] = ${x} from the back: count[${x}] drops from ${before} to ${count[x]}, so it goes to out[${count[x]}]. Going backwards, the latest equal item takes the latest slot, so equal items keep their order.`,
     })
   }
-  push({ line: 9, kind: 'done', hints: note({ 1: counts(), 6: outs(), 9: `return: ${short(out, 6)}` }, true), msg: `Every slot is filled: [${out.join(', ')}]. The work was one pass over the input plus one over the ${k + 1} buckets.` })
+  push({ line: 9, kind: 'done', hints: note({ 1: counts(), 6: outs(), 9: `return: ${short(out, 6)}` }, true), msg: `Every slot is filled: [${out.join(', ')}]. The work was two passes over the input plus one over the ${k + 1} buckets: O(n + k).` })
 
   const expected = [...input.keys()].sort((x, y) => input[x] - input[y] || x - y)
   const ok = out.every((v, s) => v === input[expected[s]] && src[s] === expected[s])

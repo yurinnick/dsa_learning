@@ -64,7 +64,7 @@ function race({ st, push, note }: Recorder, next: (number | null)[], at: (i: num
     const can = f !== null && next[f] !== null
     push(L.check!, can
       ? `fast is ${at(f)} and fast.next exists, so the hare can safely take two steps.`
-      : f === null ? 'fast is null: the hare ran off the end of the list (even length), so there is no cycle.'
+      : f === null ? (st.fastMoves === 0 ? 'The list is empty: head is null, so there is nothing to walk and no cycle.' : 'fast is null: the hare ran off the end of the list (even length), so there is no cycle.')
         : `fast.next is null: ${at(f)} is the last node (odd length), so the hare cannot take two steps and the list ends.`,
     { decision: true, answer: can ? 'go' : 'stop', prompt: `Predict: fast is at ${at(f)}. Can it take two steps?`,
       hints: note({ [L.check!]: `fast and fast.next: ${can ? 'True' : 'False'}` }, true) })
@@ -117,7 +117,7 @@ export function runFloyd(next: (number | null)[], vals: string[], array: boolean
   push(L.brk, 'Break out of the loop. A cycle exists; the next phase finds where it begins.', { hints: note({}) })
 
   st.phase = 2; st.slow = head
-  push(L.reset, 'Move slow back to the head and keep fast at the meeting point. Both are now the same number of steps from the cycle entry (head to entry equals meeting point to entry, going around), so one step each lands them together.',
+  push(L.reset, 'Move slow back to the head and keep fast at the meeting point. From the head to the entry is a steps; from the meeting point to the entry is a whole number of laps minus b, so a = kL - b (L is the loop length). One step each lands them together on the entry.',
     { hints: note({ [L.reset]: `slow: ${v(st.slow)}` }, true) })
   for (;;) {
     const eq = st.slow === st.fast
@@ -147,7 +147,7 @@ const status = (vals: string[], array: boolean): FSModel['status'] => (c) => {
   label: `slow: ${p(c.slow)}  fast: ${p(c.fast)}`,
   invariant: c.phase === 1
     ? 'invariant: fast has travelled twice as far as slow'
-    : 'invariant: slow and fast are equally far from the entry',
+    : 'invariant: slow and fast reach the entry together (a = kL - b)',
   }
 }
 
@@ -247,7 +247,7 @@ export function middleModel(preset: number, custom: number): FSModel {
   push(1, 'Both pointers start at the head. The hare moves two nodes per round, so when it finishes the list the tortoise has covered half of it.', { hints: note({ 1: `slow = fast = ${at(0)}` }) })
   while (race(rec, next, at, false, { check: 2, slow: 3, fast: 4 }));
   st.result = st.slow
-  push(5, `Return ${at(st.slow)}. slow took ${st.slowMoves} steps for ${n} node${n === 1 ? '' : 's'}${n % 2 === 0 ? '; with two middles this is the second one' : ''}.`, { hints: note({ 5: `return: ${at(st.slow)}` }) })
+  push(5, `Return ${at(st.slow)}. slow took ${st.slowMoves} step${st.slowMoves === 1 ? '' : 's'} for ${n} node${n === 1 ? '' : 's'}${n % 2 === 0 ? '; with two middles this is the second one' : ''}.`, { hints: note({ 5: `return: ${at(st.slow)}` }) })
   const want = Math.floor(n / 2)
   const ok = st.result === want
   return {

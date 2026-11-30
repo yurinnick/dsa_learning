@@ -28,13 +28,13 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'There is no jumping to position 5: reaching a node costs one step per node before it. Forgetting to save `nxt` loses the list. A dummy node (a fake node placed before the head) removes the special case where the head itself changes.',
+    body: 'There is no jumping to position 5: reaching a node costs one step per node before it. Forgetting to save `nxt` loses the list. A dummy node is a placeholder, not a real node, placed before the head; it removes the special case where the head changes. Remove-nth needs 1 <= n <= length of the list.',
   },
   extra: {
     title: 'Cost in plain terms',
     body: [
       'Reversing visits each node once and flips one link, so a list of 1,000 nodes takes about 1,000 rounds. That is **linear time**: double the list, double the work. It only ever holds three pointers, so extra memory stays the same however long the list is.',
-      'Merge sorted lists and remove nth from the end are also single walks, so each is linear too.',
+      'Merge makes one pass over both lists, O(m + n) for lists of m and n nodes. Remove nth is one pass, O(n). All three relink nodes in place, so extra memory is O(1). A recursive version would use O(n) stack.',
     ],
   },
   example: {
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through it',
-    notice: 'Watch the labelled pointers `prev`, `cur` and `next` sitting under the nodes (the picture writes `next` where the code says `nxt`). The orange node is `cur`, the one being rewired. Nodes marked "Already reversed" in the legend are finished, and the arrow just flipped is highlighted. Then try the Merge and Remove tabs: a dummy node `D` appears in both.',
+    notice: 'Watch the labelled pointers `prev`, `cur` and `next` sitting above the nodes, except `next`, which sits below (the picture writes `next` where the code says `nxt`). The orange node is `cur`, the one being rewired. Nodes marked "Already reversed" in the legend are finished, and the arrow just flipped is highlighted. Then try the Merge and Remove tabs: a dashed dummy node `D` appears in both.',
   },
 }

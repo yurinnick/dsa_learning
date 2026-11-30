@@ -201,3 +201,18 @@ Contradictions: idea ("about one step") vs unstated worst case (F2); extra "key 
 - LeetCode `topicTags` and problem statements for all six rows: the GraphQL request was blocked in this environment; fit verdicts rest on the standard solutions, which I ran for 1, 49 and 128 (code above) and reasoned for 217, 238 and 36 (no run).
 - "Python dict uses open addressing and resizes" (used in F2/F12 as background, not as a lesson claim): not checked against the Python docs; the lesson does not make a claim about CPython's internals.
 - Python `Counter`/`collections` page loaded but was not used; nothing in the lesson depends on it.
+
+## Resolution
+- F1: fixed. Retitled "Hash Maps & Sets" (curriculum title, when, core, visualization); array fundamentals and LC 238 recorded in `fixes/arrays-hashing.todo.md`, row 238 removed.
+- F2: fixed. Idea intro states average O(1) vs O(n) worst case (collisions, mostly-empty tables, growth); analogy third paragraph on crowded rooms; watch notice says the toy table never grows; chip rewritten.
+- F3: fixed. `bucketNote` takes hit/miss: a hit says "holds only 7" or names the other keys, then "The key 7 being looked up is there"; a miss uses agreeing singular/plural wording.
+- F4: fixed. Notice says light blue cells were handled earlier; legends use `soft` (light blue) instead of `range` (white), "Current run" corrected, "Lookup hit (table)" entry added to Two Sum and run tabs.
+- F5: fixed. `limits` says keys must be immutable (string or tuple, not list); extra mentions the letter-count tuple; LC 49 note says keys must be immutable.
+- F6: fixed (sentence) and todo (frequency tab). Extra explains counting and sets; LC 169 Majority Element added as an Easy counting row (verified in lc-snapshot.json; GraphQL was blocked).
+- F7: fixed. Extra now says you store each value and ask about the value you need.
+- F8: fixed. Chip gives per-case costs.
+- F9: fixed. Stat renamed "PAIRS A NESTED LOOP WOULD HAVE TRIED" and uses i(i+1)/2 (15 at the hit on the by-hand input).
+- F10: fixed. Preset "Duplicate values" is now `[2, 2, 9, 5]` target 7 (overwrite is visible, answer [1, 3]); the store message says "replacing the earlier index"; negatives print as `12 - (-6)`.
+- F11: fixed. Order 1, 217, 169 (Easy), 49, 128, 36 (Medium); 238 removed to the TODO file.
+- F12: fixed. Analogy covers a miss and crowding.
+- F13: fixed (label) and todo (how-steps for tabs 2 and 3). Run tab array label says Python may visit a set in another order.

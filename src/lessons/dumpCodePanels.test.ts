@@ -10,7 +10,7 @@ it.skipIf(!process.env.DUMP_CODE_PANELS)('dump code panels', () => {
     out[l.slug] = {}
     for (const v of l.variants) {
       for (let p = 0; p < Math.max(1, v.presets.length); p++) {
-        try { out[l.slug][`${v.key}#${p}`] = v.build(p, 0).code } catch { /* preset needs a custom value */ }
+        try { { const m = v.build(p, 0); out[l.slug][`${v.key}#${p}`] = [...(m.preamble ?? []), ...m.code] } } catch { /* preset needs a custom value */ }
       }
     }
   }

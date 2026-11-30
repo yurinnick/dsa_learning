@@ -1,5 +1,5 @@
 export const why = (
-  <p>A cell is final as soon as its own computation finishes, because it only reads cells to its left and those never change again. That is optimal substructure: the best answer for a prefix is built from the best answers of smaller prefixes, so the many overlapping choices collapse into one pass instead of an exponential search.</p>
+  <p>Two properties make this work. Optimal substructure: the best answer for a version of the problem (a shorter prefix, a smaller amount) is built from the best answers of smaller versions. Overlapping subproblems: plain recursion would solve the same small version again and again (Fibonacci by plain recursion makes 2,692,537 calls for n = 30), so storing each answer once turns an exponential search into one pass. A cell never changes after it is written, because it only reads cells to its left. This lesson fills the table bottom-up (tabulation); the same recurrence written top-down with a memo gives the same answers.</p>
 )
 
 export const pitfalls = [

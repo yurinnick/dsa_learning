@@ -8,7 +8,7 @@ export const explainer: LessonExplainer = {
   analogy: {
     title: 'Think of a notebook with one page per situation',
     body: [
-      'You plan a trip and keep a notebook. Each page is headed by a situation, for example "I have seen these three towns and I am standing in this one", and holds one number: the cheapest way to get there. You fill the notebook from the smallest situations to the biggest, and every page is written once.',
+      'You plan a trip and keep a notebook. Each page is headed by a situation, for example "I have seen these three towns and I am standing in this one" (the bitmask case; for the other two the heading is a stretch of the row or one tree node), and holds one number: the best result for it. You fill the notebook from the smallest situations to the biggest, and every page is written once.',
       'To fill a page, you look at a few earlier pages and combine them. In code, the situation is the table index, the page is a table cell, and "look at earlier pages" is the **recurrence**, the rule that builds a cell from earlier cells. The last page is the answer. Without the notebook you would redo the same small trips again and again.',
     ],
   },
@@ -19,12 +19,12 @@ export const explainer: LessonExplainer = {
       'Decide what each cell stores: the best coins for the balloons between `l` and `r`, the cheapest cost of the visited set `mask` ending at `i`, or the best loot of a node\'s subtree.',
       'Fill the cells in an order where every cell you need is already filled: short intervals first, smaller masks first, children before their parent.',
       'To fill one cell, try every choice and keep the best. In Burst Balloons the choice is `k`, the balloon burst last in the interval.',
-      'Read the answer from the cell that covers the whole problem, such as `dp[0][n - 1]`.',
+      'Read the answer from the cell that covers the whole problem: `dp[0][n - 1]`, or for the salesman `min(dp[full][i] + d[i][0])` (the trip back to A), or for the tree `max(dfs(root))`.',
     ],
   },
   when: {
     title: 'Reach for it when',
-    body: 'The statement asks for a best value or a count, and a brute force would try every order or every subset. Signals: "burst or merge a row, cost depends on the neighbours" (interval), "visit every item once, with about 20 items or fewer" (bitmask), "choose nodes in a tree with a rule about parent and child" (tree).',
+    body: 'The statement asks for a best value or a count, and a brute force would try every order or every subset. Signals: "burst or merge a row, cost depends on the neighbours" (interval), "choose or assign items where the state is which items are used, with about 20 items or fewer" (bitmask), "choose nodes in a tree with a rule about parent and child" (tree).',
   },
   limits: {
     title: 'It only works if',
@@ -33,25 +33,27 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'What it costs, in numbers',
     body: [
-      'Interval DP with n balloons fills about n x n cells and tries up to n choices in each: roughly n cubed steps, so 1,000 steps for 10 balloons instead of millions of orders. Bitmask DP for 4 cities has 8 masks that matter, and 15 cities have 16,384 (2 to the power 14, since every route starts at city 0). Tree DP solves each node once, so 7 houses mean 7 solved nodes.',
+      'Interval DP with n balloons fills about n x n / 2 cells and tries up to n choices in each: about n cubed / 6 tries, so 220 for 10 balloons instead of 3,628,800 orders. It stores n x n numbers.',
+      'Bitmask TSP has 2 to the power n x n states and n choices per state: about 2^n x n^2 steps and 2^n x n memory. For 4 cities 8 masks matter, and 15 cities have 16,384 (2 to the power 14, since every route starts at city 0). Fine for 20 cities, hopeless for 40.',
+      'Tree DP solves each node once, so 7 houses mean 7 solved nodes.',
     ],
   },
   example: {
     title: 'Burst balloons [3, 1, 5] by hand',
     intro: 'Pad the row with a 1 on each side, so every balloon has two neighbours: `v = [1, 3, 1, 5, 1]`. A cell `(l, r)` holds the best coins for the balloons strictly between positions `l` and `r`. Bursting balloon `k` last earns `v[l] x v[k] x v[r]` plus the two sides.',
-    columns: ['INTERVAL (l, r)', 'BEST LAST BALLOON k', 'COINS'],
+    columns: ['INTERVAL (l, r)', 'BEST LAST BALLOON k (its value)', 'COINS'],
     rows: [
-      ['(0, 2), balloon 3 alone', '`3`: 1 x 3 x 1', '`3`'],
-      ['(1, 3), balloon 1 alone', '`1`: 3 x 1 x 5', '`15`'],
-      ['(2, 4), balloon 5 alone', '`5`: 1 x 5 x 1', '`5`'],
-      ['(0, 3), balloons 3 and 1', '`3`: 1 x 3 x 5 + 15 from cell (1, 3)', '`30`'],
-      ['(1, 4), balloons 1 and 5', '`5`: 3 x 5 x 1 + 15 from cell (1, 3)', '`30`'],
-      ['(0, 4), the whole row', '`5`: 1 x 5 x 1 + 30 from cell (0, 3)', '**`35`**'],
+      ['(0, 2), balloon 3 alone', '`k = 1` (3): 1 x 3 x 1', '`3`'],
+      ['(1, 3), balloon 1 alone', '`k = 2` (1): 3 x 1 x 5', '`15`'],
+      ['(2, 4), balloon 5 alone', '`k = 3` (5): 1 x 5 x 1', '`5`'],
+      ['(0, 3), balloons 3 and 1', '`k = 1` (3): 1 x 3 x 5 + 15 from cell (1, 3); `k = 2` gives only 8', '`30`'],
+      ['(1, 4), balloons 1 and 5', '`k = 3` (5): 3 x 5 x 1 + 15 from cell (1, 3); `k = 2` gives only 8', '`30`'],
+      ['(0, 4), the whole row', '`k = 3` (5): 1 x 5 x 1 + 30 from cell (0, 3)', '**`35`**'],
     ],
     outro: 'Bursting 5 last beats bursting 3 last (33) or 1 last (9). Cells such as (1, 3) and (0, 3) were written once and then read, not recomputed.',
   },
   watch: {
     title: 'Now step through the three tabs',
-    notice: 'Use the tabs to switch between the three problems. Check the legend for colours. In Burst Balloons, "Cell being computed" is the interval in progress, "Sub-intervals it uses" are the two smaller cells it reads, and `k last` marks the balloon being tried. In the salesman table, rows are visited sets and columns are the last city. In the tree, every house shows a (rob, skip) pair, which stays `(?, ?)` until it is solved.',
+    notice: 'Switch tabs and check the legend. In Burst Balloons, "Sub-intervals it uses" are the two smaller cells read, and `k last` is the balloon tried. The salesman table lists rows by visited set, only those containing A (bit 0 is A, the rightmost bit), and columns by last city. A tree house shows `(?, ?)` until solved, and `(rob, ?)` while half solved.',
   },
 }

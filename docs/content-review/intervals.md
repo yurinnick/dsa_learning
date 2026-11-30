@@ -150,3 +150,15 @@ LC 435 (asked about) is not a row of this lesson; it is in greedy (sort by end).
 ## Unverified claims
 - That LC 252/253 use half-open meetings, and that LC 57 treats touching intervals as overlapping: statements are premium or not fetched; judged by the lesson's own consistency and the standard accepted solutions only.
 - Wikipedia Sweep line algorithm has no interval/event section (page quoted above covers only the geometric paradigm), so the +1/-1 sweep for counting overlaps has no outside citation beyond the brute-force and heap cross-checks I ran.
+
+## Resolution
+- F1: fixed (partly todo). One how-step now names the three Insert phases (`end < N.start`, `start <= N.end`, append and copy the rest); full how-steps, analogy and a by-hand table go to the TODO file.
+- F2: fixed. `idea.title` is "Sort first, then sweep once"; the intro covers merge (sort by start) and the rooms sweep line, with "sweep line" defined in one sentence.
+- F3: fixed (partly todo). `limits` now says sort by end for maximum non-overlapping intervals (see Greedy); the min-heap alternative and the sort-by-end tab are in the TODO file.
+- F4: fixed. 729, 218 and 1851 removed from the rows and listed in the TODO file; 731 note now uses the rooms sweep count.
+- F5: fixed. `extra` states the O(n log n) time for merge and rooms (2n events), O(n) for Insert, and O(n) extra space; the chip says so.
+- F6: fixed. Panel is `intervals = sorted(intervals)` and `out = [intervals[0][:]]`; the caller's list is unchanged (checked `[[1,3],[2,6]]`); curriculum template updated the same way and guarded for an empty list.
+- F7: fixed. The final rooms step shows "n / n" events done; "1 meeting is" grammar; legend has "Start event (+1)" and "End event (-1)".
+- F8: fixed. The by-hand outro adds a sentence on the touching (`<=`) convention.
+- F9: fixed. Analogy now says two meetings running at the same moment cannot share a room.
+- F10: fixed. Rows ordered Easy first (252 first), notes rewritten, 729/218/1851 removed, and 2848 (Easy) and 1288 (Med) added, verified via LeetCode GraphQL.

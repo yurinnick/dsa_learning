@@ -58,10 +58,19 @@ describe('euler', () => {
     expect(buildEuler(1).result).toBe('A B A C B C')
   })
   it('handles a single node with no tickets', () => {
-    expect(buildEuler(3).result).toBe('A')
+    expect(buildEuler(5).result).toBe('A')
+  })
+  it('refuses with an empty result when no route exists', () => {
+    for (const i of [3, 4]) {
+      const m = buildEuler(i)
+      expect(m.result).toBe('none')
+      expect(final(m.steps).refused).toBe(true)
+      expect(m.verify.ok).toBe(true)
+    }
   })
   it('uses every ticket once', () => {
     EULER_GRAPHS.forEach((g, i) => {
+      if (i === 3 || i === 4) return
       const last = final(buildEuler(i).steps)
       expect(last.edgeStates.every((s) => s === 'mst')).toBe(true)
       expect(last.route).toHaveLength(g.edges.length + 1)
@@ -86,15 +95,15 @@ describe('hints and rounds', () => {
   })
   it('euler: notes on specific lines', () => {
     const m = buildEuler(0)
-    expect(m.steps[0].hints).toEqual({ 2: '3 tickets sorted' })
-    expect(m.steps[2].hints?.[8]).toBe('u: A')
-    expect(m.steps[3].hints?.[5]).toBe('adj[A]: [C, B]')
-    expect(m.steps[4].hints).toMatchObject({ 5: 'adj[A]: [C, B]', 6: 'pop: B' })
-    expect(m.steps[m.steps.length - 1].hints?.[9]).toBe('return: [A, C, A, B]')
+    expect(m.steps[1].hints).toMatchObject({ 6: '3 tickets sorted' })
+    expect(m.steps[3].hints?.[12]).toBe('u: A')
+    expect(m.steps[4].hints?.[9]).toBe('adj[A]: [C, B]')
+    expect(m.steps[5].hints).toMatchObject({ 9: 'adj[A]: [C, B]', 10: 'pop: B' })
+    expect(m.steps[m.steps.length - 1].hints?.[13]).toBe('return: [A, C, A, B]')
   })
   it('euler: round phases', () => {
     const m = buildEuler(0)
     const phases = m.steps.map((s) => m.rounds!.phase(s))
-    expect(phases.slice(0, 7)).toEqual([undefined, undefined, undefined, 0, 1, 0, 1])
+    expect(phases.slice(0, 8)).toEqual([undefined, undefined, undefined, undefined, 0, 1, 0, 1])
   })
 })

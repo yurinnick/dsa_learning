@@ -154,3 +154,15 @@ Step-to-code (kmp panel): how-step 1 -> lines 1 and 5 (`lps[i] = k`); 2 -> line 
 - Manacher claims in the chip ("O(n+m)" for Manacher is for one string, O(n)) not checked against cp-algorithms manacher or Wikipedia (page not fetched; the algorithm is not taught).
 - LeetCode statements and constraints (needle length >= 1) not fetched; stated from memory, so only the Info note F10 depends on it.
 - Princeton algs4 and Wikipedia KMP not fetched; KMP claims rest on cp-algorithms plus brute force.
+
+## Resolution
+- F1: fixed. Retitled to "Advanced Strings (KMP, Rabin-Karp)"; chip, `when`, `core`, `visualization` no longer name Z or Manacher; limits notes they are not covered. Z tab, Manacher tab and LC 5/647 moved to the TODO file (rows removed).
+- F2: fixed. `extra` now states expected O(n+m) vs worst O(nm), mandatory verification, modulus choice and the 181-of-17,576 collision count for modulus 97; `why` says "similar speed-up on average"; chip updated.
+- F3: fixed. `watch.notice` now says light blue prefix, solid blue when found.
+- F4: fixed in one sentence (base-26 letters mod Q=97 in `extra`); full how-steps and by-hand example in the TODO file.
+- F5: fixed. 250,000 figure, subtract/multiply/add, "text pointer never moves back", table build is O(m), total O(n+m).
+- F6: fixed. Pitfall 4 quotes lps[-1] = 5, candidate period 3, and why n - lps[-1] is the period.
+- F7: fixed. "Matched prefix" uses the soft swatch; the rk legend now reads "Characters matched in the check" (soft) and "First differing character" (hot) because the window itself is drawn as a bracket, not a filled cell; WINDOWS HASHED counts the first window.
+- F8: fixed. Rows ordered Easy, Medium, Hard (28, 459, 686, 187, 214, 1044, 1392); 5 and 647 removed (TODO). No Easy added (28 and 459 are Easy).
+- F9: fixed. rk panel has a `val` preamble; period tab message, status invariant and pitfall 4 explain why n - lps[-1] is the period; a full how-step is in the TODO file.
+- F10: not an issue (inputs satisfy the LeetCode constraints).

@@ -266,7 +266,7 @@ export function editFor(a: string, b: string): DpModel {
       }))
       const best = Math.min(up, left, diag)
       t[i][j] = hit ? diag : 1 + best
-      const how = best === diag ? 'replace' : best === up ? 'delete' : 'insert'
+      const how = best === up ? 'a delete' : best === left ? 'an insert' : 'a replace'
       steps.push(mk({
         line: hit ? 8 : 10, table: t, cur: [i, j], phase: 1,
         hints: note({ [hit ? 8 : 10]: hit ? `dp[${i}][${j}]: ${diag}` : `dp[${i}][${j}]: 1 + min(${up}, ${left}, ${diag}) = ${t[i][j]}` }),
@@ -274,7 +274,7 @@ export function editFor(a: string, b: string): DpModel {
         rule: hit ? `dp[${i}][${j}] = ${diag}` : `dp[${i}][${j}] = 1 + min(${up}, ${left}, ${diag})`,
         msg: hit
           ? `dp[${i}][${j}] = ${diag}: ${quote(a.slice(0, i))} becomes ${quote(b.slice(0, j))} in ${diag} edits.`
-          : `dp[${i}][${j}] = 1 + ${best} = ${t[i][j]} (cheapest predecessor is a ${how}).`,
+          : `dp[${i}][${j}] = 1 + ${best} = ${t[i][j]} (a cheapest predecessor is ${how}).`,
       }))
     }
   }
@@ -307,6 +307,8 @@ export const editPresets = EDIT_PAIRS.map((p) => p[2])
 export const editModel = (preset: number) => editFor(EDIT_PAIRS[Math.max(0, preset)][0], EDIT_PAIRS[Math.max(0, preset)][1])
 
 // ---------- Minimum path sum ----------
+
+const PATH_PREAMBLE = ['from math import inf']
 
 const PATH_CODE = [
   'def min_path_sum(grid):',
@@ -390,7 +392,7 @@ export function pathFor(g: number[][]): DpModel {
   const routeCost = path.reduce((s, [r, c]) => s + g[r][c], 0)
   const ok = total === brute && routeCost === brute
   return {
-    steps, code: PATH_CODE, fileName: 'min_path_sum.py', mode: 'grid', tableLabel: 'Path cost', costs: g, rounds: single ? SETUP_ROUNDS : FILL_ROUNDS('LOOK'),
+    steps, code: PATH_CODE, preamble: PATH_PREAMBLE, fileName: 'min_path_sum.py', mode: 'grid', tableLabel: 'Path cost', costs: g, rounds: single ? SETUP_ROUNDS : FILL_ROUNDS('LOOK'),
     problem: `grid ${m} by ${n}, moves: right or down`,
     status: (s) => ({ label: s.cur ? `cell (${s.cur[0]}, ${s.cur[1]})` : undefined, invariant: 'dp[i][j] is the cheapest total of any right/down path from the top-left to (i, j)' }),
     stats: (k) => {

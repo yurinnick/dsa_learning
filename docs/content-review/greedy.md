@@ -163,3 +163,15 @@ Contradictions: idea says "never reconsiders" while Gas Station abandons candida
 ## Unverified claims
 - LeetCode statements (LC 435 `start < end` constraint, LC 134 unique-answer guarantee, LC 452 closed-interval touching rule): not fetched; GraphQL was not used. The 452 behaviour is the commonly stated one and is an assumption here.
 - Premium rows: none.
+
+## Resolution
+- F1 fixed: LC 452 statement confirmed via GraphQL (x_start <= x <= x_end, touching balloons share an arrow). Row 452 note states `start > arrow position`; row 435 states `start >= last end`; pitfall 2 and the template comment name both tie rules.
+- F2 fixed: `preamble: ['from math import inf']`; template uses `float('-inf')`. No line shifts.
+- F3 fixed: `why` names the greedy-choice property and optimal substructure, says the exchange argument is shown for intervals, and justifies the Gas Station sufficiency step in one sentence; `limits` and `when` reworded (DP signals).
+- F4 fixed: invariant now "no valid pick of the same size finishes earlier than end".
+- F5 fixed: failure message says "cannot reach station (i+1) % n"; the "between" clause only appears when i > start (range start+1..i), otherwise "Station i alone cannot cover its leg"; step 5 message uses modular station.
+- F6 fixed: preset is `gas = [0,0,2,4,6]`, `cost = [3,4,1,2,2]`; brute force confirms the unique start 2; model verify passes.
+- F7 fixed: tab relabelled "Activity selection (basis of LC 435)".
+- F8 fixed: analogy now gives the `[1,4],[3,5],[4,8]` counterexample.
+- F9 fixed: rows reordered (Easy 455, 860 added, verified by GraphQL; then 435, 452, 55, 45, 134, ...), 621 and 134 notes rewritten.
+- F10 fixed: complexity chip gives per-tab costs. The coin-change tab is recorded in `fixes/greedy.todo.md`.

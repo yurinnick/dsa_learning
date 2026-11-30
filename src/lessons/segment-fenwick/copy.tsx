@@ -1,5 +1,5 @@
 export const why = (
-  <p>A range sum is hard to keep up to date only if you store it per range. The segment tree stores it for a fixed family of ranges (halves, quarters, ...), and any query range splits into whole members of that family: at each level only the nodes holding the two boundaries are split, so at most two nodes per level are split and about four are visited, O(log n) in total. The Fenwick tree makes the same trade with ranges that end at i and have length lowbit(i): clearing the lowest set bit of i peels off one such block, and adding it climbs through exactly the blocks that contain i.</p>
+  <p>A range sum is hard to keep up to date only if you store it per range. The segment tree stores it for a fixed family of ranges (halves, quarters, ...), and any query range splits into whole members of that family: at each level only the nodes holding the two boundaries are split, so at most two nodes per level are split and about four are visited, O(log n) in total. The Fenwick tree keeps a different, smaller family: the ranges that end at i and have length lowbit(i): clearing the lowest set bit of i peels off one such block, and adding it climbs through exactly the blocks that contain i.</p>
 )
 
 export const pitfalls = [

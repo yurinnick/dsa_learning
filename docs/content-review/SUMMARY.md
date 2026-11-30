@@ -1,5 +1,11 @@
 # Content review summary (all 33 lessons)
 
+## Status: fixes applied
+
+All 362 findings were worked through, lesson by lesson, in one change. Each ledger now ends with a `## Resolution` section listing every finding as fixed, todo or not an issue. Decisions applied: titles that named untaught material were shortened to what is taught (arrays-hashing, advanced-graphs, graph-traversal, shortest-paths, strings, math-matrix, design, dp-intervals-bitmask, dp-knapsack-family, fast-slow-pointers); the missing material is in `docs/TODO-lesson-content.md` (149 items); every code panel is self-contained through a `preamble` (Tier 0 lint: 0 findings in 100 distinct panels, was 27 of 92); legend swatches match what the pictures draw; LeetCode rows are ordered easy to hard, with Easy rows added where a verified fitting problem exists (8 topics still have none); all 293 referenced problems match LeetCode (`scripts/check-leetcode.mjs`).
+
+The sections below describe the findings as they were before the fixes.
+
 Reviewed against `docs/content-review/README.md` (five checks C1 to C5). One ledger per lesson in this folder. Reviewers recorded findings only; **no lesson text has been changed yet.**
 
 ## Totals

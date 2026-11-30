@@ -165,3 +165,17 @@ Complexity: time O(mn) correct for all three tabs; space O(mn) is implied only; 
 - LC problem statements/editorials were not fetched; the fit judgements for rows 62, 63, 97, 115, 10, 44, 174, 221 rest on the standard recurrences (my knowledge plus the lesson's own notes) and on the Wikipedia/USACO pages for the grid and LCS ones. No source was fetched for 97, 115, 10, 44, 174, 221 specifically.
 - MIT OCW 6.006: the URL loaded, but the page is a video-lecture wrapper; no claim in this review depends on it.
 - USACO Guide `/gold/dp-grid` returned 404 (the correct page is `/gold/paths-grids`, which I used). Wikipedia "Maximal_square" returned 404 and is not cited.
+
+## Resolution
+- F1: fixed. `when`, `core`, complexity chip (now O(mn) time and space) and `explain.ts` `when` name only what is taught; wildcard, counting and space reduction are in the TODO file; rows 62, 63, 10, 44, 174 removed.
+- F2: fixed. Grid panel has `preamble` `from math import inf`; run against all four presets (7, 5, 10, 6).
+- F3: fixed. `watch.notice` now states per tab what is marked (walk back, Route, Answer only) and what cells hold.
+- F4: fixed. Step 1 names insert, delete, replace; step 5 scoped to the LCS and grid tabs; tie narration says "a cheapest predecessor is a delete/an insert/a replace" with the choice order up, left, diagonal.
+- F5: fixed. Step 1 says the grid needs no extra row; `limits` states the right/down precondition.
+- F6: fixed. `extra` states O(mn) time and space, 20 cells filled and 30 in the table.
+- F7: todo (grid by-hand table); not an issue otherwise.
+- F8: fixed. 115 note strengthened; 174 removed to the TODO file; 221 and 97 notes sharpened.
+- F9: fixed. One clause in the analogy for edit distance and grid; fuller analogy in TODO.
+- F10: fixed. Pitfall now says copying only the diagonal undercounts, with the ABC/AC example.
+- F11: not an issue (informational).
+- Rows ordered Easy, Med, Hard; no Easy row added (no verified fitting Easy problem).

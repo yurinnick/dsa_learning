@@ -151,3 +151,15 @@ Analogy mapping: junction = one call (but see F3); turn = one choice; notebook =
 ## Unverified claims
 - "often 10 to 20 items": plausible (LC constraints: subsets n up to 10, combination sum target up to 40, N-Queens n up to 9) but not sourced; not found a source stating the range.
 - Princeton algs4 and cp-algorithms were not verified to cover permutations or N-Queens, so permutations (n!) cost is Unverified from an external source; verified only by counting (n! orderings) in reasoning, not by a fetched page.
+
+## Resolution
+- F1: fixed. Pitfall 3 now says break needs sorted candidates, continue for unsorted positive, negatives need another bound (unbounded with reuse).
+- F2: fixed/todo. Permutations removed from `when` text (explain and curriculum), O(n!) removed from the chip, LC 46 and 47 removed from `problems`; permutations tab recorded in `fixes/backtracking.todo.md`.
+- F3: fixed. `why` now says every choice is undone right after the call it started returns.
+- F4: fixed. Chip says about 2^n nodes, O(n*2^n) with copying; `extra` notes the copy cost.
+- F5: fixed. How-step 1 now covers the record/base check at call start; last step is the return.
+- F6: fixed. Init message says one call per distinct subset, duplicates dimmed; PRUNED tile relabelled BREAKS and watch note explains a break cuts all larger siblings.
+- F7: fixed. Skip message now says the skipped branch could only produce subsets the first branch already produced.
+- F8: fixed. Tab relabelled "N-Queens (related to LC 51)" and a comment on the `def` line says LC 51 returns string boards (no line shift).
+- F9: fixed. LC 17 and LC 90 notes rewritten; Easy row LC 401 Binary Watch added (verified via GraphQL: Easy, not premium, Backtracking tag).
+- F10: fixed. Watch note says a queen is lifted when the rows below are all tried or after a solution.

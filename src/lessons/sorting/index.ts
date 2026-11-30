@@ -7,7 +7,7 @@ import { pitfalls, why } from './copy'
 const lesson: LessonDef<SortModel> = {
   slug: 'sorting',
   variants: [
-    { key: 'merge', label: 'Merge sort, LC 912 / 315', presets: mergePresets, build: (p) => mergeModel(p) },
+    { key: 'merge', label: 'Merge sort and inversion count (related to LC 315)', presets: mergePresets, build: (p) => mergeModel(p) },
     {
       key: 'quick', label: 'Quickselect, LC 215', presets: quickPresets,
       custom: { label: 'or type k (1 to 9)', min: 1, max: 9 }, build: quickModel,

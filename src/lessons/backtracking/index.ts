@@ -13,7 +13,7 @@ const lesson: LessonDef<BTModel> = {
       custom: { label: `or type a target for [${COMBO_CANDS.join(',')}] (1 to 8)`, min: 1, max: 8 }, build: comboModel,
     },
     {
-      key: 'queens', label: 'N-Queens, LC 51', presets: queenLabels, inputLabel: 'BOARD',
+      key: 'queens', label: 'N-Queens (related to LC 51)', presets: queenLabels, inputLabel: 'BOARD',
       custom: { label: 'or type n (1 to 5)', min: 1, max: 5 }, build: queensModel,
     },
   ],

@@ -39,7 +39,7 @@ const LEGEND: SWModel['legend'] = [
   { label: 'Window', kind: 'range' },
   { label: 'Entering or leaving', kind: 'hot' },
   { label: 'Left behind', kind: 'dim' },
-  { label: 'Best window', kind: 'answer' },
+  { label: 'Best window (shown at the end)', kind: 'answer' },
 ]
 
 const sumOf = (a: number[], from: number, to: number) => {
@@ -76,8 +76,9 @@ export function fixedModel(preset: number, custom: number): SWModel {
   return buildFixed(p.a, p.k)
 }
 
-export function buildFixed(a: number[], k: number): SWModel {
+export function buildFixed(a: number[], kIn: number): SWModel {
   const n = a.length
+  const k = Math.max(1, Math.min(n, kIn)) // precondition: 1 <= k <= n
   const steps: SWStep[] = []
   let window = sumOf(a, 0, k - 1)
   let best = window
@@ -87,7 +88,7 @@ export function buildFixed(a: number[], k: number): SWModel {
   const tiles = (): StatTile[] => [
     { label: 'WINDOW SUM', value: String(window) },
     { label: 'BEST SO FAR', value: String(best) },
-    { label: 'ADDS (VS RE-SUMMING)', value: `${touched} (${k * windows})` },
+    { label: 'NUMBERS TOUCHED (VS RE-SUMMING)', value: `${touched} (${k * windows})` },
   ]
   const bar = () => `sum ${window}`
   const note = hintTracker()
@@ -104,7 +105,7 @@ export function buildFixed(a: number[], k: number): SWModel {
     steps.push(mk({
       line: 4, l, r, hot: r, bar: bar(), best: [bestAt, bestAt + k - 1], tiles: tiles(), decision: true, answer: better ? 'new' : 'keep',
       prompt: `Predict: will the new sum ${window} beat the best, ${best}?`,
-      msg: `Slide right: a[${r}] = ${a[r]} enters and a[${r - k}] = ${a[r - k]} leaves, so the sum goes ${prev} ${a[r] - a[r - k] >= 0 ? '+' : '-'} ${Math.abs(a[r] - a[r - k])} = ${window}. Two numbers touched, not ${k}.`,
+      msg: `Slide right: a[${r}] = ${a[r]} enters and a[${r - k}] = ${a[r - k]} leaves, so the sum goes ${prev} + ${a[r] < 0 ? `(${a[r]})` : a[r]} - ${a[r - k] < 0 ? `(${a[r - k]})` : a[r - k]} = ${window}. Two numbers touched, not ${k}.`,
       hints: note({ 3: `r: ${r}`, 4: `window: ${window}` }, true),
     }))
     if (better) { best = window; bestAt = l }
@@ -390,6 +391,7 @@ export function buildMinWindow(s: string, t: string): SWModel {
       todo: ['', 'Is this letter now fully covered?'],
       phase: phaseOf,
     } satisfies RoundSpec<SWStep>,
+    preamble: ['from collections import Counter'],
     code: [
       'def min_window(s, t):',
       '    need = Counter(t)',

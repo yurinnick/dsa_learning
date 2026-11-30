@@ -4,7 +4,7 @@ export const why = (
 
 export const pitfalls = [
   <>Checking only <code>left.val &lt; node.val &lt; right.val</code> misses a node that beats its parent but not a grandparent. Try the "bad deep node" input.</>,
-  <>Use strict bounds. With duplicates, <code>lo &lt;= n.val</code> would accept <code>[2, 2, 2]</code>, which the usual LeetCode definition rejects.</>,
+  <>Use strict bounds on both sides. With <code>lo &lt;= n.val &lt;= hi</code> the tree <code>[2, 2, 2]</code> would pass, but the usual LeetCode definition rejects equal values.</>,
   <>Use <code>-inf</code> and <code>inf</code>, not <code>INT_MIN</code> and <code>INT_MAX</code>: a node holding the extreme value would fail its own bound.</>,
-  <>Cost is O(h), not O(log n). Inserting sorted values builds a chain, and every operation degrades to O(n).</>,
+  <>Cost is O(h), not O(log n). Inserting sorted values builds a chain, and every operation degrades to O(n). Self-balancing trees such as AVL avoid this; they are not covered here.</>,
 ]

@@ -220,3 +220,19 @@ A newcomer could predict rows 1 and 2 of the example from idea plus how[1] and [
 ## Unverified claims
 - LeetCode statements for 253 (premium) and the quality of the 621/355 notes beyond tags: not fetched; fit rated from titles, tags and the standard solutions.
 - The `Heap (Priority Queue)` tag appears on every row of the list (snapshot), which agrees with the topic but says nothing about how central it is in 621 and 355.
+
+## Resolution
+- F1 fixed: legend now Value being moved (hot), Compared with / Top K kept values (soft), Settled in heapify (done), Answer (answer); watch notice matches.
+- F2 fixed: intro defines a priority queue (push / peek / pop) and says a heap is the usual implementation; full ADT walkthrough is in the TODO file.
+- F3 fixed: how[3] states peek O(1), push/pop O(log n), heapify O(n), heap sort O(n log n); tab label gives the cost and "copies the array"; done message notes the in-place version; complexity chip lists per-operation costs.
+- F4 fixed: limits and pitfall 1 say heapq is a min-heap, 3.14 added `_max` functions, negate on older versions.
+- F5 fixed: pitfall 3 says worst case and gives the fuller reason.
+- F6 fixed: intro states the complete-tree shape.
+- F7 fixed: ordinal helper (1st, 2nd, 3rd, 4th) in the problem line and messages.
+- F8 fixed: pitfall 2 reworded; the pick message no longer says "above the other child" in a misleading way.
+- F9 fixed: 1046 row already existed (Easy, verified via GraphQL); notes rewritten for 973 (mirror top-K), 1046 (negation) and others; limits mention the K-smallest flip; heapify tab row is 1046 note plus TODO for a dedicated tab.
+- F10 fixed: median panel preamble has `import heapq`, `stream` for the preset, and a comment that lo holds negated values while the tree shows positives.
+- F11 fixed: extra text and invariant say the lower half is the same size or one bigger; O(log n) per value, O(1) median.
+- F12 fixed: tile renamed PARENT CHECKS and the notice says what it counts; notice says the median tab has no array.
+- F13 fixed: analogy replaced with a company chart.
+- F14 todo: optional 1-based indexing note.

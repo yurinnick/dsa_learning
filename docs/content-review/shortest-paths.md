@@ -198,3 +198,17 @@ A newcomer reading idea, analogy and how can predict the first two Dijkstra rows
 - LC 505 (premium): fit judged from title and tags only; statement not available.
 - LeetCode statements were not fetched (editorials not required); the 743 note "answer is the max distance" is standard (max over all n nodes, -1 if any unreached) but not re-run on the real tests.
 - Worst-case growth of the lesson's re-push Dijkstra panel on graphs with negative edges was not measured; only wrong answers (none), re-expansion, and non-termination on a negative cycle were shown.
+
+## Resolution
+- F1 fixed: retitled to "Shortest Paths (Dijkstra, Bellman-Ford, 0-1 BFS)" (curriculum JSON: title, when, core, complexity, template, visualization); idea.intro says Floyd–Warshall is not covered; LC 1334 note says Dijkstra from every node. Floyd–Warshall tab is in the TODO file.
+- F2 fixed: pitfall, `limits` and the Dijkstra text now give the A->B 2, A->C 3, C->B -2 counterexample and say the shown panel re-pushes (correct answer, no O((V+E) log V) bound, loops on a negative cycle). Verified: panel returns B = 1.
+- F3 fixed: Bellman-Ford text, round message and invariant now say an in-place round may use more edges; the K-stops variant (LC 787) needs a copy of the previous round. Copy-based tab is TODO.
+- F4 todo: Bellman-Ford and 0-1 BFS how-steps and by-hand examples (new content); a short analogy line and a paragraph per variant were added now.
+- F5 fixed: V and E defined; chip lists Dijkstra heap and array O(V^2), Bellman-Ford O(VE), 0-1 BFS O(V+E); `extra` uses V.
+- F6 fixed: how-step explains decrease-key versus lazy deletion; pitfall says the stale check saves work, not correctness.
+- F7 fixed: legend entry "Start node (ringed)" added; notice mentions the ring.
+- F8 fixed: tabs relabelled "technique for LC 743", "related to LC 787", "technique for LC 1368". Input-shape conversion is TODO.
+- F9 fixed (Easy row: todo, none verified): rows ordered Medium then Hard; 743 note mentions -1 for unreachable; 1631/1514/505/778 notes say the cost is monotone.
+- F10 fixed: analogy covers the stale stamp, Bellman-Ford rounds and the two-ended pile.
+- F11 fixed: `preamble` imports on all three panels; all presets verified against Floyd–Warshall in a fresh namespace.
+- F12 fixed: one-line proof of why a popped node is final added to `why`.

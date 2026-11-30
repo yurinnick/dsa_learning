@@ -158,3 +158,15 @@ Contradictions: idea "only remove from the top" vs the deque front removal (F2);
 
 ## Unverified claims
 - None unverified. LeetCode statements were not fetched; fit for the 11 rows rests on `topicTags` from the snapshot and the standard solutions I can state. The opposing claim "a stack of terms is the standard approach for 227" is common but I did not run a solution.
+
+## Resolution
+- F1: fixed. Stats now read "PUSHES + POPS (MAX 2n)" as `x of 2n`, and "RESCAN WORST CASE" (n(n-1)/2) on the temps tab, "RESCAN, EVERY WINDOW" (k per window) on the window tab; the watch notice states the real claim (at most 2n versus n squared growth, gap shows on long inputs only).
+- F2: fixed (prose made true per tab), full per-tab how-steps, example and analogy are todo. Idea, limits, how title and analogy title are scoped to Daily Temperatures; limits states `<` versus `<=` per tab; extra describes the deque and the plain stack in one paragraph.
+- F3: fixed. Pitfall 1 scoped: indices for distance or expiry, characters suffice for brackets. Lane text change is todo (optional).
+- F4: fixed. LIFO, queue/FIFO contrast, constant-time push and pop, and "amortized" explained.
+- F5: "monotonic" defined (fixed); next-smaller and nearest-left variants todo.
+- F6: fixed. `why` separates the stack and deque arguments.
+- F7: fixed. Rows ordered Easy, Medium, Hard.
+- F8: todo. Rows 84 and 85 removed; the width note (`i - new_top - 1`) is recorded in the todo file.
+- F9: not an issue (Info, justified duplicate).
+- Hygiene: template completed and `visualization` rewritten (curriculum JSON).

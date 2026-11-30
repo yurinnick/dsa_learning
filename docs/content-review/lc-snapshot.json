@@ -22,6 +22,20 @@
     "Sorting"
    ]
   },
+  "majority-element": {
+   "no": "169",
+   "title": "Majority Element",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "Divide and Conquer",
+    "Sorting",
+    "Counting",
+    "Boyer–Moore Majority Vote Algorithm"
+   ]
+  },
   "group-anagrams": {
    "no": "49",
    "title": "Group Anagrams",
@@ -45,16 +59,6 @@
     "Union-Find"
    ]
   },
-  "product-of-array-except-self": {
-   "no": "238",
-   "title": "Product of Array Except Self",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Prefix Sum"
-   ]
-  },
   "valid-sudoku": {
    "no": "36",
    "title": "Valid Sudoku",
@@ -74,6 +78,16 @@
    "tags": [
     "Array",
     "Design",
+    "Prefix Sum"
+   ]
+  },
+  "find-pivot-index": {
+   "no": "724",
+   "title": "Find Pivot Index",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
     "Prefix Sum"
    ]
   },
@@ -123,16 +137,14 @@
     "Prefix Sum"
    ]
   },
-  "range-sum-query-2d-immutable": {
-   "no": "304",
-   "title": "Range Sum Query 2D - Immutable",
-   "difficulty": "Medium",
+  "reverse-string": {
+   "no": "344",
+   "title": "Reverse String",
+   "difficulty": "Easy",
    "paid": false,
    "tags": [
-    "Array",
-    "Design",
-    "Matrix",
-    "Prefix Sum"
+    "Two Pointers",
+    "String"
    ]
   },
   "valid-palindrome": {
@@ -191,27 +203,26 @@
     "Monotonic Stack"
    ]
   },
-  "move-zeroes": {
-   "no": "283",
-   "title": "Move Zeroes",
+  "maximum-average-subarray-i": {
+   "no": "643",
+   "title": "Maximum Average Subarray I",
    "difficulty": "Easy",
    "paid": false,
    "tags": [
     "Array",
-    "Two Pointers"
+    "Sliding Window"
    ]
   },
-  "sort-colors": {
-   "no": "75",
-   "title": "Sort Colors",
+  "permutation-in-string": {
+   "no": "567",
+   "title": "Permutation in String",
    "difficulty": "Medium",
    "paid": false,
    "tags": [
-    "Array",
+    "Hash Table",
     "Two Pointers",
-    "Sorting",
-    "Quicksort",
-    "Bubble Sort"
+    "String",
+    "Sliding Window"
    ]
   },
   "longest-substring-without-repeating-characters": {
@@ -236,29 +247,6 @@
     "Sliding Window"
    ]
   },
-  "permutation-in-string": {
-   "no": "567",
-   "title": "Permutation in String",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "Two Pointers",
-    "String",
-    "Sliding Window"
-   ]
-  },
-  "minimum-window-substring": {
-   "no": "76",
-   "title": "Minimum Window Substring",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "String",
-    "Sliding Window"
-   ]
-  },
   "minimum-size-subarray-sum": {
    "no": "209",
    "title": "Minimum Size Subarray Sum",
@@ -269,20 +257,6 @@
     "Binary Search",
     "Sliding Window",
     "Prefix Sum"
-   ]
-  },
-  "sliding-window-maximum": {
-   "no": "239",
-   "title": "Sliding Window Maximum",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Queue",
-    "Sliding Window",
-    "Heap (Priority Queue)",
-    "Monotonic Queue",
-    "Range Minimum/Maximum Query"
    ]
   },
   "max-consecutive-ones-iii": {
@@ -297,22 +271,21 @@
     "Prefix Sum"
    ]
   },
+  "minimum-window-substring": {
+   "no": "76",
+   "title": "Minimum Window Substring",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+   ]
+  },
   "linked-list-cycle": {
    "no": "141",
    "title": "Linked List Cycle",
    "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "Linked List",
-    "Two Pointers",
-    "Floyd's Cycle Finding Algorithm"
-   ]
-  },
-  "linked-list-cycle-ii": {
-   "no": "142",
-   "title": "Linked List Cycle II",
-   "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Hash Table",
@@ -343,6 +316,18 @@
     "Floyd's Cycle Finding Algorithm"
    ]
   },
+  "linked-list-cycle-ii": {
+   "no": "142",
+   "title": "Linked List Cycle II",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Hash Table",
+    "Linked List",
+    "Two Pointers",
+    "Floyd's Cycle Finding Algorithm"
+   ]
+  },
   "find-the-duplicate-number": {
    "no": "287",
    "title": "Find the Duplicate Number",
@@ -357,27 +342,6 @@
     "Floyd's Cycle Finding Algorithm"
    ]
   },
-  "first-missing-positive": {
-   "no": "41",
-   "title": "First Missing Positive",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Hash Table"
-   ]
-  },
-  "find-all-duplicates-in-an-array": {
-   "no": "442",
-   "title": "Find All Duplicates in an Array",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Hash Table",
-    "Sorting"
-   ]
-  },
   "valid-parentheses": {
    "no": "20",
    "title": "Valid Parentheses",
@@ -387,6 +351,18 @@
     "String",
     "Stack",
     "Bracket Sequences"
+   ]
+  },
+  "next-greater-element-i": {
+   "no": "496",
+   "title": "Next Greater Element I",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "Stack",
+    "Monotonic Stack"
    ]
   },
   "min-stack": {
@@ -421,18 +397,6 @@
     "Monotonic Stack"
    ]
   },
-  "next-greater-element-i": {
-   "no": "496",
-   "title": "Next Greater Element I",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Hash Table",
-    "Stack",
-    "Monotonic Stack"
-   ]
-  },
   "next-greater-element-ii": {
    "no": "503",
    "title": "Next Greater Element II",
@@ -441,31 +405,6 @@
    "tags": [
     "Array",
     "Stack",
-    "Monotonic Stack"
-   ]
-  },
-  "largest-rectangle-in-histogram": {
-   "no": "84",
-   "title": "Largest Rectangle in Histogram",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Stack",
-    "Monotonic Stack",
-    "Range Minimum/Maximum Query"
-   ]
-  },
-  "maximal-rectangle": {
-   "no": "85",
-   "title": "Maximal Rectangle",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Stack",
-    "Matrix",
     "Monotonic Stack"
    ]
   },
@@ -491,9 +430,33 @@
     "Recursion"
    ]
   },
+  "sliding-window-maximum": {
+   "no": "239",
+   "title": "Sliding Window Maximum",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Monotonic Queue",
+    "Range Minimum/Maximum Query"
+   ]
+  },
   "binary-search": {
    "no": "704",
    "title": "Binary Search",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Binary Search"
+   ]
+  },
+  "search-insert-position": {
+   "no": "35",
+   "title": "Search Insert Position",
    "difficulty": "Easy",
    "paid": false,
    "tags": [
@@ -510,6 +473,16 @@
     "Array",
     "Binary Search",
     "Matrix"
+   ]
+  },
+  "find-first-and-last-position-of-element-in-sorted-array": {
+   "no": "34",
+   "title": "Find First and Last Position of Element in Sorted Array",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Binary Search"
    ]
   },
   "search-in-rotated-sorted-array": {
@@ -532,9 +505,9 @@
     "Binary Search"
    ]
   },
-  "find-first-and-last-position-of-element-in-sorted-array": {
-   "no": "34",
-   "title": "Find First and Last Position of Element in Sorted Array",
+  "find-peak-element": {
+   "no": "162",
+   "title": "Find Peak Element",
    "difficulty": "Medium",
    "paid": false,
    "tags": [
@@ -586,14 +559,15 @@
     "Divide and Conquer"
    ]
   },
-  "find-peak-element": {
-   "no": "162",
-   "title": "Find Peak Element",
-   "difficulty": "Medium",
+  "merge-sorted-array": {
+   "no": "88",
+   "title": "Merge Sorted Array",
+   "difficulty": "Easy",
    "paid": false,
    "tags": [
     "Array",
-    "Binary Search"
+    "Two Pointers",
+    "Sorting"
    ]
   },
   "sort-an-array": {
@@ -638,45 +612,17 @@
     "Merge Sort"
    ]
   },
-  "majority-element": {
-   "no": "169",
-   "title": "Majority Element",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Hash Table",
-    "Divide and Conquer",
-    "Sorting",
-    "Counting",
-    "Boyer–Moore Majority Vote Algorithm"
-   ]
-  },
-  "maximum-gap": {
-   "no": "164",
-   "title": "Maximum Gap",
+  "sort-colors": {
+   "no": "75",
+   "title": "Sort Colors",
    "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Array",
+    "Two Pointers",
     "Sorting",
-    "Bucket Sort",
-    "Radix Sort",
-    "Pigeonhole Principle"
-   ]
-  },
-  "sort-characters-by-frequency": {
-   "no": "451",
-   "title": "Sort Characters By Frequency",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "String",
-    "Sorting",
-    "Heap (Priority Queue)",
-    "Bucket Sort",
-    "Counting"
+    "Quicksort",
+    "Bubble Sort"
    ]
   },
   "count-of-smaller-numbers-after-self": {
@@ -731,6 +677,28 @@
     "Recursion"
    ]
   },
+  "palindrome-linked-list": {
+   "no": "234",
+   "title": "Palindrome Linked List",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Linked List",
+    "Two Pointers",
+    "Stack",
+    "Recursion"
+   ]
+  },
+  "remove-linked-list-elements": {
+   "no": "203",
+   "title": "Remove Linked List Elements",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Linked List",
+    "Recursion"
+   ]
+  },
   "remove-nth-node-from-end-of-list": {
    "no": "19",
    "title": "Remove Nth Node From End of List",
@@ -751,28 +719,6 @@
     "Two Pointers",
     "Stack",
     "Recursion"
-   ]
-  },
-  "palindrome-linked-list": {
-   "no": "234",
-   "title": "Palindrome Linked List",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Linked List",
-    "Two Pointers",
-    "Stack",
-    "Recursion"
-   ]
-  },
-  "copy-list-with-random-pointer": {
-   "no": "138",
-   "title": "Copy List with Random Pointer",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "Linked List"
    ]
   },
   "add-two-numbers": {
@@ -809,16 +755,16 @@
     "Tournament Sort"
    ]
   },
-  "lru-cache": {
-   "no": "146",
-   "title": "LRU Cache",
-   "difficulty": "Medium",
+  "binary-tree-inorder-traversal": {
+   "no": "94",
+   "title": "Binary Tree Inorder Traversal",
+   "difficulty": "Easy",
    "paid": false,
    "tags": [
-    "Hash Table",
-    "Linked List",
-    "Design",
-    "Doubly-Linked List"
+    "Stack",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
    ]
   },
   "maximum-depth-of-binary-tree": {
@@ -870,29 +816,6 @@
     "Hash Function"
    ]
   },
-  "binary-tree-level-order-traversal": {
-   "no": "102",
-   "title": "Binary Tree Level Order Traversal",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Tree",
-    "Breadth-First Search",
-    "Binary Tree"
-   ]
-  },
-  "binary-tree-right-side-view": {
-   "no": "199",
-   "title": "Binary Tree Right Side View",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Tree",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Binary Tree"
-   ]
-  },
   "diameter-of-binary-tree": {
    "no": "543",
    "title": "Diameter of Binary Tree",
@@ -916,6 +839,41 @@
     "Binary Tree"
    ]
   },
+  "minimum-depth-of-binary-tree": {
+   "no": "111",
+   "title": "Minimum Depth of Binary Tree",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+   ]
+  },
+  "binary-tree-level-order-traversal": {
+   "no": "102",
+   "title": "Binary Tree Level Order Traversal",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Tree",
+    "Breadth-First Search",
+    "Binary Tree"
+   ]
+  },
+  "binary-tree-right-side-view": {
+   "no": "199",
+   "title": "Binary Tree Right Side View",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+   ]
+  },
   "lowest-common-ancestor-of-a-binary-tree": {
    "no": "236",
    "title": "Lowest Common Ancestor of a Binary Tree",
@@ -927,6 +885,19 @@
     "Binary Tree",
     "Binary Lifting",
     "Lowest Common Ancestor"
+   ]
+  },
+  "construct-binary-tree-from-preorder-and-inorder-traversal": {
+   "no": "105",
+   "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "Divide and Conquer",
+    "Tree",
+    "Binary Tree"
    ]
   },
   "binary-tree-maximum-path-sum": {
@@ -956,27 +927,27 @@
     "Binary Tree"
    ]
   },
-  "construct-binary-tree-from-preorder-and-inorder-traversal": {
-   "no": "105",
-   "title": "Construct Binary Tree from Preorder and Inorder Traversal",
-   "difficulty": "Medium",
+  "convert-sorted-array-to-binary-search-tree": {
+   "no": "108",
+   "title": "Convert Sorted Array to Binary Search Tree",
+   "difficulty": "Easy",
    "paid": false,
    "tags": [
     "Array",
-    "Hash Table",
     "Divide and Conquer",
     "Tree",
+    "Binary Search Tree",
     "Binary Tree"
    ]
   },
-  "path-sum-iii": {
-   "no": "437",
-   "title": "Path Sum III",
+  "insert-into-a-binary-search-tree": {
+   "no": "701",
+   "title": "Insert into a Binary Search Tree",
    "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Tree",
-    "Depth-First Search",
+    "Binary Search Tree",
     "Binary Tree"
    ]
   },
@@ -1016,41 +987,6 @@
     "Binary Tree",
     "Binary Lifting",
     "Lowest Common Ancestor"
-   ]
-  },
-  "delete-node-in-a-bst": {
-   "no": "450",
-   "title": "Delete Node in a BST",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Tree",
-    "Binary Search Tree",
-    "Binary Tree"
-   ]
-  },
-  "convert-sorted-array-to-binary-search-tree": {
-   "no": "108",
-   "title": "Convert Sorted Array to Binary Search Tree",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Divide and Conquer",
-    "Tree",
-    "Binary Search Tree",
-    "Binary Tree"
-   ]
-  },
-  "insert-into-a-binary-search-tree": {
-   "no": "701",
-   "title": "Insert into a Binary Search Tree",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Tree",
-    "Binary Search Tree",
-    "Binary Tree"
    ]
   },
   "kth-largest-element-in-a-stream": {
@@ -1186,6 +1122,17 @@
     "Trie"
    ]
   },
+  "longest-common-prefix": {
+   "no": "14",
+   "title": "Longest Common Prefix",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "String",
+    "Trie"
+   ]
+  },
   "design-add-and-search-words-data-structure": {
    "no": "211",
    "title": "Design Add and Search Words Data Structure",
@@ -1196,19 +1143,6 @@
     "Depth-First Search",
     "Design",
     "Trie"
-   ]
-  },
-  "word-search-ii": {
-   "no": "212",
-   "title": "Word Search II",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "String",
-    "Backtracking",
-    "Trie",
-    "Matrix"
    ]
   },
   "search-suggestions-system": {
@@ -1225,17 +1159,6 @@
     "Heap (Priority Queue)"
    ]
   },
-  "longest-common-prefix": {
-   "no": "14",
-   "title": "Longest Common Prefix",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "String",
-    "Trie"
-   ]
-  },
   "maximum-xor-of-two-numbers-in-an-array": {
    "no": "421",
    "title": "Maximum XOR of Two Numbers in an Array",
@@ -1246,6 +1169,16 @@
     "Hash Table",
     "Bit Manipulation",
     "Trie"
+   ]
+  },
+  "binary-watch": {
+   "no": "401",
+   "title": "Binary Watch",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Backtracking",
+    "Bit Manipulation"
    ]
   },
   "subsets": {
@@ -1268,27 +1201,6 @@
     "Array",
     "Backtracking",
     "Bit Manipulation"
-   ]
-  },
-  "permutations": {
-   "no": "46",
-   "title": "Permutations",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Backtracking"
-   ]
-  },
-  "permutations-ii": {
-   "no": "47",
-   "title": "Permutations II",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Backtracking",
-    "Sorting"
    ]
   },
   "combination-sum": {
@@ -1383,6 +1295,56 @@
     "Dancing Links"
    ]
   },
+  "find-if-path-exists-in-graph": {
+   "no": "1971",
+   "title": "Find if Path Exists in Graph",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+   ]
+  },
+  "clone-graph": {
+   "no": "133",
+   "title": "Clone Graph",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Hash Table",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+   ]
+  },
+  "is-graph-bipartite": {
+   "no": "785",
+   "title": "Is Graph Bipartite?",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Graph Coloring",
+    "Bipartite Graph"
+   ]
+  },
+  "graph-valid-tree": {
+   "no": "261",
+   "title": "Graph Valid Tree",
+   "difficulty": "Medium",
+   "paid": true,
+   "tags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+   ]
+  },
   "number-of-islands": {
    "no": "200",
    "title": "Number of Islands",
@@ -1409,77 +1371,15 @@
     "Matrix"
    ]
   },
-  "clone-graph": {
-   "no": "133",
-   "title": "Clone Graph",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Graph Theory"
-   ]
-  },
-  "pacific-atlantic-water-flow": {
-   "no": "417",
-   "title": "Pacific Atlantic Water Flow",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Matrix"
-   ]
-  },
-  "rotting-oranges": {
-   "no": "994",
-   "title": "Rotting Oranges",
+  "shortest-path-in-binary-matrix": {
+   "no": "1091",
+   "title": "Shortest Path in Binary Matrix",
    "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Array",
     "Breadth-First Search",
     "Matrix"
-   ]
-  },
-  "walls-and-gates": {
-   "no": "286",
-   "title": "Walls and Gates",
-   "difficulty": "Medium",
-   "paid": true,
-   "tags": [
-    "Array",
-    "Breadth-First Search",
-    "Matrix"
-   ]
-  },
-  "surrounded-regions": {
-   "no": "130",
-   "title": "Surrounded Regions",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Matrix"
-   ]
-  },
-  "is-graph-bipartite": {
-   "no": "785",
-   "title": "Is Graph Bipartite?",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Graph Theory",
-    "Graph Coloring",
-    "Bipartite Graph"
    ]
   },
   "word-ladder": {
@@ -1492,29 +1392,6 @@
     "String",
     "Breadth-First Search",
     "Bidirectional Search"
-   ]
-  },
-  "shortest-path-in-binary-matrix": {
-   "no": "1091",
-   "title": "Shortest Path in Binary Matrix",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Breadth-First Search",
-    "Matrix"
-   ]
-  },
-  "graph-valid-tree": {
-   "no": "261",
-   "title": "Graph Valid Tree",
-   "difficulty": "Medium",
-   "paid": true,
-   "tags": [
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Graph Theory"
    ]
   },
   "course-schedule": {
@@ -1542,16 +1419,29 @@
     "Topological Sort"
    ]
   },
-  "alien-dictionary": {
-   "no": "269",
-   "title": "Alien Dictionary",
-   "difficulty": "Hard",
-   "paid": true,
+  "find-eventual-safe-states": {
+   "no": "802",
+   "title": "Find Eventual Safe States",
+   "difficulty": "Medium",
+   "paid": false,
    "tags": [
-    "Array",
-    "String",
     "Depth-First Search",
     "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Kosaraju's Algorithm",
+    "Tarjan's SCC Algorithm"
+   ]
+  },
+  "find-all-possible-recipes-from-given-supplies": {
+   "no": "2115",
+   "title": "Find All Possible Recipes from Given Supplies",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "String",
     "Graph Theory",
     "Topological Sort",
     "Directed Acyclic Graph"
@@ -1580,18 +1470,19 @@
     "Directed Acyclic Graph"
    ]
   },
-  "find-eventual-safe-states": {
-   "no": "802",
-   "title": "Find Eventual Safe States",
-   "difficulty": "Medium",
-   "paid": false,
+  "alien-dictionary": {
+   "no": "269",
+   "title": "Alien Dictionary",
+   "difficulty": "Hard",
+   "paid": true,
    "tags": [
+    "Array",
+    "String",
     "Depth-First Search",
     "Breadth-First Search",
     "Graph Theory",
     "Topological Sort",
-    "Kosaraju's Algorithm",
-    "Tarjan's SCC Algorithm"
+    "Directed Acyclic Graph"
    ]
   },
   "number-of-provinces": {
@@ -1657,17 +1548,6 @@
     "Graph Theory"
    ]
   },
-  "number-of-islands-ii": {
-   "no": "305",
-   "title": "Number of Islands II",
-   "difficulty": "Hard",
-   "paid": true,
-   "tags": [
-    "Array",
-    "Hash Table",
-    "Union-Find"
-   ]
-  },
   "min-cost-to-connect-all-points": {
    "no": "1584",
    "title": "Min Cost to Connect All Points",
@@ -1681,6 +1561,17 @@
     "Prim's Algorithm",
     "Kruskal's Algorithm",
     "Borůvka's Algorithm"
+   ]
+  },
+  "number-of-islands-ii": {
+   "no": "305",
+   "title": "Number of Islands II",
+   "difficulty": "Hard",
+   "paid": true,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "Union-Find"
    ]
   },
   "network-delay-time": {
@@ -1697,20 +1588,6 @@
     "Dijkstra's Algorithm"
    ]
   },
-  "cheapest-flights-within-k-stops": {
-   "no": "787",
-   "title": "Cheapest Flights Within K Stops",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Dynamic Programming",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Graph Theory",
-    "Heap (Priority Queue)",
-    "Shortest Path"
-   ]
-  },
   "path-with-minimum-effort": {
    "no": "1631",
    "title": "Path With Minimum Effort",
@@ -1725,37 +1602,6 @@
     "Heap (Priority Queue)",
     "Matrix",
     "Dijkstra's Algorithm"
-   ]
-  },
-  "swim-in-rising-water": {
-   "no": "778",
-   "title": "Swim in Rising Water",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Binary Search",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Minimax",
-    "Heap (Priority Queue)",
-    "Matrix",
-    "Dijkstra's Algorithm"
-   ]
-  },
-  "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance": {
-   "no": "1334",
-   "title": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Dynamic Programming",
-    "Graph Theory",
-    "Shortest Path",
-    "Dijkstra's Algorithm",
-    "Bellman–Ford Algorithm",
-    "Floyd–Warshall Algorithm"
    ]
   },
   "path-with-maximum-probability": {
@@ -1787,6 +1633,51 @@
     "Dijkstra's Algorithm",
     "Heuristic Search",
     "A* Search"
+   ]
+  },
+  "cheapest-flights-within-k-stops": {
+   "no": "787",
+   "title": "Cheapest Flights Within K Stops",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+   ]
+  },
+  "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance": {
+   "no": "1334",
+   "title": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Dynamic Programming",
+    "Graph Theory",
+    "Shortest Path",
+    "Dijkstra's Algorithm",
+    "Bellman–Ford Algorithm",
+    "Floyd–Warshall Algorithm"
+   ]
+  },
+  "swim-in-rising-water": {
+   "no": "778",
+   "title": "Swim in Rising Water",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Binary Search",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Minimax",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Dijkstra's Algorithm"
    ]
   },
   "minimum-cost-to-make-at-least-one-valid-path-in-a-grid": {
@@ -1891,37 +1782,6 @@
     "Semi-Eulerian Graph"
    ]
   },
-  "evaluate-division": {
-   "no": "399",
-   "title": "Evaluate Division",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "String",
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Graph Theory",
-    "Shortest Path",
-    "Bellman–Ford Algorithm",
-    "Floyd–Warshall Algorithm"
-   ]
-  },
-  "possible-bipartition": {
-   "no": "886",
-   "title": "Possible Bipartition",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Depth-First Search",
-    "Breadth-First Search",
-    "Union-Find",
-    "Graph Theory",
-    "Graph Coloring",
-    "Bipartite Graph"
-   ]
-  },
   "climbing-stairs": {
    "no": "70",
    "title": "Climbing Stairs",
@@ -1963,6 +1823,17 @@
     "Dynamic Programming"
    ]
   },
+  "maximum-subarray": {
+   "no": "53",
+   "title": "Maximum Subarray",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Divide and Conquer",
+    "Dynamic Programming"
+   ]
+  },
   "decode-ways": {
    "no": "91",
    "title": "Decode Ways",
@@ -1995,17 +1866,6 @@
    "paid": false,
    "tags": [
     "Array",
-    "Dynamic Programming"
-   ]
-  },
-  "maximum-subarray": {
-   "no": "53",
-   "title": "Maximum Subarray",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Divide and Conquer",
     "Dynamic Programming"
    ]
   },
@@ -2047,50 +1907,6 @@
     "Complete Knapsack"
    ]
   },
-  "unique-paths": {
-   "no": "62",
-   "title": "Unique Paths",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Math",
-    "Dynamic Programming",
-    "Combinatorics"
-   ]
-  },
-  "unique-paths-ii": {
-   "no": "63",
-   "title": "Unique Paths II",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Matrix"
-   ]
-  },
-  "minimum-path-sum": {
-   "no": "64",
-   "title": "Minimum Path Sum",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Matrix"
-   ]
-  },
-  "maximal-square": {
-   "no": "221",
-   "title": "Maximal Square",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Matrix"
-   ]
-  },
   "longest-common-subsequence": {
    "no": "1143",
    "title": "Longest Common Subsequence",
@@ -2112,6 +1928,17 @@
     "Dynamic Programming"
    ]
   },
+  "minimum-path-sum": {
+   "no": "64",
+   "title": "Minimum Path Sum",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+   ]
+  },
   "interleaving-string": {
    "no": "97",
    "title": "Interleaving String",
@@ -2120,6 +1947,17 @@
    "tags": [
     "String",
     "Dynamic Programming"
+   ]
+  },
+  "maximal-square": {
+   "no": "221",
+   "title": "Maximal Square",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
    ]
   },
   "distinct-subsequences": {
@@ -2132,40 +1970,6 @@
     "Dynamic Programming"
    ]
   },
-  "regular-expression-matching": {
-   "no": "10",
-   "title": "Regular Expression Matching",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "String",
-    "Dynamic Programming",
-    "Recursion"
-   ]
-  },
-  "wildcard-matching": {
-   "no": "44",
-   "title": "Wildcard Matching",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "String",
-    "Dynamic Programming",
-    "Greedy",
-    "Recursion"
-   ]
-  },
-  "dungeon-game": {
-   "no": "174",
-   "title": "Dungeon Game",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Matrix"
-   ]
-  },
   "partition-equal-subset-sum": {
    "no": "416",
    "title": "Partition Equal Subset Sum",
@@ -2176,6 +1980,28 @@
     "Dynamic Programming",
     "Knapsack Problem",
     "0-1 Knapsack"
+   ]
+  },
+  "coin-change-ii": {
+   "no": "518",
+   "title": "Coin Change II",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming",
+    "Knapsack Problem",
+    "Complete Knapsack"
+   ]
+  },
+  "combination-sum-iv": {
+   "no": "377",
+   "title": "Combination Sum IV",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming"
    ]
   },
   "target-sum": {
@@ -2202,28 +2028,6 @@
     "Dynamic Programming",
     "Knapsack Problem",
     "0-1 Knapsack"
-   ]
-  },
-  "coin-change-ii": {
-   "no": "518",
-   "title": "Coin Change II",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Knapsack Problem",
-    "Complete Knapsack"
-   ]
-  },
-  "combination-sum-iv": {
-   "no": "377",
-   "title": "Combination Sum IV",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming"
    ]
   },
   "last-stone-weight-ii": {
@@ -2260,6 +2064,16 @@
     "Dynamic Programming"
    ]
   },
+  "best-time-to-buy-and-sell-stock-with-cooldown": {
+   "no": "309",
+   "title": "Best Time to Buy and Sell Stock with Cooldown",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming"
+   ]
+  },
   "best-time-to-buy-and-sell-stock-ii": {
    "no": "122",
    "title": "Best Time to Buy and Sell Stock II",
@@ -2269,16 +2083,6 @@
     "Array",
     "Dynamic Programming",
     "Greedy"
-   ]
-  },
-  "best-time-to-buy-and-sell-stock-with-cooldown": {
-   "no": "309",
-   "title": "Best Time to Buy and Sell Stock with Cooldown",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming"
    ]
   },
   "best-time-to-buy-and-sell-stock-with-transaction-fee": {
@@ -2322,6 +2126,16 @@
     "Dynamic Programming"
    ]
   },
+  "longest-palindromic-subsequence": {
+   "no": "516",
+   "title": "Longest Palindromic Subsequence",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "String",
+    "Dynamic Programming"
+   ]
+  },
   "longest-palindromic-substring": {
    "no": "5",
    "title": "Longest Palindromic Substring",
@@ -2334,26 +2148,6 @@
     "Manacher"
    ]
   },
-  "longest-palindromic-subsequence": {
-   "no": "516",
-   "title": "Longest Palindromic Subsequence",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "String",
-    "Dynamic Programming"
-   ]
-  },
-  "burst-balloons": {
-   "no": "312",
-   "title": "Burst Balloons",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming"
-   ]
-  },
   "minimum-score-triangulation-of-polygon": {
    "no": "1039",
    "title": "Minimum Score Triangulation of Polygon",
@@ -2364,55 +2158,6 @@
     "Dynamic Programming",
     "Triangulation",
     "Polygons"
-   ]
-  },
-  "strange-printer": {
-   "no": "664",
-   "title": "Strange Printer",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "String",
-    "Dynamic Programming"
-   ]
-  },
-  "house-robber-iii": {
-   "no": "337",
-   "title": "House Robber III",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Dynamic Programming",
-    "Tree",
-    "Depth-First Search",
-    "Binary Tree",
-    "DP on Trees"
-   ]
-  },
-  "binary-tree-cameras": {
-   "no": "968",
-   "title": "Binary Tree Cameras",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Dynamic Programming",
-    "Tree",
-    "Depth-First Search",
-    "Binary Tree",
-    "DP on Trees"
-   ]
-  },
-  "shortest-path-visiting-all-nodes": {
-   "no": "847",
-   "title": "Shortest Path Visiting All Nodes",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Dynamic Programming",
-    "Bit Manipulation",
-    "Breadth-First Search",
-    "Graph Theory",
-    "Bitmask"
    ]
   },
   "can-i-win": {
@@ -2443,6 +2188,52 @@
     "Bitmask"
    ]
   },
+  "house-robber-iii": {
+   "no": "337",
+   "title": "House Robber III",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+   ]
+  },
+  "burst-balloons": {
+   "no": "312",
+   "title": "Burst Balloons",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming"
+   ]
+  },
+  "strange-printer": {
+   "no": "664",
+   "title": "Strange Printer",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "String",
+    "Dynamic Programming"
+   ]
+  },
+  "shortest-path-visiting-all-nodes": {
+   "no": "847",
+   "title": "Shortest Path Visiting All Nodes",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Bitmask"
+   ]
+  },
   "smallest-sufficient-team": {
    "no": "1125",
    "title": "Smallest Sufficient Team",
@@ -2469,15 +2260,63 @@
     "Hamiltonian Path"
    ]
   },
-  "number-of-digit-one": {
-   "no": "233",
-   "title": "Number of Digit One",
+  "binary-tree-cameras": {
+   "no": "968",
+   "title": "Binary Tree Cameras",
    "difficulty": "Hard",
    "paid": false,
    "tags": [
-    "Math",
     "Dynamic Programming",
-    "Recursion"
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+   ]
+  },
+  "assign-cookies": {
+   "no": "455",
+   "title": "Assign Cookies",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Two Pointers",
+    "Greedy",
+    "Sorting",
+    "Quicksort"
+   ]
+  },
+  "lemonade-change": {
+   "no": "860",
+   "title": "Lemonade Change",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Greedy"
+   ]
+  },
+  "non-overlapping-intervals": {
+   "no": "435",
+   "title": "Non-overlapping Intervals",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Dynamic Programming",
+    "Greedy",
+    "Sorting"
+   ]
+  },
+  "minimum-number-of-arrows-to-burst-balloons": {
+   "no": "452",
+   "title": "Minimum Number of Arrows to Burst Balloons",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Greedy",
+    "Sorting"
    ]
   },
   "jump-game": {
@@ -2512,29 +2351,6 @@
     "Greedy"
    ]
   },
-  "non-overlapping-intervals": {
-   "no": "435",
-   "title": "Non-overlapping Intervals",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Dynamic Programming",
-    "Greedy",
-    "Sorting"
-   ]
-  },
-  "minimum-number-of-arrows-to-burst-balloons": {
-   "no": "452",
-   "title": "Minimum Number of Arrows to Burst Balloons",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Greedy",
-    "Sorting"
-   ]
-  },
   "partition-labels": {
    "no": "763",
    "title": "Partition Labels",
@@ -2559,6 +2375,19 @@
     "Sorting"
    ]
   },
+  "two-city-scheduling": {
+   "no": "1029",
+   "title": "Two City Scheduling",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Hungarian Algorithm",
+    "Successive Shortest Path Algorithm"
+   ]
+  },
   "valid-parenthesis-string": {
    "no": "678",
    "title": "Valid Parenthesis String",
@@ -2572,17 +2401,26 @@
     "Bracket Sequences"
    ]
   },
-  "two-city-scheduling": {
-   "no": "1029",
-   "title": "Two City Scheduling",
-   "difficulty": "Medium",
+  "meeting-rooms": {
+   "no": "252",
+   "title": "Meeting Rooms",
+   "difficulty": "Easy",
+   "paid": true,
+   "tags": [
+    "Array",
+    "Sorting",
+    "Quicksort"
+   ]
+  },
+  "points-that-intersect-with-cars": {
+   "no": "2848",
+   "title": "Points That Intersect With Cars",
+   "difficulty": "Easy",
    "paid": false,
    "tags": [
     "Array",
-    "Greedy",
-    "Sorting",
-    "Hungarian Algorithm",
-    "Successive Shortest Path Algorithm"
+    "Hash Table",
+    "Prefix Sum"
    ]
   },
   "merge-intervals": {
@@ -2605,15 +2443,14 @@
     "Array"
    ]
   },
-  "meeting-rooms": {
-   "no": "252",
-   "title": "Meeting Rooms",
-   "difficulty": "Easy",
-   "paid": true,
+  "remove-covered-intervals": {
+   "no": "1288",
+   "title": "Remove Covered Intervals",
+   "difficulty": "Medium",
+   "paid": false,
    "tags": [
     "Array",
-    "Sorting",
-    "Quicksort"
+    "Sorting"
    ]
   },
   "interval-list-intersections": {
@@ -2625,19 +2462,6 @@
     "Array",
     "Two Pointers",
     "Sweep Line"
-   ]
-  },
-  "my-calendar-i": {
-   "no": "729",
-   "title": "My Calendar I",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Binary Search",
-    "Design",
-    "Segment Tree",
-    "Ordered Set"
    ]
   },
   "my-calendar-ii": {
@@ -2654,59 +2478,10 @@
     "Ordered Set"
    ]
   },
-  "the-skyline-problem": {
-   "no": "218",
-   "title": "The Skyline Problem",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Divide and Conquer",
-    "Binary Indexed Tree",
-    "Segment Tree",
-    "Sweep Line",
-    "Sorting",
-    "Heap (Priority Queue)",
-    "Ordered Set"
-   ]
-  },
-  "minimum-interval-to-include-each-query": {
-   "no": "1851",
-   "title": "Minimum Interval to Include Each Query",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Binary Search",
-    "Sweep Line",
-    "Sorting",
-    "Heap (Priority Queue)"
-   ]
-  },
   "single-number": {
    "no": "136",
    "title": "Single Number",
    "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Bit Manipulation"
-   ]
-  },
-  "single-number-ii": {
-   "no": "137",
-   "title": "Single Number II",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Bit Manipulation"
-   ]
-  },
-  "single-number-iii": {
-   "no": "260",
-   "title": "Single Number III",
-   "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Array",
@@ -2721,6 +2496,17 @@
    "tags": [
     "Divide and Conquer",
     "Bit Manipulation"
+   ]
+  },
+  "power-of-two": {
+   "no": "231",
+   "title": "Power of Two",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Math",
+    "Bit Manipulation",
+    "Recursion"
    ]
   },
   "counting-bits": {
@@ -2757,6 +2543,26 @@
     "Bit Manipulation"
    ]
   },
+  "single-number-ii": {
+   "no": "137",
+   "title": "Single Number II",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Bit Manipulation"
+   ]
+  },
+  "single-number-iii": {
+   "no": "260",
+   "title": "Single Number III",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Bit Manipulation"
+   ]
+  },
   "sum-of-two-integers": {
    "no": "371",
    "title": "Sum of Two Integers",
@@ -2774,6 +2580,17 @@
    "paid": false,
    "tags": [
     "Bit Manipulation"
+   ]
+  },
+  "transpose-matrix": {
+   "no": "867",
+   "title": "Transpose Matrix",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Matrix",
+    "Simulation"
    ]
   },
   "rotate-image": {
@@ -2798,6 +2615,17 @@
     "Simulation"
    ]
   },
+  "spiral-matrix-ii": {
+   "no": "59",
+   "title": "Spiral Matrix II",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+   ]
+  },
   "set-matrix-zeroes": {
    "no": "73",
    "title": "Set Matrix Zeroes",
@@ -2807,87 +2635,6 @@
     "Array",
     "Hash Table",
     "Matrix"
-   ]
-  },
-  "powx-n": {
-   "no": "50",
-   "title": "Pow(x, n)",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Math",
-    "Recursion"
-   ]
-  },
-  "multiply-strings": {
-   "no": "43",
-   "title": "Multiply Strings",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Math",
-    "String",
-    "Simulation"
-   ]
-  },
-  "plus-one": {
-   "no": "66",
-   "title": "Plus One",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Math"
-   ]
-  },
-  "add-binary": {
-   "no": "67",
-   "title": "Add Binary",
-   "difficulty": "Easy",
-   "paid": false,
-   "tags": [
-    "Math",
-    "String",
-    "Bit Manipulation",
-    "Simulation"
-   ]
-  },
-  "max-points-on-a-line": {
-   "no": "149",
-   "title": "Max Points on a Line",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Hash Table",
-    "Math",
-    "Geometry",
-    "Euclidean Algorithm",
-    "Greatest Common Divisor"
-   ]
-  },
-  "count-primes": {
-   "no": "204",
-   "title": "Count Primes",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Math",
-    "Enumeration",
-    "Number Theory",
-    "Primality Test",
-    "Sieve Theory",
-    "Prime Number Sieve"
-   ]
-  },
-  "factorial-trailing-zeroes": {
-   "no": "172",
-   "title": "Factorial Trailing Zeroes",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Math"
    ]
   },
   "range-sum-query-mutable": {
@@ -2902,33 +2649,6 @@
     "Binary Indexed Tree",
     "Segment Tree",
     "Sqrt Decomposition"
-   ]
-  },
-  "count-of-range-sum": {
-   "no": "327",
-   "title": "Count of Range Sum",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Binary Search",
-    "Divide and Conquer",
-    "Binary Indexed Tree",
-    "Segment Tree",
-    "Merge Sort",
-    "Ordered Set",
-    "Treap"
-   ]
-  },
-  "falling-squares": {
-   "no": "699",
-   "title": "Falling Squares",
-   "difficulty": "Hard",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Segment Tree",
-    "Ordered Set"
    ]
   },
   "longest-increasing-subsequence-ii": {
@@ -2972,19 +2692,17 @@
     "Knuth–Morris–Pratt Algorithm"
    ]
   },
-  "shortest-palindrome": {
-   "no": "214",
-   "title": "Shortest Palindrome",
-   "difficulty": "Hard",
+  "repeated-string-match": {
+   "no": "686",
+   "title": "Repeated String Match",
+   "difficulty": "Medium",
    "paid": false,
    "tags": [
     "String",
-    "Rolling Hash",
     "String Matching",
-    "Hash Function",
-    "Manacher",
     "Z Algorithm",
-    "Knuth–Morris–Pratt Algorithm"
+    "Knuth–Morris–Pratt Algorithm",
+    "Boyer–Moore String-Search Algorithm"
    ]
   },
   "repeated-dna-sequences": {
@@ -3001,6 +2719,21 @@
     "Hash Function",
     "Z Algorithm",
     "Boyer–Moore String-Search Algorithm"
+   ]
+  },
+  "shortest-palindrome": {
+   "no": "214",
+   "title": "Shortest Palindrome",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "String",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function",
+    "Manacher",
+    "Z Algorithm",
+    "Knuth–Morris–Pratt Algorithm"
    ]
   },
   "longest-duplicate-substring": {
@@ -3021,30 +2754,6 @@
     "Boyer–Moore String-Search Algorithm"
    ]
   },
-  "repeated-string-match": {
-   "no": "686",
-   "title": "Repeated String Match",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "String",
-    "String Matching",
-    "Z Algorithm",
-    "Knuth–Morris–Pratt Algorithm",
-    "Boyer–Moore String-Search Algorithm"
-   ]
-  },
-  "palindromic-substrings": {
-   "no": "647",
-   "title": "Palindromic Substrings",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Two Pointers",
-    "String",
-    "Dynamic Programming"
-   ]
-  },
   "longest-happy-prefix": {
    "no": "1392",
    "title": "Longest Happy Prefix",
@@ -3059,10 +2768,23 @@
     "Knuth–Morris–Pratt Algorithm"
    ]
   },
-  "lfu-cache": {
-   "no": "460",
-   "title": "LFU Cache",
-   "difficulty": "Hard",
+  "design-hashmap": {
+   "no": "706",
+   "title": "Design HashMap",
+   "difficulty": "Easy",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Hash Function"
+   ]
+  },
+  "lru-cache": {
+   "no": "146",
+   "title": "LRU Cache",
+   "difficulty": "Medium",
    "paid": false,
    "tags": [
     "Hash Table",
@@ -3097,6 +2819,18 @@
     "Randomized"
    ]
   },
+  "lfu-cache": {
+   "no": "460",
+   "title": "LFU Cache",
+   "difficulty": "Hard",
+   "paid": false,
+   "tags": [
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Doubly-Linked List"
+   ]
+  },
   "all-oone-data-structure": {
    "no": "432",
    "title": "All O`one Data Structure",
@@ -3107,55 +2841,6 @@
     "Linked List",
     "Design",
     "Doubly-Linked List"
-   ]
-  },
-  "random-pick-index": {
-   "no": "398",
-   "title": "Random Pick Index",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Hash Table",
-    "Math",
-    "Reservoir Sampling",
-    "Randomized"
-   ]
-  },
-  "linked-list-random-node": {
-   "no": "382",
-   "title": "Linked List Random Node",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Linked List",
-    "Math",
-    "Reservoir Sampling",
-    "Randomized"
-   ]
-  },
-  "shuffle-an-array": {
-   "no": "384",
-   "title": "Shuffle an Array",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Math",
-    "Design",
-    "Randomized"
-   ]
-  },
-  "random-pick-with-weight": {
-   "no": "528",
-   "title": "Random Pick with Weight",
-   "difficulty": "Medium",
-   "paid": false,
-   "tags": [
-    "Array",
-    "Math",
-    "Binary Search",
-    "Prefix Sum",
-    "Randomized"
    ]
   },
   "nim-game": {
@@ -3226,6 +2911,37 @@
     "Prefix Sum",
     "Game Theory",
     "Zero-Sum Game"
+   ]
+  },
+  "rotting-oranges": {
+   "no": "994",
+   "title": "Rotting Oranges",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+   ]
+  },
+  "permutations": {
+   "no": "46",
+   "title": "Permutations",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Backtracking"
+   ]
+  },
+  "product-of-array-except-self": {
+   "no": "238",
+   "title": "Product of Array Except Self",
+   "difficulty": "Medium",
+   "paid": false,
+   "tags": [
+    "Array",
+    "Prefix Sum"
    ]
   }
  }

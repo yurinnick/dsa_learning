@@ -182,3 +182,16 @@ Newcomer test: the first two rows of the example can be predicted from the analo
 - LC 424 note "maxFreq never needs to decrease": reasoned (the non-shrinking-window trick keeps the answer correct), but I did not run an LC 424 implementation or fetch the editorial.
 - LC 239, 209 and 1004 statements and editorials were not fetched; fit rests on the GraphQL tags (`sliding-window`, `monotonic-queue`, `prefix-sum`, `binary-search`) and the standard solutions. Premium statements: none needed.
 - USACO page and cp-algorithms page loaded; Wikipedia was not used (the "sliding window" article is about network protocols and does not apply).
+
+## Resolution
+- F1: fixed. Pitfall now names prefix sums with a monotonic deque (LC 862) and says a prefix-sum map only fits an exact sum (LC 560).
+- F2: fixed. Notice now says the best window is filled solid blue at the end and the BEST tile shows it during the scan; legend label reads "Best window (shown at the end)".
+- F3: fixed. Idea says the left edge moves only as far as needed (one step fixed, zero or more variable).
+- F4: fixed (scope sentence in `extra` for LC 209 and LC 239) and todo (numeric window tab, count windows, deque).
+- F5: fixed. Step message now writes "prev + enter - leave = sum"; the example intro says it is a shorter input than the presets. No variable-window by-hand example: todo.
+- F6: fixed. Tile relabelled NUMBERS TOUCHED; `extra` says sliding wins for k > 2; `limits` states k <= n; `buildFixed` clamps k to 1..n.
+- F7: fixed. Pitfall reworded as keeping one convention.
+- F8: fixed. Added `preamble: ['from collections import Counter']`; how-step 3 notes the shortest-window loop runs while valid.
+- F9: fixed. Rows reordered Easy to Hard, 643 added (verified via GraphQL: Easy, not premium), 424 and 1004 notes strengthened; 239 removed (deque untaught, in todo).
+- F10: fixed. Analogy has a clause for invalid windows and dropping old days.
+- F11: fixed. Complexity chip distinguishes O(1) space for sums from O(alphabet) for counts.

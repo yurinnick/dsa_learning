@@ -18,7 +18,16 @@ export interface RoundSpec<S extends TraceStep = TraceStep> {
 
 export interface Option { k: string; label: string }
 
-export type LegendKind = 'range' | 'hot' | 'dim' | 'answer' | 'node' | 'seen' | 'current' | 'done' | 'line' | 'checked'
+/**
+ * What a legend swatch looks like. Pick the kind that matches what the picture draws:
+ * `range` white square with a dark border, `soft` light-blue square, `dark` dark-blue square, `answer` solid blue square,
+ * `hot` orange square, `warm` light-orange square, `dim` grey-beige square, `grey` solid grey square, `dashed` dashed outline square,
+ * `node` white circle, `seen` light-blue circle, `current` orange circle, `done` black circle, `dashed-node` dashed circle,
+ * `line` blue bar, `checked` orange bar.
+ */
+export type LegendKind =
+  | 'range' | 'hot' | 'dim' | 'answer' | 'node' | 'seen' | 'current' | 'done' | 'line' | 'checked'
+  | 'soft' | 'dark' | 'warm' | 'grey' | 'dashed' | 'dashed-node'
 
 export interface LegendItem { label: string; kind: LegendKind }
 
@@ -28,6 +37,11 @@ export interface LessonModel<S extends TraceStep = TraceStep> {
   steps: S[]
   /** Python source shown beside the trace; `step.line` indexes into it. */
   code: string[]
+  /**
+   * Imports and helper definitions the code needs, shown above the numbered lines so the panel is self-contained.
+   * They are not numbered and not clickable, so `step.line` indices do not change.
+   */
+  preamble?: string[]
   fileName: string
   /** The input shown above the picture. */
   problem: string

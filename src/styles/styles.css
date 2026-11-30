@@ -309,6 +309,10 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .legend i.ans { background: var(--blue); border-color: var(--blue); }
 .legend i.round { width: 16px; height: 16px; border-radius: 50%; }
 .legend i.soft { background: var(--blue-soft); border-color: var(--blue); }
+.legend i.dark { background: var(--blue-dark); border-color: var(--blue-dark); }
+.legend i.warm { background: var(--orange-soft); border-color: var(--orange); }
+.legend i.grey { background: var(--muted); border-color: var(--muted); }
+.legend i.dashed { background: transparent; border-style: dashed; }
 .legend i.done { background: var(--ink); }
 .legend i.line { width: 22px; height: 5px; border-radius: 3px; border: 0; background: var(--blue); }
 .legend i.line-hot { width: 22px; height: 3px; border-radius: 2px; border: 0; background: var(--orange); }
@@ -549,3 +553,6 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .notfound-links .name { font-weight: 600; font-size: 16px; }
 .notfound-links .line { font-size: 14px; color: var(--ink-2); }
 .notfound-result { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--orange-dark); }
+
+/* Imports and helpers shown above the numbered code so the panel runs as shown; not clickable, not numbered. */
+.code-pre { padding: 2px 20px 8px 52px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: #7D8597; white-space: pre; border-bottom: 1px dashed var(--ink-2); margin-bottom: 4px; }

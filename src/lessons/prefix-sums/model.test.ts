@@ -65,8 +65,8 @@ describe('prefix sums models', () => {
 
   it('hints show the values each line just evaluated', () => {
     const r = rangeModel([3, 1, 4, 1, 5], 1, 3)
-    expect(r.steps[0].hints?.[1]).toBe('prefix: [0]')
-    expect(r.steps[2].hints?.[3]).toBe('prefix[2]: 4')
+    expect(r.steps[0].hints?.[0]).toBe('prefix: [0]')
+    expect(r.steps[2].hints?.[2]).toBe('prefix[2]: 4')
     expect(last(r).hints?.[4]).toBe('return: 6')
     const s = subarrayModel([1, -1, 0], 0)
     expect(s.steps[1].hints).toEqual({ 2: 'x: 1', 3: 'pre: 1' })

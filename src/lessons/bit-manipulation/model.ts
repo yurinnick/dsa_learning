@@ -83,8 +83,10 @@ export function singleModel(preset: number): BitModel {
         { name: 'x', value: x, op: '^', states: states(both, 'set') },
         { name: 'res ^ x', value: next, result: true, states: states(lit, 'toggled') },
       ],
-      msg: both.length
-        ? `XOR flips the bits of res where x has a 1. Bits that were 1 in both turn back to 0: that is a pair cancelling.`
+      msg: res === x && x !== 0
+        ? `res and x are equal, so every 1 bit meets another 1 and turns back to 0: a pair cancelling.`
+        : both.length
+        ? `XOR flips the bits of res where x has a 1. Bits that were 1 in both turn back to 0, because each bit position cancels in pairs of 1s.`
         : `XOR flips the bits of res where x has a 1. No bit was already set in both, so nothing cancels this time.`,
     }))
     res = next
@@ -108,9 +110,9 @@ export function singleModel(preset: number): BitModel {
       ]
     },
     legend: [
-      { label: 'Bit of x (will flip)', kind: 'line' },
+      { label: 'Bit of x (will flip)', kind: 'dashed' },
       { label: 'Flipped', kind: 'hot' },
-      { label: 'Both 1 (cancels)', kind: 'range' },
+      { label: 'Both 1 (cancels)', kind: 'soft' },
       { label: 'Answer', kind: 'answer' },
     ],
     verify: {
@@ -131,9 +133,14 @@ const POP = [
 ]
 export const popPresets = POP.map((p) => p.l)
 
+const POP_PREAMBLE = [
+  '# Python ints never overflow, and a negative one has endless leading 1 bits,',
+  '# so x &= x - 1 would never reach 0. Masking to 32 bits makes it stop.',
+]
+
 const POP_CODE = [
   'def popcount(x):',
-  '    c = 0',
+  '    c, x = 0, x & 0xFFFFFFFF',
   '    while x:',
   '        x &= x - 1',
   '        c += 1',
@@ -146,7 +153,7 @@ export function popModel(preset: number, custom: number): BitModel {
   let x = start
   let c = 0
   const note = hintTracker([1])
-  steps.push(mk({ line: 1, hints: note({ 1: 'c: 0' }), words: [{ name: 'x', value: x }], msg: `Count the 1 bits of ${x}. c = 0 so far; the loop will run once per 1 bit, not once per bit position.` }))
+  steps.push(mk({ line: 1, hints: note({ 1: 'c: 0' }), words: [{ name: 'x', value: x }], msg: `Count the 1 bits of ${x}. c = 0 so far (x is also masked to 32 bits, which changes nothing for 0 to 255); the loop will run once per 1 bit, not once per bit position.` }))
   while (x) {
     const low = lowestBit(x)
     steps.push(mk({ line: 2, total: c, hints: note({ 2: `x: ${x} -> True` }, true), words: [{ name: 'x', value: x }], msg: `x = ${x} is not 0, so at least one 1 bit is left. Enter the loop.` }))
@@ -176,7 +183,7 @@ export function popModel(preset: number, custom: number): BitModel {
   steps.forEach((st, i) => { if (i > 0 && i < steps.length - 1) phases.set(st, st.line - 2) })
   return {
     rounds: roundsFor(['CHECK', 'CLEAR', 'COUNT'], ['', 'Clear the lowest 1 bit.', 'Add one to the count.'], phases),
-    steps, code: POP_CODE, fileName: 'popcount.py', nums: null, label: 'Clearing the lowest set bit',
+    steps, code: POP_CODE, preamble: POP_PREAMBLE, fileName: 'popcount.py', nums: null, label: 'Clearing the lowest set bit',
     problem: `x = ${start}  ->  number of 1 bits`,
     status: (s) => ({ label: `c = ${s.total}`, invariant: 'c counts the 1 bits already cleared from x.' }),
     stats: (k) => {
@@ -189,7 +196,7 @@ export function popModel(preset: number, custom: number): BitModel {
       ]
     },
     legend: [
-      { label: 'Lowest 1 bit', kind: 'range' },
+      { label: 'Lowest 1 bit', kind: 'soft' },
       { label: 'Borrow flips', kind: 'hot' },
       { label: 'Cleared', kind: 'dim' },
     ],
@@ -242,7 +249,7 @@ export function subsetModel(preset: number, custom: number): BitModel {
   for (let mask = 0; mask < total; mask++) {
     const picked = items.filter((_, i) => (mask >> i) & 1)
     const words = [{ name: 'mask', value: mask, states: shape(mask) }]
-    steps.push(mk({ line: 3, total: found.length, hints: note({ 3: `mask: ${mask}` }, true), words, subset: { items, mask: 0 }, out: [...out], msg: `mask = ${mask}. Bit i decides whether a[i] is in: 1 means in, 0 means out. Dashed cells are the n real positions.` }))
+    steps.push(mk({ line: 3, total: found.length, hints: note({ 3: `mask: ${mask}` }, true), words, subset: { items, mask: 0 }, out: [...out], msg: `mask = ${mask}. Bit i decides whether a[i] is in: 1 means in, 0 means out. Dashed cells are the n real positions. The Subset chips update on the next step.` }))
     steps.push(mk({ line: 4, total: found.length, hints: note({ 4: `cur: [${picked.map((p) => `'${p}'`).join(', ')}]` }), words, subset: { items, mask }, out: [...out], msg: `Keep a[i] where bit i is 1: ${picked.length ? fmt(picked) : 'nothing, so the empty subset'}.` }))
     found.push(picked)
     out.push(fmt(picked))
@@ -267,8 +274,8 @@ export function subsetModel(preset: number, custom: number): BitModel {
       ]
     },
     legend: [
-      { label: 'Bit is 1 (item in)', kind: 'range' },
-      { label: 'Bit is 0 (item out)', kind: 'line' },
+      { label: 'Bit is 1 (item in)', kind: 'soft' },
+      { label: 'Bit is 0 (item out)', kind: 'dashed' },
     ],
     verify: {
       ok,

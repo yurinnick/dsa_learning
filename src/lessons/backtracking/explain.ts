@@ -15,16 +15,16 @@ export const explainer: LessonExplainer = {
   how: {
     title: 'How it works',
     steps: [
-      'Start with an empty `path`. Each call looks at the choices still open at this point and loops over them.',
+      'Start with an empty `path`. Each call first checks whether `path` is already a complete answer and, if so, saves a copy `path[:]` (in Subsets II every call records its path). Then it loops over the choices still open at this point.',
       'For one choice, check whether it can still lead somewhere. If not, skip it, or stop the loop when every later choice fails too.',
       'Otherwise add the choice to `path` and call the same function again for the next decision (this is called **recursion**). That call explores everything below this choice.',
       'When the call returns, remove the choice from `path` again (`path.pop()`). The state is now exactly what it was before.',
-      'Whenever `path` is a complete answer, save a copy of it. When the loop ends, the call returns to the one above it.',
+      'When the loop ends, the call returns to the one above it, which continues with its next choice.',
     ],
   },
   when: {
     title: 'Reach for it when',
-    body: 'The problem says "return all", "list every" or "how many ways", the input is small (often 10 to 20 items), and an answer is built from a sequence of choices such as take or skip, which number next, or which column for this row. Subsets, combinations, permutations and N-Queens are the classic cases.',
+    body: 'The problem says "return all", "list every" or "how many ways", the input is small (often 10 to 20 items), and an answer is built from a sequence of choices such as take or skip, which number next, or which column for this row. Subsets, combinations and N-Queens are the classic cases, and this lesson traces all three. Permutations need a different template (a used marker) that is not covered here.',
   },
   limits: {
     title: 'Watch out for',
@@ -33,7 +33,7 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'What it costs, in plain terms',
     body: [
-      'With no pruning, a list of 20 items has over a million subsets (2 multiplied by itself 20 times), and the work grows at that rate. Pruning does not change that worst case, but it cuts whole branches. N-Queens on a 4 by 4 board has 256 ways to put one queen in each row, yet the search rules out most of them after only one or two queens are placed.',
+      'With no pruning, a list of 20 items has over a million subsets (2 multiplied by itself 20 times), and the work grows at that rate. Copying each recorded subset costs up to n more, so the total is O(n · 2ⁿ). Pruning does not change that worst case, but it cuts whole branches. N-Queens on a 4 by 4 board has 256 ways to put one queen in each row, yet the search rules out most of them after only one or two queens are placed.',
     ],
   },
   example: {
@@ -51,6 +51,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through the three problems',
-    notice: 'In the tree views, the legend names each node: Current call, On the path, Finished, Pruned (too big) or Skipped duplicate, and in Combination Sum Sums to target. Watch the PATH chip shrink when a choice is undone. The tiles count solutions, pruned branches and calls. On the board, a Queen placed stays while the next row is tried, and is lifted again when that row has no safe square.',
+    notice: 'In the tree views, the legend names nodes: Current call, On the path, Finished, Pruned (too big) or Skipped duplicate, and in Combination Sum Sums to target. Watch the PATH chip shrink when a choice is undone. The tiles count solutions, calls and breaks (a break cuts all larger siblings). On the board, a Queen placed stays while the rows below are tried, and is lifted again when those rows have all been tried (or after a solution is recorded).',
   },
 }

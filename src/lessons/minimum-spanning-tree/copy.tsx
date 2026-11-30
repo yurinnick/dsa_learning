@@ -1,5 +1,5 @@
 export const why = (
-  <p>Both rely on the cut property: split the nodes into any two groups, and the cheapest edge crossing the split belongs to some minimum spanning tree. Kruskal applies it with the cut "this set versus everything else" each time it accepts an edge. Prim applies it with the cut "the tree versus everything else" each time it pops a valid edge.</p>
+  <p>Both rely on the cut property: split the nodes into two groups so that no edge you already chose crosses the split, and a cheapest edge crossing it belongs to some minimum spanning tree. Kruskal's cut is "this set versus everything else"; Prim's is "the tree versus everything else". Skipping an edge that closes a loop is safe by the cycle property: the heaviest edge of a loop is never needed.</p>
 )
 
 export const pitfalls = [

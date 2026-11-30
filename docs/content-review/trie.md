@@ -165,3 +165,17 @@ No premium rows. No duplicates inside the topic. 421 is the only problem shared 
 
 ## Unverified claims
 - None among the lesson's own claims. Not independently re-fetched: Princeton algs4 `52trie` loaded (HTTP 200) but states complexities only for R-way tries and TSTs in the book, not on the page, so Wikipedia is the cost source; Wikipedia infobox space bound read as O(n) average and O(wn) worst case, interpreted as a bound on the number of stored characters (not independently confirmed to the symbol definitions).
+
+## Resolution
+- F1: fixed. The first insert of "" now says no node is added because the root already exists and the flag goes on the root.
+- F2: fixed (rule). Pitfall 4 now clears the word's own flag first, then prunes upward, with the car/card example. Delete tab is todo.
+- F3: fixed. Chip and `extra` define O(total letters) as the sum of word lengths; array children noted in `limits`; stats renamed NODES (WITH ROOT) and LETTERS IF SEPARATE (NO ROOT).
+- F4: fixed. `extra` compares with a hash set and states the O(1) child lookup assumption.
+- F5: fixed. Pitfall 2 defines DFS and notes the 2-dot limit; `limits` says "may have to try every child".
+- F6: fixed. Pitfall 3 states the empty-word and startsWith("") convention and that LC 208 has no empty word.
+- F7: fixed (self-contained panel via preamble; `extra` says the code is module functions, not LC 208's class). Wildcard how-steps are todo.
+- F8: fixed. Rows ordered 208, 14, 211, 1268, 421.
+- F9: fixed. LC 14 note says the trie route is optional.
+- F10: fixed. 212 removed (todo), 1268 note says 3 lexicographically smallest.
+- F11: fixed. `when` mentions bit keys (LC 421). Also completed `template` with search and startsWith.
+- F12: not an issue (info).

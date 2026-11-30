@@ -1,5 +1,5 @@
 export const why = (
-  <p>Each structure alone is fast at one thing and slow at another: a hash map finds a key but has no order, and a list or array has order but needs a search. Pairing them gives every operation a direct handle into the other structure. The invariant is that both always describe the same set of items, so each operation updates the two in lockstep and stays O(1).</p>
+  <p>Each structure alone is fast at one thing and slow at another: a hash map finds a key but has no order, and a list or array has order but needs a search. Pairing them gives every operation a direct handle into the other structure. The LRU list is doubly linked because the node you hold must reach its previous neighbour; a singly linked list would need a walk from <code>head</code>. Both structures always describe the same items, so each operation updates both in lockstep.</p>
 )
 
 export const pitfalls = [

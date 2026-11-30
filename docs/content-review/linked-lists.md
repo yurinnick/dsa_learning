@@ -154,3 +154,16 @@ Idea, when, limits, extra, why, pitfalls do not contradict each other. `when` ("
 ## Unverified claims
 - "O(n) time, O(1) space" and the linear claims for merge/remove rest on the code I ran; the Bullinaria PDF (3.1, 3.2, 3.5, Ch 5) and the Wikipedia articles do not state reversal, merge or remove-nth costs.
 - LeetCode editorial approaches for 143, 138, 25, 23, 2 were not fetched; fit judged from `topicTags` and standard solutions.
+
+## Resolution
+
+- F1 fixed: first reverse preset label is now "1 → 2 → 3 → 4" (matches `vals`, problem line and by-hand table); the other preset labels were checked against their values and problem lines.
+- F2 todo: array-vs-list trade-offs and doubly linked lists go to the TODO file; `when` no longer promises "designs needing O(1) removal"; LC 146 removed from the table (covered by the LRU lesson in `design`) and listed in the TODO file. `limits` now defines the dummy and states the n precondition.
+- F3 todo: how-steps, analogy and by-hand rows for Merge and Remove-nth are in the TODO file.
+- F4 fixed: merge remainder message says "no smaller than anything merged", true on the tie preset.
+- F5 fixed: all three panels now start with a `def` line (`reverse_list`, `merge_two_lists`, `remove_nth_from_end`) and have a `ListNode` preamble; `step.line`, hints, rounds and tests shifted. Each panel matched brute force on 3000 random cases and lints clean. The curriculum `template` is now a complete function.
+- F6 fixed: `extra` states O(m + n) merge, O(n) remove, O(1) extra space for all three and O(n) stack for a recursive version; the complexity chip is per variant.
+- F7 fixed: `watch.notice` says prev/cur sit above and only `next` below, and mentions the dashed dummy; legends use `warm` for cur/fast/tail, `dashed` for the dummy and the removed node, `range` for plain nodes; the merge entry is renamed "Tail (end of merged list)" since compared nodes carry no colour.
+- F8 fixed: the first remove message no longer calls the dummy a real node; the 1 <= n <= length precondition is in `limits`.
+- F9 fixed: a pitfall covers the `prev = cur` / `cur = nxt` order and returning `cur`.
+- F10 fixed: rows ordered Easy first (206, 21, 234, 203, then 19, 143, 2, then 25, 23); Easy 203 added (verified via GraphQL); notes of 2 and others rewritten; 138 and 146 removed and listed in the TODO file. `when` and `core` rewritten to the taught content.

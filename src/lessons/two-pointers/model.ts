@@ -47,7 +47,7 @@ class Trace {
 const choose2 = (n: number) => (n * (n - 1)) / 2
 const choose3 = (n: number) => (n * (n - 1) * (n - 2)) / 6
 const count = (steps: TPStep[], upTo: number, ...kinds: TPKind[]) => steps.slice(0, upTo + 1).filter((s) => kinds.includes(s.kind)).length
-const left = (s: TPStep) => String(Math.max(0, s.r - s.l + 1))
+const left = (s: TPStep) => String(choose2(Math.max(0, s.r - s.l + 1)))
 const verdict = (ok: boolean, what: string) => (ok ? `Matches brute force: ${what}` : 'Does not match brute force')
 
 /** Short list text for hints: the first six items, then an ellipsis. */
@@ -134,7 +134,7 @@ export function traceSum(a: number[], t: number): TPModel {
     stats: (i) => [
       { label: 'SUMS CHECKED', value: String(count(steps, i, 'sum')) },
       { label: 'ALL PAIRS WOULD BE', value: String(choose2(a.length)) },
-      { label: 'CANDIDATES LEFT', value: left(steps[i]) },
+      { label: 'PAIRS LEFT', value: left(steps[i]) },
     ],
     legend: [
       { label: 'In play', kind: 'range' },
@@ -323,7 +323,7 @@ export function traceTriples(raw: number[]): TPModel {
         l++
         tr.add({ kind: 'shrinkL', line: 15, l, hints: note({ 15: `l: ${l}` }), msg: `Move l to ${l}: with i and r unchanged, a[${l - 1}] cannot make another zero.` })
         r--
-        tr.add({ kind: 'shrinkR', line: 16, r, hints: note({ 16: `r: ${r}` }), msg: `Move r to ${r} as well. Moving only one pointer would just make the sum nonzero.` })
+        tr.add({ kind: 'shrinkR', line: 16, r, hints: note({ 16: `r: ${r}` }), msg: `Move r to ${r} as well: the old r already formed this triple. A repeated value, if any, is handled by the skips below.` })
         while (l < r && a[l] === a[l - 1]) {
           l++
           tr.add({ kind: 'skipL', line: 18, l, hints: note({ 17: 'a[l] == a[l-1]: True', 18: `l: ${l}` }), msg: `a[${l - 1}] repeats the value just used on the left, so it would record the same triple again. Skip it: l = ${l}.` })

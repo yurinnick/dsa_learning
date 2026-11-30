@@ -110,3 +110,12 @@ First two rows predictable from idea, analogy, how: yes.
 
 ## Unverified claims
 LC 235/450/108 statements were not re-fetched (judged from snapshot tags and known standard solutions). Premium: none. Average-case 1.39 lg N from algs4 is cited, the lesson does not state it.
+
+## Resolution
+- F1: fixed. Pitfall now says both bounds must be strict; `lo <= n.val <= hi` is what would accept `[2, 2, 2]`.
+- F2: todo (delete tab in `fixes/binary-search-trees.todo.md`). LC 450 removed from rows; `when` and the chip no longer promise delete.
+- F3: fixed. Extra card has a second paragraph on random insertion order and self-balancing trees (AVL, not covered); chain pitfall mentions AVL.
+- F4: fixed. Rows reordered 108, 701, 98, 230, 235 (701 is Medium on LeetCode, verified by GraphQL, so only 108 is Easy); no row added.
+- F5: fixed. Insert panel now has a `Node` class preamble; checked against the presets (inorder 1,3,5,6,8,10,14 for insert 5, duplicate unchanged, empty tree).
+- F6: fixed by text. The equality test is shown as `equal: False` beside its line on every non-duplicate step; how-step 2 and the decision-step message now say so.
+- Hygiene: `template` completed, `core` reworded to subtree level, `complexity` says per insert.

@@ -163,3 +163,13 @@ Running the five how-steps on the by-hand list reproduces the six rows exactly (
 - LC problem statements for 876 ("return the second middle node") were not fetched, only GraphQL `topicTags`; the claim rests on my memory of the statement and on `chk.py` agreeing with the lesson's own stated rule.
 - No second, independent source was found for the claim that other speeds (k = 3, 4) also detect a cycle when started together; supported only by my exhaustive check of n = 2..9 in `chk.py` and the Wikipedia derivation (`x_i = x_2i` iff `i = kλ`, generalising to `(k-1)i = mλ`, which is my own extension, not quoted).
 - Visual colours ("blue", "orange", "green") not rendered in a browser.
+
+## Resolution
+- F1: fixed by retitling to "Fast & Slow Pointers, Cycle Detection" (curriculum json: title, core, visualization); cyclic sort tab moved to `fixes/fast-slow-pointers.todo.md`.
+- F2: fixed by removing LC 442 and LC 41 from `problems` (listed in the TODO file with the cyclic-sort tab). No added Easy row: 141, 876, 202 already Easy.
+- F3: fixed; rows ordered 141, 876, 202 (Easy), 142, 287 (Med); notes for 141, 876, 202, 142, 287 sharpened.
+- F4: fixed; `limits` and pitfall 1 now give both crash cases.
+- F5: fixed; `limits` adds the n+1 values in 1..n precondition; reset message and phase-2 invariant now say a = kL - b.
+- F6: fixed; one `extra` paragraph on speed 2 and cycle length.
+- F7: fixed; analogy gets a phase 2 and array clause.
+- F8: fixed; "1 step" singular and a distinct empty-list message.

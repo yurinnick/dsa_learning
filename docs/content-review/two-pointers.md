@@ -178,3 +178,17 @@ Step-to-code mapping (sum tab): step 1 -> lines 1-2 (`l, r = 0, len(a)-1`; sorti
 - "Trying every pair is slow: ..." and cost claims were verified by arithmetic only, not from a text source for the pointer-move bound; USACO page states the linear pass after sorting.
 - LeetCode statements and editorials not fetched; fit judgements rest on `topicTags` (GraphQL, fetched) and the standard solutions I ran for 167, 15 and 11 only. 42, 283, 75, 125 fit judged from tags and known standard solutions; no run.
 - Wikipedia "Two-pointer technique" does not exist at that URL (404); no second encyclopedic source for the technique was found, so the discard argument rests on my own brute-force runs plus the USACO page.
+
+## Resolution
+- F1 fixed: `limits` retitled "When it works", per tab (sums need sorted input, Most Water does not); `idea.intro` says "for the sum problems".
+- F2 fixed/todo: one sentence says the lesson covers opposite-end pointers; `when`/`core` reworded; rows 283 and 75 removed; same-direction tab in TODO.
+- F3 fixed: sort O(n log n), 3Sum O(n^2), O(1) space in `extra`; chip rewritten.
+- F4 fixed: `watch.notice` qualifies "never come back" for 3Sum.
+- F5 fixed: shrinkR message no longer claims the sum would change.
+- F6 fixed: stat is now "PAIRS LEFT" (C(r-l+1, 2)), 0 when no pair remains.
+- F7 fixed: complete `template`.
+- F8 fixed/todo: water discard reason in how-step 5 and `extra`; `why` says "beat the best area so far" and "at most n moves"; full how-steps for other tabs in TODO.
+- F9 fixed: analogy third paragraph covers Most Water; other tabs' analogies in TODO.
+- F10 fixed: rows ordered Easy to Hard; notes for 167 and 42 strengthened; Easy row 344 Reverse String added (verified via GraphQL).
+- F11 fixed: depended rows removed (see F2).
+- F12 not an issue (informational, correct).

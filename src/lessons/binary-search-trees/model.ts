@@ -91,6 +91,12 @@ const size = (root: BNode | null) => allValues(root).length
 
 // --- insert (LC 701) ---
 
+const INSERT_PREAMBLE = [
+  'class Node:',
+  '    def __init__(self, val, left=None, right=None):',
+  '        self.val, self.left, self.right = val, left, right',
+]
+
 const INSERT_CODE = [
   'def insert(root, val):',
   '    if root is None: return Node(val)',
@@ -147,7 +153,7 @@ export function insertTrace(before: BNode | null, val: number): BstModel {
       steps.push(step({
         line: 5, decision: true, answer: goLeft ? 'left' : 'right', prompt: `Where does ${val} go from ${cur.val}?`, root: before, states, edges, tiles: tiles(depth),
         hints: note({ 4: 'equal: False', 5: `nxt: ${nxt ? nxt.val : 'None'}` }, true),
-        msg: `${val} is ${goLeft ? 'less' : 'greater'} than ${cur.val}, so it can only belong in the ${goLeft ? 'left' : 'right'} subtree; everything on the other side is ${goLeft ? 'bigger' : 'smaller'} than ${cur.val} and is ruled out.`,
+        msg: `${val} is not equal to ${cur.val}, and it is ${goLeft ? 'less' : 'greater'} than ${cur.val}, so it can only belong in the ${goLeft ? 'left' : 'right'} subtree; everything on the other side is ${goLeft ? 'bigger' : 'smaller'} than ${cur.val} and is ruled out.`,
       }))
       if (!nxt) {
         steps.push(step({ line: 6, msg: `The ${goLeft ? 'left' : 'right'} slot under ${cur.val} is empty. A search for ${val} would end here, so this is where it belongs.`, root: before, states, edges, tiles: tiles(depth), hints: note({ 6: 'empty slot: True' }) }))
@@ -174,7 +180,7 @@ export function insertTrace(before: BNode | null, val: number): BstModel {
   const got = sortedAsc(allValues(after))
   const ok = same(got, expected) && isBstBrute(after) && (allValues(before).includes(val) === (result === 'duplicate'))
   return {
-    kind: 'insert', size: n0, result, steps, rounds: INSERT_ROUNDS, code: INSERT_CODE, fileName: 'insert.py',
+    kind: 'insert', size: n0, result, steps, rounds: INSERT_ROUNDS, preamble: INSERT_PREAMBLE, code: INSERT_CODE, fileName: 'insert.py',
     problem: `Insert ${val} into ${n0 === 0 ? 'an empty tree' : `a BST with ${n0} node${n0 === 1 ? '' : 's'}`}`,
     status: () => ({ invariant: `${val} can only be in the subtree you are standing in` }),
     stats: (i) => steps[i].tiles,
