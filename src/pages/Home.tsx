@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
 import { curriculum, parts, type Part } from '../data/curriculum'
@@ -30,40 +31,52 @@ function PartBlock({ part, index }: { part: Part; index: number }) {
 }
 
 function HeroDemo() {
+/** One recorded run of binary search for 23: the range, the middle and what the learner reads at each step. */
+const HERO_STEPS = [
+  { lo: 0, hi: 9, mid: -1, head: 'lo = 0, hi = 9', tail: 'Searching for 23. The range is the whole array.' },
+  { lo: 0, hi: 9, mid: 4, head: 'mid = 4', tail: "holds 16, which is smaller than 23. The target can't be on the left, so lo moves to 5." },
+  { lo: 5, hi: 9, mid: 7, head: 'mid = 7', tail: "holds 56, which is larger than 23. The target can't be on the right, so hi moves to 6." },
+  { lo: 5, hi: 6, mid: 5, head: 'mid = 5', tail: 'holds 23. Found at index 5.' },
+]
+
   return (
+  const [si, setSi] = useState(0)
+  const last = HERO_STEPS.length - 1
+  const cur = HERO_STEPS[si]
+  const found = si === last
+  const checks = si === 0 ? 'No checks yet, a linear scan needs up to 10' : `${si} ${si === 1 ? 'check' : 'checks'} so far, a linear scan needs 6`
     <div className="panel">
-      <div className="panel-bar"><span>binary_search, target = 23</span><span>step 2</span></div>
+      <div className="panel-bar"><span>binary_search, target = 23</span><span>step {si + 1} of {HERO_STEPS.length}</span></div>
       <div className="panel-body">
         <div className="cols hero-cells">
           {HERO.map((v, i) => {
-            const inR = i >= 5
-            const mid = i === 7
-            const cls = mid ? 'cell--hot' : inR ? '' : 'cell--dim'
-            const label = i === 5 ? 'lo' : i === 7 ? 'mid' : i === 9 ? 'hi' : ''
+            const inR = i >= cur.lo && i <= cur.hi
+            const mid = i === cur.mid
+            const cls = mid ? (found ? 'cell--ans' : 'cell--hot') : inR ? '' : 'cell--dim'
+            const label = [i === cur.lo && 'lo', mid && 'mid', i === cur.hi && 'hi'].filter(Boolean).join('\u00B7')
             return (
               <div className="col" key={i}>
                 <div className={`cell ${cls}`}>{v}</div>
                 <div className="idx">{i}</div>
-                <div className={`ptr${mid ? ' ptr--hot' : ''}`}>{label}</div>
+                <div className={`ptr${mid && !found ? ' ptr--hot' : ''}`}>{label}</div>
               </div>
             )
           })}
         </div>
-        <div className="note">
-          <span className="hot">mid = 7</span> holds 56, which is larger than 23. The target can't be on the right, so <span className="cool">hi</span> moves to 6.
+        <div className="note" aria-live="polite">
+          <span className={found ? 'cool' : 'hot'}>{cur.head}</span> {cur.tail}
         </div>
-        <div className="row" aria-hidden="true">
+        <div className="row">
           <div className="row row--tight">
-            <span className="btn">Back</span>
-            <span className="btn btn--blue">Play</span>
-            <span className="btn btn--dark">Next</span>
+            <button type="button" className="btn" onClick={() => setSi(si - 1)} disabled={si === 0}>Back</button>
+            <button type="button" className="btn btn--dark" onClick={() => setSi(si + 1)} disabled={found}>{si === 0 ? 'Start' : found ? 'Done' : 'Next step'}</button>
           </div>
-          <div className="progress" aria-hidden="true"><div style={{ width: '66%' }} /></div>
+          <div className="progress" aria-hidden="true"><div style={{ width: `${Math.round(((si + 1) / HERO_STEPS.length) * 100)}%` }} /></div>
         </div>
         <div className="verified">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1D4ED8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
           <span>Matches brute force</span>
-          <span className="mono">2 checks so far, a linear scan needs 6</span>
+          <span className="mono">{checks}</span>
         </div>
       </div>
     </div>
