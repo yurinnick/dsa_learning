@@ -123,6 +123,13 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 - **Named, not demonstrated (C2):** a concept named in the chip, `when` or `core` that has no tab or how-step goes in the scope table as "named, not demonstrated" (Minor unless it is in the title).
 - **Version-dependent claims** ("Python only has min-heaps") must be checked against the live docs and `dir(module)` of the local Python.
 - Scratch files: write the scratch test with the Write tool and delete it in its own call by absolute path; use a unique heredoc delimiter per heredoc; name fetched pages by site, not by hash.
+- **Named in the title but never taught (C2):** `grep -i` the title's technique names (Floyd, SCC, knapsack, deque, ...) across the lesson's explainer, copy and tab files. A name that appears only in a label, a chip, a self-check note or a LeetCode row is **absent**: record an explicit "absent" row in the scope table and file it as a C2 Major. For a family title ("Knapsack Family"), check that the canonical member (value/weight 0/1 knapsack) is taught or scoped out.
+- **Round or stage counters:** if a technique claims "after round k, paths of at most k edges" or K stops, check whether the panel updates in place or from a copy of the previous round; the in-place version breaks the stage-bounded claim (LC 787).
+- **Does the failure the lesson describes really happen in the shown code?** For "X breaks on Y" claims, run the shown panel on the counterexample and also the textbook version; a lazy-deletion Dijkstra panel does not give wrong answers on negative edges, only exponential re-expansion.
+- **Complexity chips vs every tab:** compare the displayed chip with the real stats counters of each tab (a "typically O(n)" chip on an O(n^2) LIS tab). Count the panel's operations on an adversarial input.
+- **Init-step counters:** check each preset's first step stats (init steps), not only the first message.
+- If LeetCode's GraphQL POST is denied by the sandbox, mark constraints and statements **Unverified** and do not retry.
+- Scratch harness: some model brute forces are exponential (`bruteForceMst` is 2^E): cap random graphs at about 13 edges. Do not run `pkill -f` inside a Bash call (it kills the calling shell); kill by PID.
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
