@@ -13,7 +13,7 @@
 .hash-table-k, .hash-table-v, .hash-table-st { display: flex; align-items: center; padding: 0 8px; overflow-wrap: anywhere; }
 .hash-table-k { font-weight: 700; }
 .hash-table-v { border-left: var(--bd); background: var(--dim); }
-.hash-table-st { border-left: var(--bd); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.hash-table-st { border-left: var(--bd); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .hash-table-entry--hot { background: var(--orange-soft); border-color: var(--orange); color: var(--orange-dark); }
 .hash-table-entry--new { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-dark); }
 .hash-table-entry--hit { background: var(--ink); color: var(--surface); }

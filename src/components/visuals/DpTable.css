@@ -15,9 +15,9 @@
 .dp-table__cell--from { border-color: var(--blue); background: var(--blue-soft); }
 .dp-table__cell--current { border-color: var(--orange); background: var(--orange); color: #fff; }
 .dp-table__cell--base { border-width: 3px; padding: 0 2px; }
-.dp-table__cell--marked { padding-bottom: 8px; }
+.dp-table__cell--marked { padding-bottom: 14px; }
 .dp-table__cell--dim { border-color: var(--line); background: var(--dim); color: var(--muted); }
-.dp-table__badge { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
+.dp-table__badge { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
 
 .dp-table__choice { min-width: var(--dp-table-cell-w); height: 40px; padding: 0 4px; border: 1.5px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink-2); text-align: center; font-family: var(--font-mono); font-size: 14px; }
 .dp-table__choice:empty { border-color: transparent; background: transparent; }
@@ -30,6 +30,8 @@
 @media (max-width: 600px) {
   .dp-table { --dp-table-cell-w: 40px; --dp-table-cell-h: 44px; }
   .dp-table__cell { font-size: 14px; }
+  .dp-table__badge { display: none; }
+  .dp-table__cell--marked { padding-bottom: 0; }
   .dp-table__table { border-spacing: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 /* ArrayStrip kit. Colors come from the variables in src/styles/styles.css. */
 .array-strip { display: flex; flex-direction: column; gap: 16px; max-width: 100%; overflow-x: auto; padding-top: 4px; --array-strip-cell-h: 64px; --array-strip-bars-h: 140px; --array-strip-lane-h: 26px; }
 .array-strip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.array-strip__caption { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.array-strip__caption { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 .array-strip__grid { display: grid; grid-template-columns: repeat(var(--array-strip-n), minmax(36px, 1fr)); align-items: start; }
 .array-strip__grid > * { min-width: 0; margin: 0 3px; }
 
