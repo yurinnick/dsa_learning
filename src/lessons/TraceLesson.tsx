@@ -17,7 +17,7 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
   node: 'round', seen: 'round soft', current: 'round hot', done: 'round done', line: 'line', checked: 'line-hot',
 }
 
-interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean }
+interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean }
 
 const MARK = { done: '\u2713', active: '\u25CF', todo: '\u25CB' } as const
 
@@ -41,14 +41,15 @@ function roundRows(model: LessonModel, index: number) {
 }
 
 /** Everything above the controls for one step: the picture, the explanation and the extra row. */
-function Stage({ def, model, step, index, label, turn }: StageProps) {
+function Stage({ def, model, step, index, label, turn, live }: StageProps) {
   const rows = roundRows(model, index)
   const props = { model, step, index }
   return (
     <>
       <def.Visual {...props} />
       {rows ? (
-        <div className="rounds" aria-live="polite">
+        <div className="rounds">
+          {live && <div className="sr-only" aria-live="polite" aria-atomic="true">{step.msg}</div>}
           {rows.map((r, i) => (
             <div key={i} className={`round round--${r.state}`} aria-current={r.state === 'active' ? 'step' : undefined}>
               <span className="round-mark" aria-hidden="true">{MARK[r.state]}</span>
@@ -58,7 +59,7 @@ function Stage({ def, model, step, index, label, turn }: StageProps) {
           ))}
         </div>
       ) : (
-        <div className={`message${turn ? ' message--turn' : ''}`} aria-live="polite">
+        <div className={`message${turn ? ' message--turn' : ''}`} aria-live={live ? 'polite' : undefined}>
           <div className="message-label">{label}</div>
           {step.msg}
         </div>
@@ -175,7 +176,7 @@ function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
           <div className="trace-body">
             <div className="stage" style={{ minHeight }}>
               <StageSizer def={def} model={model} onHeight={setMinHeight} />
-              <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} />
+              <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} live />
             </div>
             <div className="legend legend--inline" role="group" aria-label="Colour legend">
               {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
