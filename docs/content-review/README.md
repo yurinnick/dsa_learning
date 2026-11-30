@@ -77,7 +77,7 @@ Every finding has one severity, one **primary check** (a contradiction between d
 
 **Running the lesson's real model (one-line recipe):** write a throwaway `src/__scratch.test.ts` that imports `getLesson` or `allLessons` from `./lessons/registry`, calls `variant.build(presetIndex, custom)` (it returns `steps`, `code`, `legend`, `problem`, `stats`, `verify`) and prints what you need, run `npx vitest run src/__scratch.test.ts`, then delete the file. `src/lessons/dumpCodePanels.test.ts` is a worked example.
 
-**PDF page numbers:** `pdftotext -layout` puts a form feed (`\f`) at each page break. The printed page number equals the number of form feeds before the line, plus one; confirm with the number printed at the bottom of that page. To rebuild the text: `curl -sSL -o dsa.pdf https://johnbullinaria.github.io/DSA/dsa.pdf && pdftotext -layout dsa.pdf dsa.txt` (the notes are copyrighted, so only the recipe is committed, not the text).
+**PDF page numbers:** `pdftotext -layout` puts a form feed (`\f`) at each page break, which gives a first guess only (reviewers found it off by one in both directions because of the front matter). **Cite the page number printed in the footer of the page that holds the line.** To rebuild the text: `curl -sSL -o dsa.pdf https://johnbullinaria.github.io/DSA/dsa.pdf && pdftotext -layout dsa.pdf dsa.txt` (the notes are copyrighted, so only the recipe is committed, not the text).
 
 **External sources (fetch and cite; every URL you cite must have loaded successfully, and a URL that loaded but supports no claim goes under "Fetched, not cited"):**
 Verified to load (HTTP 200):
@@ -108,6 +108,12 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 - `docs/content-review/lc-snapshot.json` now includes LeetCode's own `tags` for every problem, which is what C4 judges fit against. For a statement, use the GraphQL query with fields `content topicTags{name}` (headers `Content-Type: application/json`, `Referer: https://leetcode.com`, a normal `User-Agent`); premium statements return no content.
 - Extra verified sources: `https://usaco.guide/silver/two-pointers` (two pointers and sliding window), `https://cp-algorithms.com/data_structures/stack_queue_modification.html` (min-queue, monotonic deque), `https://cp-algorithms.com/data_structures/fenwick.html` (range update by adding at l and subtracting at r+1), `https://en.wikipedia.org/wiki/Summed-area_table` (2D prefix sums). `usaco.guide/silver/prefix-sums` covers only the basic formula, not difference arrays, 2D sums or the hash-map count.
 - Also returned 404: Wikipedia `Two-pointer_technique`, `Two-sum_problem`, `Cyclic_sort`; `cp-algorithms.com/others/ternary_search.html`.
+- **Variant labels that name a problem:** if a tab or preset is labelled with a LeetCode number ("LC 912 / 315"), check that the tab's code panel actually solves that problem (same output, same input shape), not a related one.
+- **"Compare counter A with counter B" instructions:** read the real values of both stats on the default presets. A counter pair in different units, or one that exits early, can contradict the lesson's point.
+- **Labels without controls:** `inputLabel` can show "STRING" even when there is no text field; check that every label has the control it implies.
+- Long single-line strings defeat `rg`/`ugrep` regexes such as `.{0,200}`; use a short Python snippet to search source text.
+- Python panels recurse past 1000 on chain-shaped trees; set `sys.setrecursionlimit` before measuring them.
+- Extra verified sources: Wikipedia `Quickselect`, `Counting_sort`, `Merge_sort`, `Binary_search_tree`, `Tree_traversal`, `Linked_list`, `Doubly_linked_list`, `Hash_table`, `Dynamic_array`, `All_nearest_smaller_values`, `Double-ended_queue`, `Cycle_detection`.
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
