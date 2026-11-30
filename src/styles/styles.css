@@ -507,3 +507,6 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 
 .code-line .hint { white-space: pre; margin-left: 12px; font-size: 14px; font-style: italic; color: #7D8597; }
 .code-line.is-active .hint { color: #C3CBDD; }
+
+/* Keyboard hint is meaningless on touch screens. */
+@media (pointer: coarse) { .kbd-hint { display: none; } }

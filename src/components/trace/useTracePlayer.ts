@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { FEATURES } from '../../config'
 
 export interface Decidable {
@@ -61,14 +61,33 @@ export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string
     setMode, prev, next,
     jump: setS,
     answer: (k: string) => setAnswers((a) => ({ ...a, [si]: k })),
-    /** Arrow keys step through the trace; typing in an input is left alone. */
-    onKeyDown: (e: React.KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return
-      if (e.key === 'ArrowRight' && !pending && !atEnd) { e.preventDefault(); next() }
-      else if (e.key === 'ArrowLeft' && !atStart) { e.preventDefault(); prev() }
-    },
   }
 }
 
 export type TracePlayer = ReturnType<typeof useTracePlayer>
+
+/**
+ * Left and right arrow keys step through the trace whenever `ref`'s element is on screen, wherever focus is.
+ * Typing in a field and shortcuts with a modifier key are left alone.
+ */
+export function useStepKeys(p: TracePlayer, ref: RefObject<HTMLElement | null>) {
+  const latest = useRef(p)
+  useEffect(() => { latest.current = p })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let visible = false
+    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+    io.observe(el)
+    const onKey = (e: KeyboardEvent) => {
+      if (!visible || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      const c = latest.current
+      if (e.key === 'ArrowRight' && !c.pending && !c.atEnd) { e.preventDefault(); c.next() }
+      else if (e.key === 'ArrowLeft' && !c.atStart) { e.preventDefault(); c.prev() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { io.disconnect(); document.removeEventListener('keydown', onKey) }
+  }, [ref])
+}

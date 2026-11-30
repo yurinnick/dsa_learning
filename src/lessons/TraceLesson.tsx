@@ -3,7 +3,7 @@ import { LessonLayout } from './LessonLayout'
 import { Explainer } from '../components/Explain'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
-import { useTracePlayer } from '../components/trace/useTracePlayer'
+import { useStepKeys, useTracePlayer } from '../components/trace/useTracePlayer'
 import { TraceControls, ModeSwitch, Stat, VerifyBadge } from '../components/trace/TraceControls'
 import { CodePanel } from '../components/trace/CodePanel'
 import { FEATURES } from '../config'
@@ -106,6 +106,8 @@ function TracePlayer({ def }: { def: LessonDef }) {
   const variant = def.variants.find((v) => v.key === vkey) ?? def.variants[0]
   const model: LessonModel = useMemo(() => variant.build(preset, custom), [variant, preset, custom])
   const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`)
+  const panelRef = useRef<HTMLDivElement>(null)
+  useStepKeys(p, panelRef)
   const [minHeight, setMinHeight] = useState<number>()
   const status = model.status?.(p.cur)
 
@@ -122,7 +124,7 @@ function TracePlayer({ def }: { def: LessonDef }) {
           </div>
         )}
         <div className="player-row">
-        <div className="panel" onKeyDown={p.onKeyDown}>
+        <div className="panel" ref={panelRef}>
           <div className="toolbar">
             <div className="toolbar-left">
               <span className="label">{variant.inputLabel ?? 'INPUT'}</span>

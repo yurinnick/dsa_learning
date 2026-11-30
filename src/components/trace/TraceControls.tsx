@@ -15,7 +15,10 @@ export function TraceControls({ p }: { p: TracePlayer }) {
         <span>Step {p.si + 1} of {p.last + 1}</span>
         <div className="scrub-track" aria-hidden="true"><div style={{ width: `${progress}%` }} /></div>
       </div>
-      <p className="controls-hint">{p.atStart ? 'Press Next step to begin. The arrow keys also work.' : 'Tip: the left and right arrow keys step through too.'}</p>
+      <p className="controls-hint">
+        {p.atStart ? 'Press Next step to begin.' : 'Back and Next step through the trace.'}
+        <span className="kbd-hint"> The &larr; and &rarr; keys work too.</span>
+      </p>
     </div>
   )
 }
