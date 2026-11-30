@@ -14,7 +14,7 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
   const next = curriculum[at + 1]
   usePageMeta({ title: title, description: firstSentence(category.core) })
   return (
-    <Page main={false}>
+    <Page main={false} wide>
       <div className="wrap wrap--wide lesson">
         <nav aria-label="Breadcrumb" className="crumbs">
           <Link to="/#curriculum">Topics</Link>

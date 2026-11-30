@@ -1,10 +1,10 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, type ReactNode } from 'react'
 
-export function Header({ cta }: { cta?: boolean }) {
+export function Header({ cta, wide }: { cta?: boolean; wide?: boolean }) {
   return (
     <header className="site-header">
-      <div className="wrap">
+      <div className={`wrap${wide ? ' wrap--wide' : ''}`}>
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
           Stepwise
@@ -41,12 +41,12 @@ export function ScrollToHash() {
   return null
 }
 
-/** `main={false}` is for pages that render their own `<main id="main">` (the lesson layout). */
-export function Page({ children, cta, main = true }: { children: ReactNode; cta?: boolean; main?: boolean }) {
+/** `main={false}` is for pages that render their own `<main id="main">` (the lesson layout); `wide` matches the header to the wider lesson container. */
+export function Page({ children, cta, main = true, wide }: { children: ReactNode; cta?: boolean; main?: boolean; wide?: boolean }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <Header cta={cta} />
+      <Header cta={cta} wide={wide} />
       {main ? <main id="main" tabIndex={-1} className="page-main">{children}</main> : children}
       <Footer />
     </>
