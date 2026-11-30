@@ -17,3 +17,7 @@
 /* growth chart: callouts sit at the ends of their lines */
 .growth-tag--top { right: 72px; top: 4px; }
 .growth-tag--base { right: 8px; bottom: 30px; }
+
+/* explainer card rows: cards in a row stretch to equal height, content stays top-aligned */
+.explain-grid { align-items: stretch; }
+.explain-card { justify-content: flex-start; align-content: flex-start; }
