@@ -177,13 +177,13 @@ function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
               <StageSizer def={def} model={model} onHeight={setMinHeight} />
               <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} />
             </div>
+            <div className="legend legend--inline" role="group" aria-label="Colour legend">
+              {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
+            </div>
             <TraceControls p={p} />
             <details className="details">
-              <summary>Details: legend, counters, self-check</summary>
+              <summary>Details: counters, self-check</summary>
               <div className="details-body">
-                <div className="legend">
-                  {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
-                </div>
                 {status && (status.label || status.invariant) && (
                   <div className="status">
                     {status.label && <span className="range">{status.label}</span>}
