@@ -32,15 +32,18 @@ const lesson: LessonDef<TModel> = {
   slug: 'trees',
   variants: [
     {
-      key: 'dfs', label: 'DFS: pre / in / post-order', presets: dfsCases.map((c) => c.label), inputLabel: 'ORDER',
+      key: 'dfs', label: 'DFS: pre / in / post-order',
+      statement: 'Given a binary tree, list its node values in the requested depth-first order: pre-order (node, left, right), in-order (left, node, right) or post-order (left, right, node).', presets: dfsCases.map((c) => c.label), inputLabel: 'ORDER',
       build: (i) => { const c = dfsCases[i]; return dfsModel(parseTree(c.shape)!, c.order) },
     },
     {
-      key: 'diameter', label: 'Diameter: returned vs global', presets: diameterCases.map((c) => c.label), inputLabel: 'TREE',
+      key: 'diameter', label: 'Diameter: returned vs global',
+      statement: 'Given a binary tree, return its diameter: the number of edges on the longest path between any two nodes. The path may or may not pass through the root.', presets: diameterCases.map((c) => c.label), inputLabel: 'TREE',
       build: (i) => diameterModel(parseTree(diameterCases[i].shape)!),
     },
     {
-      key: 'level', label: 'BFS: level order', presets: levelCases.map((c) => c.label), inputLabel: 'TREE',
+      key: 'level', label: 'BFS: level order',
+      statement: 'Given a binary tree, return its node values level by level, from left to right within each level, as a list of lists (an empty tree gives an empty list).', presets: levelCases.map((c) => c.label), inputLabel: 'TREE',
       build: (i) => levelModel(parseTree(levelCases[i].shape)),
     },
   ],

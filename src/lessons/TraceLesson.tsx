@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LessonLayout } from './LessonLayout'
-import { Explainer } from '../components/Explain'
+import { Explainer, rich } from '../components/Explain'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
 import { useStepKeys, useTracePlayer } from '../components/trace/useTracePlayer'
@@ -173,6 +173,12 @@ function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
             <ModeSwitch p={p} />
           </div>
 
+          {variant.statement && (
+            <div className="statement">
+              <span className="label">PROBLEM</span>
+              <p>{rich(variant.statement)}</p>
+            </div>
+          )}
           <div className="problem">{model.problem}</div>
 
           <div className="trace-body">

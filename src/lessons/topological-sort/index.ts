@@ -4,8 +4,10 @@ import Visual from './Visual'
 import { pitfalls, why } from './copy'
 import { explainer } from './explain'
 
+const STATEMENT = 'There are `n` courses, and each prerequisite pair `a to b` means course `a` must be taken before course `b`. Return an order in which all courses can be taken, or an empty list if the prerequisites contain a cycle.'
+
 const variant = (key: Algo, label: string) => ({
-  key, label, presets: graphLabels, inputLabel: 'GRAPH', build: (preset: number) => buildForGraph(key, GRAPHS[preset]),
+  key, label, statement: STATEMENT, presets: graphLabels, inputLabel: 'GRAPH', build: (preset: number) => buildForGraph(key, GRAPHS[preset]),
 })
 
 const lesson: LessonDef<TopoModel> = {

@@ -225,7 +225,7 @@ export function repeatModel(preset: number): KmpModel {
   const expected = brutePeriodic(s)
   return {
     kind: 'kmp', steps, text: s, pat: s, code: REPEAT_CODE, fileName: 'repeated.py',
-    problem: `s = "${s}"  (LC 459, is s a block repeated two or more times?)`,
+    problem: `s = "${s}"  (LC 459, is s one block repeated two or more times?)`,
     status: (st) => ({ label: `i = ${st.i}, k = ${st.k}`, invariant: 'A border of length b means the prefix equals itself shifted by (length - b), so its shortest period is length minus longest border.' }),
     stats: kmpStats(steps, false), legend: BRIEF_KMP,
     rounds: kmpRounds('RECORD', 'Record the border length in lps.', n > 1),

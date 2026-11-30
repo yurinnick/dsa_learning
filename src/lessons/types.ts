@@ -66,6 +66,12 @@ export interface VisualProps<M extends LessonModel<any> = any> {
 export interface Variant<M extends LessonModel<any> = any> {
   key: string
   label: string
+  /**
+   * The problem this example solves, in plain words, shown above the input line: what is given, what to find or
+   * return, and any rule that matters. 1-3 sentences; strings may use `code` and **bold** markup. Say honestly when
+   * the tab is only related to a LeetCode problem. Do not give the algorithm away.
+   */
+  statement?: string
   /** Labels of the INPUT row. */
   presets: string[]
   inputLabel?: string
