@@ -23,7 +23,7 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
           <span aria-hidden="true">/</span>
           <span>{part.title}</span>
           <span aria-hidden="true">/</span>
-          <b>{pad(category.n)} {category.title}</b>
+          <b aria-current="page">{title}</b>
         </nav>
         <div className="lesson-cols">
           <nav className="side" aria-label={`Other topics in ${part.title}`}>
