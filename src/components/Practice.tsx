@@ -28,6 +28,7 @@ export function Practice({ problems }: { problems: CurriculumProblem[] }) {
           </tbody>
         </table>
       </div>
+      {problems.some((p) => p.premium) && <p className="lc-legend">(P) = LeetCode Premium</p>}
     </section>
   )
 }
