@@ -21,8 +21,10 @@ export function CodePanel({ fileName, code, steps, p }: { fileName: string; code
           return (
             <button key={i} type="button" className={`code-line${i === p.cur.line ? ' is-active' : ''}`} disabled={first < 0 || p.predictMode} title={title} onClick={(e) => p.jump(runs[idx(e)])}>
               <span className="no">{i + 1}</span>
-              <span className="tx">{text}</span>
-              {p.cur.hints?.[i] && <span className="hint">{p.cur.hints[i]}</span>}
+              <span className="code-body">
+                <span className="tx">{text}</span>
+                {p.cur.hints?.[i] && <span className="hint">{p.cur.hints[i]}</span>}
+              </span>
             </button>
           )
         })}
