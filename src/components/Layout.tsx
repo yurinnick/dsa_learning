@@ -41,11 +41,13 @@ export function ScrollToHash() {
   return null
 }
 
-export function Page({ children, cta }: { children: ReactNode; cta?: boolean }) {
+/** `main={false}` is for pages that render their own `<main id="main">` (the lesson layout). */
+export function Page({ children, cta, main = true }: { children: ReactNode; cta?: boolean; main?: boolean }) {
   return (
     <>
+      <a className="skip" href="#main">Skip to content</a>
       <Header cta={cta} />
-      {children}
+      {main ? <main id="main" tabIndex={-1} className="page-main">{children}</main> : children}
       <Footer />
     </>
   )

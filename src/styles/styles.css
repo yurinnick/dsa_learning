@@ -39,7 +39,14 @@ a:hover { color: var(--blue-dark); }
 h1, h2, h3, p, ul { margin: 0; }
 button { font-family: inherit; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* The ink ring disappears on dark surfaces, so those get the paper colour. */
+.site-footer :focus-visible, .cta :focus-visible, .code :focus-visible { outline-color: var(--bg); }
+.code-line:focus-visible { outline-offset: -3px; }
+.skip { position: absolute; left: 8px; top: -64px; z-index: 20; padding: 12px 16px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; border-radius: 4px; }
+.skip:focus { top: 8px; color: var(--bg); }
+.page-main { display: flex; flex-direction: column; flex: 1 0 auto; }
+.page-main:focus, .lesson-main:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .wrap { max-width: 1200px; width: 100%; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
