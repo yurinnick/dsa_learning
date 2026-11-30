@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
+import { usePageMeta } from '../components/usePageMeta'
 import { patterns, kindClass, patternLink } from '../data/patterns'
 
 export function Patterns() {
+  usePageMeta({ title: 'Patterns', description: 'Learn the signals in a problem statement that point to the technique: binary search, two pointers, sliding window, BFS, heaps and more.' })
   return (
     <Page>
       <section className="dots">

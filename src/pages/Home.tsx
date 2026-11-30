@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
 import { curriculum, parts, type Part } from '../data/curriculum'
+import { usePageMeta } from '../components/usePageMeta'
 import { firstSentence, pad, topicPath } from '../data/curriculumView'
 import { getLesson } from '../lessons/registry'
 
@@ -179,6 +180,7 @@ export function Home() {
       <Kits />
 
       <section id="how" className="how">
+  usePageMeta({})
         <div className="wrap">
           <h2 className="h-section" style={{ maxWidth: 640 }}>Every lesson follows the same three beats</h2>
           <div className="grid grid--how">

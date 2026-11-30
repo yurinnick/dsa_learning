@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Page } from '../components/Layout'
+import { usePageMeta } from '../components/usePageMeta'
 import { curriculum, type Category } from '../data/curriculum'
-import { complexityChips, leadOf, pad, partOf, splitTitle, topicPath } from '../data/curriculumView'
+import { complexityChips, firstSentence, leadOf, pad, partOf, splitTitle, topicPath } from '../data/curriculumView'
 
 export function LessonLayout({ category, showWhen = true, showLead = true, children }: { category: Category; showWhen?: boolean; showLead?: boolean; children: ReactNode }) {
   const part = partOf(category)
@@ -11,6 +12,7 @@ export function LessonLayout({ category, showWhen = true, showLead = true, child
   const at = curriculum.indexOf(category)
   const prev = curriculum[at - 1]
   const next = curriculum[at + 1]
+  usePageMeta({ title: title, description: firstSentence(category.core) })
   return (
     <Page>
       <div className="wrap wrap--wide lesson">
