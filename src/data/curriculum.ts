@@ -184,7 +184,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Sorted: sum too small moves l, too large moves r.",
         "premium": false,
-        "slug": "two-sum-ii"
+        "slug": "two-sum-ii-input-array-is-sorted"
       },
       {
         "no": "15",
@@ -410,12 +410,20 @@ export const curriculum: Category[] = [
         "slug": "daily-temperatures"
       },
       {
-        "no": "496503",
-        "name": "Next Greater Element I / II",
-        "diff": "Easy / Med",
-        "how": "Monotonic stack; II loops the array twice for circularity.",
+        "no": "496",
+        "name": "Next Greater Element I",
+        "diff": "Easy",
+        "how": "Monotonic stack over nums2 into a value-to-next-greater map; look up each nums1 element.",
         "premium": false,
-        "slug": "next-greater-element-i-ii"
+        "slug": "next-greater-element-i"
+      },
+      {
+        "no": "503",
+        "name": "Next Greater Element II",
+        "diff": "Med",
+        "how": "Monotonic stack; loop the array twice (index mod n) for circularity.",
+        "premium": false,
+        "slug": "next-greater-element-ii"
       },
       {
         "no": "84",
@@ -508,7 +516,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Two binary searches: lower bound and upper bound.",
         "premium": false,
-        "slug": "first-and-last-position-of-element"
+        "slug": "find-first-and-last-position-of-element-in-sorted-array"
       },
       {
         "no": "875",
@@ -662,7 +670,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Two pointers n apart; the dummy handles removing the head.",
         "premium": false,
-        "slug": "remove-nth-node-from-end"
+        "slug": "remove-nth-node-from-end-of-list"
       },
       {
         "no": "143",
@@ -750,12 +758,20 @@ export const curriculum: Category[] = [
         "slug": "invert-binary-tree"
       },
       {
-        "no": "100572",
-        "name": "Same Tree / Subtree of Another Tree",
+        "no": "100",
+        "name": "Same Tree",
         "diff": "Easy",
-        "how": "Simultaneous recursion; #572 calls #100 at every node.",
+        "how": "Simultaneous recursion on both trees; compare values then subtrees.",
         "premium": false,
-        "slug": "same-tree-subtree-of-another-tree"
+        "slug": "same-tree"
+      },
+      {
+        "no": "572",
+        "name": "Subtree of Another Tree",
+        "diff": "Easy",
+        "how": "Call the same-tree check at every node of the main tree.",
+        "premium": false,
+        "slug": "subtree-of-another-tree"
       },
       {
         "no": "102",
@@ -795,7 +811,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "If p and q are found in different subtrees, the current node is the LCA.",
         "premium": false,
-        "slug": "lowest-common-ancestor"
+        "slug": "lowest-common-ancestor-of-a-binary-tree"
       },
       {
         "no": "124",
@@ -819,7 +835,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Preorder gives the root; the inorder index splits subtree sizes.",
         "premium": false,
-        "slug": "construct-tree-from-preorder-inorder"
+        "slug": "construct-binary-tree-from-preorder-and-inorder-traversal"
       },
       {
         "no": "437",
@@ -864,7 +880,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Both < node go left, both > go right, else the split point is the LCA.",
         "premium": false,
-        "slug": "lca-of-a-bst"
+        "slug": "lowest-common-ancestor-of-a-binary-search-tree"
       },
       {
         "no": "450",
@@ -880,7 +896,7 @@ export const curriculum: Category[] = [
         "diff": "Easy",
         "how": "Middle element as root, recursively.",
         "premium": false,
-        "slug": "convert-sorted-array-to-bst"
+        "slug": "convert-sorted-array-to-binary-search-tree"
       },
       {
         "no": "701",
@@ -888,7 +904,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Follow comparisons to a null spot.",
         "premium": false,
-        "slug": "insert-into-a-bst"
+        "slug": "insert-into-a-binary-search-tree"
       }
     ]
   },
@@ -1010,7 +1026,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Direct implementation of insert, search and startsWith.",
         "premium": false,
-        "slug": "implement-trie"
+        "slug": "implement-trie-prefix-tree"
       },
       {
         "no": "211",
@@ -1018,7 +1034,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "DFS through the trie, branching on the wildcard.",
         "premium": false,
-        "slug": "design-add-and-search-words"
+        "slug": "design-add-and-search-words-data-structure"
       },
       {
         "no": "212",
@@ -1050,7 +1066,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Binary trie: greedily choose the opposite bit at each level.",
         "premium": false,
-        "slug": "maximum-xor-of-two-numbers"
+        "slug": "maximum-xor-of-two-numbers-in-an-array"
       }
     ]
   },
@@ -1358,7 +1374,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Components = n − successful unions.",
         "premium": true,
-        "slug": "number-of-connected-components"
+        "slug": "number-of-connected-components-in-an-undirected-graph"
       },
       {
         "no": "721",
@@ -1451,7 +1467,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Floyd–Warshall all-pairs, count within the threshold.",
         "premium": false,
-        "slug": "find-the-city-with-smallest-number-of-neighbors"
+        "slug": "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance"
       },
       {
         "no": "1514",
@@ -1475,7 +1491,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "0-1 BFS: following an arrow costs 0, changing one costs 1.",
         "premium": false,
-        "slug": "min-cost-to-make-at-least-one-valid-path-in-grid"
+        "slug": "minimum-cost-to-make-at-least-one-valid-path-in-a-grid"
       }
     ]
   },
@@ -1512,7 +1528,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "Re-run Kruskal excluding or forcing each edge.",
         "premium": false,
-        "slug": "find-critical-and-pseudo-critical-edges-in-mst"
+        "slug": "find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree"
       },
       {
         "no": "1168",
@@ -1897,7 +1913,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Three states: hold, sold, rest.",
         "premium": false,
-        "slug": "with-cooldown"
+        "slug": "best-time-to-buy-and-sell-stock-with-cooldown"
       },
       {
         "no": "714",
@@ -1905,7 +1921,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Deduct the fee on sell.",
         "premium": false,
-        "slug": "with-transaction-fee"
+        "slug": "best-time-to-buy-and-sell-stock-with-transaction-fee"
       },
       {
         "no": "123",
@@ -1913,7 +1929,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "Four states: buy1, sell1, buy2, sell2.",
         "premium": false,
-        "slug": "iii-at-most-2-transactions"
+        "slug": "best-time-to-buy-and-sell-stock-iii"
       },
       {
         "no": "188",
@@ -1921,7 +1937,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "Arrays of size k for buy and sell.",
         "premium": false,
-        "slug": "iv-at-most-k-transactions"
+        "slug": "best-time-to-buy-and-sell-stock-iv"
       },
       {
         "no": "801",
@@ -1974,7 +1990,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Pick the apex k for edge (l, r).",
         "premium": false,
-        "slug": "min-score-triangulation-of-polygon"
+        "slug": "minimum-score-triangulation-of-polygon"
       },
       {
         "no": "664",
@@ -2195,12 +2211,20 @@ export const curriculum: Category[] = [
         "slug": "interval-list-intersections"
       },
       {
-        "no": "729731",
-        "name": "My Calendar I / II",
+        "no": "729",
+        "name": "My Calendar I",
         "diff": "Med",
-        "how": "Overlap checks, or maintain double-booked intervals.",
+        "how": "Overlap check against stored bookings (or a sorted structure): [s, e) overlaps if s < e2 and s2 < e.",
         "premium": false,
-        "slug": "my-calendar-i-ii"
+        "slug": "my-calendar-i"
+      },
+      {
+        "no": "731",
+        "name": "My Calendar II",
+        "diff": "Med",
+        "how": "Keep booked and double-booked intervals; reject a booking that overlaps a double-booked one.",
+        "premium": false,
+        "slug": "my-calendar-ii"
       },
       {
         "no": "218",
@@ -2216,7 +2240,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "Offline: sort queries, heap of intervals by size.",
         "premium": false,
-        "slug": "min-interval-to-include-each-query"
+        "slug": "minimum-interval-to-include-each-query"
       }
     ]
   },
@@ -2309,7 +2333,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Iterate 0..2ⁿ−1; bit i means include a[i].",
         "premium": false,
-        "slug": "subsets-bitmask"
+        "slug": "subsets"
       },
       {
         "no": "421",
@@ -2317,7 +2341,7 @@ export const curriculum: Category[] = [
         "diff": "Med",
         "how": "Binary trie (see §13).",
         "premium": false,
-        "slug": "maximum-xor-of-two-numbers"
+        "slug": "maximum-xor-of-two-numbers-in-an-array"
       }
     ]
   },
@@ -2381,12 +2405,20 @@ export const curriculum: Category[] = [
         "slug": "multiply-strings"
       },
       {
-        "no": "6667",
-        "name": "Plus One / Add Binary",
+        "no": "66",
+        "name": "Plus One",
         "diff": "Easy",
-        "how": "Carry propagation.",
+        "how": "Carry propagation from the last digit; prepend 1 if all digits were 9.",
         "premium": false,
-        "slug": "plus-one-add-binary"
+        "slug": "plus-one"
+      },
+      {
+        "no": "67",
+        "name": "Add Binary",
+        "diff": "Easy",
+        "how": "Two pointers from the ends of both strings with a carry.",
+        "premium": false,
+        "slug": "add-binary"
       },
       {
         "no": "149",
@@ -2500,7 +2532,7 @@ export const curriculum: Category[] = [
         "diff": "Easy",
         "how": "KMP, or Z on p + '#' + s.",
         "premium": false,
-        "slug": "find-the-index-of-the-first-occurrence"
+        "slug": "find-the-index-of-the-first-occurrence-in-a-string"
       },
       {
         "no": "459",
@@ -2543,12 +2575,20 @@ export const curriculum: Category[] = [
         "slug": "repeated-string-match"
       },
       {
-        "no": "5647",
-        "name": "Longest Palindromic Substring / Palindromic Substrings",
+        "no": "5",
+        "name": "Longest Palindromic Substring",
         "diff": "Med",
-        "how": "Expand around the center O(n²), or Manacher O(n).",
+        "how": "Expand around each center O(n²), or Manacher O(n).",
         "premium": false,
-        "slug": "longest-palindromic-substring-palindromic-substrings"
+        "slug": "longest-palindromic-substring"
+      },
+      {
+        "no": "647",
+        "name": "Palindromic Substrings",
+        "diff": "Med",
+        "how": "Expand around each of the 2n-1 centers and count every palindrome found.",
+        "premium": false,
+        "slug": "palindromic-substrings"
       },
       {
         "no": "1392",
@@ -2601,7 +2641,7 @@ export const curriculum: Category[] = [
         "diff": "Hard",
         "how": "Map value to a set of indices.",
         "premium": false,
-        "slug": "duplicates-allowed"
+        "slug": "insert-delete-getrandom-o1-duplicates-allowed"
       },
       {
         "no": "432",
