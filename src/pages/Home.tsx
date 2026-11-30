@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
-import { curriculum, parts, type Part } from '../data/curriculum'
 import { usePageMeta } from '../components/usePageMeta'
-import { firstSentence, pad, topicPath } from '../data/curriculumView'
+import { curriculum, parts, type Part } from '../data/curriculum'
+import { categoryBySlug, firstSentence, pad, splitTitle, topicPath } from '../data/curriculumView'
 import { getLesson } from '../lessons/registry'
+import { loadResume } from '../progress'
 
 const HERO = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
 
@@ -30,7 +31,6 @@ function PartBlock({ part, index }: { part: Part; index: number }) {
   )
 }
 
-function HeroDemo() {
 /** One recorded run of binary search for 23: the range, the middle and what the learner reads at each step. */
 const HERO_STEPS = [
   { lo: 0, hi: 9, mid: -1, head: 'lo = 0, hi = 9', tail: 'Searching for 23. The range is the whole array.' },
@@ -39,12 +39,13 @@ const HERO_STEPS = [
   { lo: 5, hi: 6, mid: 5, head: 'mid = 5', tail: 'holds 23. Found at index 5.' },
 ]
 
-  return (
+function HeroDemo() {
   const [si, setSi] = useState(0)
   const last = HERO_STEPS.length - 1
   const cur = HERO_STEPS[si]
   const found = si === last
   const checks = si === 0 ? 'No checks yet, a linear scan needs up to 10' : `${si} ${si === 1 ? 'check' : 'checks'} so far, a linear scan needs 6`
+  return (
     <div className="panel">
       <div className="panel-bar"><span>binary_search, target = 23</span><span>step {si + 1} of {HERO_STEPS.length}</span></div>
       <div className="panel-body">
@@ -80,6 +81,20 @@ const HERO_STEPS = [
         </div>
       </div>
     </div>
+  )
+}
+
+/** "Welcome back" link to the lesson the learner left partway through, if any. */
+function ResumeCard() {
+  const [resume] = useState(loadResume)
+  const category = resume && categoryBySlug(resume.slug)
+  if (!resume || !category || !getLesson(category.slug)) return null
+  return (
+    <Link to={topicPath(category)} className="resume">
+      <span className="resume-kicker">Welcome back</span>
+      <span className="resume-name">{splitTitle(category.title)[0]}, step {resume.step + 1} of {resume.total}</span>
+      <span className="resume-go">Resume &rarr;</span>
+    </Link>
   )
 }
 
@@ -165,6 +180,7 @@ function Kits() {
 }
 
 export function Home() {
+  usePageMeta({})
   return (
     <Page cta>
       <section className="dots">
@@ -177,6 +193,7 @@ export function Home() {
               <Link to="/topics/binary-search" className="btn btn--lg btn--primary">Try the Binary Search lesson</Link>
               <Link to="/#curriculum" className="btn btn--lg">See the full path</Link>
             </div>
+            <ResumeCard />
           </div>
           <div className="hero-demo"><HeroDemo /></div>
         </div>
@@ -193,7 +210,6 @@ export function Home() {
       <Kits />
 
       <section id="how" className="how">
-  usePageMeta({})
         <div className="wrap">
           <h2 className="h-section" style={{ maxWidth: 640 }}>Every lesson follows the same three beats</h2>
           <div className="grid grid--how">

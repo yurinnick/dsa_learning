@@ -14,9 +14,10 @@ export type Mode = 'watch' | 'predict'
 /**
  * Step state for a recorded trace. `resetKey` identifies the trace (variant, input, ...):
  * when it changes the player returns to step 0. `next` at the last step wraps to the start.
+ * `initial` is the step to open on (a restored position); it only applies on the first render.
  */
-export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string) {
-  const [s, setS] = useState(0)
+export function useTracePlayer<S extends Decidable>(steps: S[], resetKey: string, initial = 0) {
+  const [s, setS] = useState(initial)
   const [mode, setMode] = useState<Mode>('watch')
   const [answers, setAnswers] = useState<Record<number, string>>({})
 

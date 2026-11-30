@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LessonLayout } from './LessonLayout'
 import { Explainer } from '../components/Explain'
 import { Practice } from '../components/Practice'
@@ -9,6 +9,7 @@ import { CodePanel } from '../components/trace/CodePanel'
 import { FEATURES } from '../config'
 import type { Category } from '../data/curriculum'
 import { templateDiffers } from '../data/curriculumView'
+import { clearResume, loadResume, saveResume } from '../progress'
 import type { LegendKind, LessonDef, LessonModel, TraceStep } from './types'
 
 const LEGEND_CLASS: Record<LegendKind, string> = {
@@ -98,18 +99,25 @@ function messageLabel(p: ReturnType<typeof useTracePlayer>) {
   return 'WHAT JUST HAPPENED'
 }
 
-function TracePlayer({ def }: { def: LessonDef }) {
+function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
   const [vkey, setVkey] = useState(def.variants[0].key)
   const [preset, setPreset] = useState(0)
   const [custom, setCustom] = useState(0)
   const [typed, setTyped] = useState('')
   const variant = def.variants.find((v) => v.key === vkey) ?? def.variants[0]
   const model: LessonModel = useMemo(() => variant.build(preset, custom), [variant, preset, custom])
-  const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`)
+  const [restored] = useState(() => { const r = loadResume(); return r?.slug === slug ? r.step : 0 })
+  const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`, restored)
   const panelRef = useRef<HTMLDivElement>(null)
   useStepKeys(p, panelRef)
   const [minHeight, setMinHeight] = useState<number>()
   const status = model.status?.(p.cur)
+
+  // Remember where the learner stopped so Home can offer to resume; finishing or restarting forgets it.
+  useEffect(() => {
+    if (p.si > 0 && !p.atEnd) saveResume({ slug, step: p.si, total: p.last + 1 })
+    else clearResume(slug)
+  }, [slug, p.si, p.atEnd, p.last])
 
   const typedNo = parseInt(typed, 10)
   const typedBad = !!variant.custom && typed !== '' && (isNaN(typedNo) || typedNo < variant.custom.min || typedNo > variant.custom.max)
@@ -217,7 +225,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
     <LessonLayout category={category} showWhen={!def} showLead={!def?.explainer}>
       {def && <Explainer explainer={def.explainer} />}
       {def ? (
-        <TracePlayer key={category.slug} def={def} />
+        <TracePlayer key={category.slug} def={def} slug={category.slug} />
       ) : (
         <section aria-label="Interactive trace" className="soon">
           <b>Interactive trace coming soon.</b>
