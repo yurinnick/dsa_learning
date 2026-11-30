@@ -130,6 +130,15 @@ Fetching tips: use `curl -sSL -A "Mozilla/5.0" <url>` and strip tags (`python3 -
 - **Init-step counters:** check each preset's first step stats (init steps), not only the first message.
 - If LeetCode's GraphQL POST is denied by the sandbox, mark constraints and statements **Unverified** and do not retry.
 - Scratch harness: some model brute forces are exponential (`bruteForceMst` is 2^E): cap random graphs at about 13 edges. Do not run `pkill -f` inside a Bash call (it kills the calling shell); kill by PID.
+- **Negative and unbounded inputs (Python panels):** run each panel under a `signal.alarm` timeout on negative and zero inputs; hangs only show up that way (`x &= x - 1` never reaches 0 for negative ints).
+- **"X goes wrong if you do Y":** also test the opposite choice. A pitfall claiming the reversed order "loses a case" is only caught by running the reversed order. For initialisation claims, run the "init to 0" variant and count mismatches.
+- **Generated explanations:** a message that explains *why* ("that is a pair cancelling") must be true at every step where it fires, per preset, not just arithmetically right once.
+- **Transition lists:** compare a state-machine arrow list with each tab's recurrences edge by edge, including self-loops and the start edge.
+- **Templates reused across rows:** check each row's own tie convention (`>=` for LC 435, `>` for LC 452). A preset labelled with an LC number must respect that problem's input guarantees (for example a unique answer).
+- **Dormant features:** also check `options` or predict data against `step.answer` even when `FEATURES.predict` is off.
+- `lc-snapshot.json` holds only problems the curriculum references (under `problems`, keyed by slug), so "is there an Easy row for this topic" cannot be answered from it; use the LeetCode tag pages or your own knowledge and mark it Unverified.
+- Rows in `tier0-code-panels.md` are keyed `slug [variant]`; match on the slug, not on a variant name that sounds like another lesson (`greedy [intervals]`).
+- 404: `cp-algorithms.com/dynamic_programming/digit-dp.html`, `usaco.guide/adv/digit-dp`, `usaco.guide/adv/dp-trees`. Extra verified source: MDN operator precedence (JS vs Python precedence claims).
 
 ## Ledger template (`docs/content-review/<slug>.md`)
 
