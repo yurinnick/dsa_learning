@@ -1,2 +1,17 @@
 /* Trace player layout additions. */
 .legend--inline { gap: 6px 16px; padding: 0 2px; margin-top: -8px; }
+
+/* The stage reserves only the picture. On wide screens the explanation sits under the controls and can
+   grow; below 900px (where the controls are pinned) it stays above them as before. */
+.notes { display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 899px) {
+  .trace-body > * { order: 5; }
+  .trace-body > .stage { order: 1; }
+  .trace-body > .notes { order: 2; }
+  .trace-body > .legend { order: 3; }
+  .trace-body > .controls { order: 4; }
+}
+
+/* Legend dots share the name `round` with the round rows; drop that rule's padding and thick left border. */
+.legend i.round { padding: 0; display: inline-block; border-width: 2px; }
+.legend i.round:not(.soft):not(.hot):not(.done) { border-left-color: var(--ink); }
