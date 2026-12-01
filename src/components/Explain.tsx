@@ -48,7 +48,7 @@ export function Explainer({ explainer: e, split }: { explainer: LessonExplainer;
         {e.extra && <Card wide data={e.extra} />}
       </section>
 
-      <ExampleBlock id="example" eyebrow="2 · A TINY EXAMPLE, BY HAND" example={e.example} />
+      {!split && <ExampleBlock id="example" eyebrow="2 · A TINY EXAMPLE, BY HAND" example={e.example} />}
 
       {!split && <Head eyebrow="3 · WATCH IT RUN" title={e.watch.title}>{rich(e.watch.notice)}</Head>}
     </>
