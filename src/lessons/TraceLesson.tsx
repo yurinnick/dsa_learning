@@ -4,7 +4,7 @@ import { Explainer, TechniqueIntro, rich } from '../components/Explain'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
 import { useStepKeys, useTracePlayer } from '../components/trace/useTracePlayer'
-import { TraceControls, ModeSwitch, Stat, VerifyBadge } from '../components/trace/TraceControls'
+import { TraceControls, ModeSwitch, Stat, VarPills, VerifyBadge } from '../components/trace/TraceControls'
 import { CodePanel } from '../components/trace/CodePanel'
 import { FEATURES } from '../config'
 import type { Category } from '../data/curriculum'
@@ -18,66 +18,47 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
   soft: 'soft', dark: 'dark', warm: 'warm', grey: 'grey', dashed: 'dashed', 'dashed-node': 'round dashed',
 }
 
-interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part?: 'picture' | 'notes' }
+interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part: 'picture' | 'notes' }
 
 const COUNT_WORD: Record<number, string> = { 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE' }
 
-const MARK = { done: '\u2713', active: '\u25CF', todo: '\u25CB' } as const
+/** Which round of a lesson with rounds the step is in (1-based), counting every step that starts one. */
+function roundNumber(model: LessonModel, index: number) {
+  const r = model.rounds!
+  let n = 0
+  for (let k = 0; k <= index; k++) if (r.phase(model.steps[k]) === 0) n++
+  return Math.max(1, n)
+}
 
-/** Rows of the current round (for example LOOK, COMPARE, DECIDE), or null when this step is not part of one. */
-function roundRows(model: LessonModel, index: number) {
-  const r = model.rounds
-  const phase = r?.phase(model.steps[index])
-  if (!r || phase === undefined) return null
-  let start = index
-  while (start > 0 && r.phase(model.steps[start]) !== 0 && r.phase(model.steps[start - 1]) !== undefined) start--
-  const texts = r.labels.map(() => '')
-  for (let j = start; j < Math.min(model.steps.length, start + r.labels.length); j++) {
-    const ph = r.phase(model.steps[j])
-    if (ph === undefined || (j > start && ph === 0)) break
-    texts[ph] = model.steps[j].msg
-  }
-  return r.labels.map((label, i) => {
-    const state = i < phase ? 'done' : i === phase ? 'active' : 'todo'
-    return { label, state, text: state === 'todo' ? r.todo[i] : texts[i] } as const
-  })
+/** The step tag ("ROUND 2 · COMPARE", "START", ...) over the sentence that says what happened. */
+function Notes({ model, step, index, label, turn, live }: { model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean }) {
+  const phase = model.rounds?.phase(step)
+  const tag = model.rounds && phase !== undefined ? `ROUND ${roundNumber(model, index)} \u00B7 ${model.rounds.labels[phase]}` : label
+  return (
+    <div className={`narrative${turn ? ' narrative--turn' : ''}`} aria-live={live ? 'polite' : undefined} aria-atomic={live ? true : undefined}>
+      <div className="narrative-tag">{tag}</div>
+      <p className="narrative-text">{step.msg}</p>
+    </div>
+  )
 }
 
 /** One step's picture (visual and extra row) and/or its explanation. */
 function Stage({ def, model, step, index, label, turn, live, part }: StageProps) {
-  const rows = part === 'picture' ? null : roundRows(model, index)
   const props = { model, step, index }
+  if (part === 'notes') return <Notes model={model} step={step} index={index} label={label} turn={turn} live={live} />
   return (
     <>
-      {part !== 'notes' && <def.Visual {...props} />}
-      {part === 'picture' ? null : rows ? (
-        <div className="rounds">
-          {live && <div className="sr-only" aria-live="polite" aria-atomic="true">{step.msg}</div>}
-          {rows.map((r, i) => (
-            <div key={i} className={`round round--${r.state}`} aria-current={r.state === 'active' ? 'step' : undefined}>
-              <span className="round-mark" aria-hidden="true">{MARK[r.state]}</span>
-              <span className="round-label">{r.label}</span>
-              <span className="round-text">{r.text}</span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className={`message${turn ? ' message--turn' : ''}`} aria-live={live ? 'polite' : undefined}>
-          <div className="message-label">{label}</div>
-          {step.msg}
-        </div>
-      )}
-      {part !== 'notes' && def.extra && <def.extra {...props} />}
+      <def.Visual {...props} />
+      {def.extra && <def.extra {...props} />}
     </>
   )
 }
 
 /**
- * Renders every step's picture invisibly and reports the tallest, so the stage can reserve that
- * height and the controls below never move while stepping. The explanation sits below the
- * controls on wide screens and can grow freely.
+ * Renders every step's picture (or its narrative) invisibly and reports the tallest, so that block can
+ * reserve that height and nothing below it moves while stepping.
  */
-const StageSizer = memo(function StageSizer({ def, model, onHeight }: { def: LessonDef; model: LessonModel; onHeight: (h: number) => void }) {
+const StageSizer = memo(function StageSizer({ def, model, part, onHeight }: { def: LessonDef; model: LessonModel; part: 'picture' | 'notes'; onHeight: (h: number) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const measure = () => onHeight(Math.max(...Array.from(ref.current!.children, (c) => Math.ceil(c.getBoundingClientRect().height))))
@@ -91,7 +72,7 @@ const StageSizer = memo(function StageSizer({ def, model, onHeight }: { def: Les
   return (
     <div ref={ref} className="stage-sizer" aria-hidden="true">
       {model.steps.map((step, i) => (
-        <div key={i}><Stage def={def} model={model} step={step} index={i} label="" part="picture" /></div>
+        <div key={i}><Stage def={def} model={model} step={step} index={i} label={part === 'notes' ? 'WHAT JUST HAPPENED' : ''} part={part} /></div>
       ))}
     </div>
   )
@@ -99,8 +80,8 @@ const StageSizer = memo(function StageSizer({ def, model, onHeight }: { def: Les
 
 function messageLabel(p: ReturnType<typeof useTracePlayer>) {
   if (p.pending) return 'YOUR TURN'
-  if (p.atStart) return 'WHERE WE START'
-  if (p.atEnd) return 'RESULT'
+  if (p.atStart) return 'START'
+  if (p.atEnd) return 'DONE'
   return 'WHAT JUST HAPPENED'
 }
 
@@ -117,6 +98,7 @@ function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug:
   const panelRef = useRef<HTMLDivElement>(null)
   useStepKeys(p, panelRef)
   const [minHeight, setMinHeight] = useState<number>()
+  const [notesHeight, setNotesHeight] = useState<number>()
   const status = model.status?.(p.cur)
 
   // Remember where the learner stopped so Home can offer to resume; finishing or restarting forgets it.
@@ -186,17 +168,20 @@ function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug:
           <div className="problem">{model.problem}</div>
 
           <div className="trace-body">
+            <div className="notes" style={{ minHeight: notesHeight }}>
+              <StageSizer def={def} model={model} part="notes" onHeight={setNotesHeight} />
+              <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} live part="notes" />
+            </div>
             <div className="stage" style={{ minHeight }}>
-              <StageSizer def={def} model={model} onHeight={setMinHeight} />
+              <StageSizer def={def} model={model} part="picture" onHeight={setMinHeight} />
               <Stage def={def} model={model} step={p.cur} index={p.si} label="" part="picture" />
             </div>
             <div className="legend legend--inline" role="group" aria-label="Colour legend">
               {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
             </div>
+            <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={p} />
+            <VarPills cur={p.cur} prev={model.steps[p.si - 1]} />
             <TraceControls p={p} />
-            <div className="notes">
-              <Stage def={def} model={model} step={p.cur} index={p.si} label={messageLabel(p)} turn={p.pending} live part="notes" />
-            </div>
             <details className="details">
               <summary>Details: counters, self-check</summary>
               <div className="details-body">
@@ -215,7 +200,6 @@ function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug:
             </details>
           </div>
         </div>
-        <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={p} />
         </div>
       </section>
     </>
