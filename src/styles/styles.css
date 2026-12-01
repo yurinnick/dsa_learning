@@ -348,7 +348,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .code-line:disabled { cursor: default; opacity: 1; }
 .code-line.is-active { background: var(--blue-dark); /* bleed sideways so the highlight covers the panel even when a long line scrolls it */ box-shadow: 0 0 0 100vmax var(--blue-dark); clip-path: inset(0 -100vmax); }
 .code-line .no { width: 20px; flex: 0 0 20px; text-align: right; color: var(--code-muted); user-select: none; }
-.code-line .tx { white-space: pre; }
+.code-line .tx { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; /* long lines wrap, keeping their indentation, instead of scrolling */ }
 /* Code and its note share one box, so a note that drops to its own row lines up under the code, not under the line number. */
 .code-line .code-body { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
 .prose { flex: 1 1 300px; min-width: 0; background: var(--surface); border: var(--bd); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -564,7 +564,7 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .notfound-result { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--orange-dark); }
 
 /* Imports and helpers shown above the numbered code so the panel runs as shown; not clickable, not numbered. */
-.code-pre { padding: 2px 20px 8px 52px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: #7D8597; white-space: pre; border-bottom: 1px dashed var(--ink-2); margin-bottom: 4px; }
+.code-pre { padding: 2px 20px 8px 52px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: #7D8597; white-space: pre-wrap; overflow-wrap: anywhere; border-bottom: 1px dashed var(--ink-2); margin-bottom: 4px; }
 
 /* The problem each example solves, in words, above the concrete input line. */
 .statement { display: flex; flex-direction: column; gap: 6px; padding: 16px 24px 0; }
