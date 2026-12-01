@@ -6,6 +6,7 @@ import { Segmented } from '../components/trace/Segmented'
 import { useStepKeys, useTracePlayer } from '../components/trace/useTracePlayer'
 import { TraceControls, ModeSwitch, Stat, VarPills, VerifyBadge } from '../components/trace/TraceControls'
 import { CodePanel } from '../components/trace/CodePanel'
+import type { TracePlayer } from '../components/trace/useTracePlayer'
 import { FEATURES } from '../config'
 import type { Category } from '../data/curriculum'
 import { templateDiffers } from '../data/curriculumView'
@@ -18,7 +19,7 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
   soft: 'soft', dark: 'dark', warm: 'warm', grey: 'grey', dashed: 'dashed', 'dashed-node': 'round dashed',
 }
 
-interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part: 'picture' | 'notes' }
+interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part: 'picture' | 'notes' | 'code' | 'pills' }
 
 const COUNT_WORD: Record<number, string> = { 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE' }
 
@@ -45,6 +46,9 @@ function Notes({ model, step, index, label, turn, live }: { model: LessonModel; 
 /** One step's picture (visual and extra row) and/or its explanation. */
 function Stage({ def, model, step, index, label, turn, live, part }: StageProps) {
   const props = { model, step, index }
+  // Code and pills are measured only, so the player never reads from this stand-in.
+  if (part === 'code') return <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={{ si: index, cur: step, jump: () => {}, predictMode: false } as unknown as TracePlayer} />
+  if (part === 'pills') return <VarPills cur={step} prev={model.steps[index - 1]} />
   if (part === 'notes') return <Notes model={model} step={step} index={index} label={label} turn={turn} live={live} />
   return (
     <>
@@ -58,21 +62,30 @@ function Stage({ def, model, step, index, label, turn, live, part }: StageProps)
  * Renders every step's picture (or its narrative) invisibly and reports the tallest, so that block can
  * reserve that height and nothing below it moves while stepping.
  */
-const StageSizer = memo(function StageSizer({ def, model, part, onHeight }: { def: LessonDef; model: LessonModel; part: 'picture' | 'notes'; onHeight: (h: number) => void }) {
+const StageSizer = memo(function StageSizer({ def, model, part, onHeight }: { def: LessonDef; model: LessonModel; part: StageProps['part']; onHeight: (h: number) => void }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Code and pills only change with a step's value notes, so one copy per distinct set of notes is enough.
+  const indices = useMemo(() => {
+    if (part !== 'code' && part !== 'pills') return model.steps.map((_, i) => i)
+    const seen = new Set<string>()
+    return model.steps.flatMap((s, i) => { const k = JSON.stringify(s.hints ?? {}); if (seen.has(k)) return []; seen.add(k); return [i] })
+  }, [model, part])
   useLayoutEffect(() => {
     const measure = () => onHeight(Math.max(...Array.from(ref.current!.children, (c) => Math.ceil(c.getBoundingClientRect().height))))
     measure()
     let alive = true
     document.fonts?.ready.then(() => { if (alive && ref.current) measure() })
-    const ro = new ResizeObserver(measure)
-    ro.observe(ref.current!.parentElement!)
+    // Only a change of width can change how the copies wrap, so ignore the parent's own height changes.
+    const parent = ref.current!.parentElement!
+    let lastWidth = parent.clientWidth
+    const ro = new ResizeObserver(() => { if (parent.clientWidth !== lastWidth) { lastWidth = parent.clientWidth; measure() } })
+    ro.observe(parent)
     return () => { alive = false; ro.disconnect() }
-  }, [model, onHeight])
+  }, [model, indices, onHeight])
   return (
     <div ref={ref} className="stage-sizer" aria-hidden="true">
-      {model.steps.map((step, i) => (
-        <div key={i}><Stage def={def} model={model} step={step} index={i} label={part === 'notes' ? 'WHAT JUST HAPPENED' : ''} part={part} /></div>
+      {indices.map((i) => (
+        <div key={i}><Stage def={def} model={model} step={model.steps[i]} index={i} label={part === 'notes' ? 'WHAT JUST HAPPENED' : ''} part={part} /></div>
       ))}
     </div>
   )
@@ -99,6 +112,8 @@ function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug:
   useStepKeys(p, panelRef)
   const [minHeight, setMinHeight] = useState<number>()
   const [notesHeight, setNotesHeight] = useState<number>()
+  const [codeHeight, setCodeHeight] = useState<number>()
+  const [pillsHeight, setPillsHeight] = useState<number>()
   const status = model.status?.(p.cur)
 
   // Remember where the learner stopped so Home can offer to resume; finishing or restarting forgets it.
@@ -179,8 +194,14 @@ function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug:
             <div className="legend legend--inline" role="group" aria-label="Colour legend">
               {model.legend.map((l) => <span key={l.label}><i aria-hidden="true" className={LEGEND_CLASS[l.kind]} />{l.label}</span>)}
             </div>
-            <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={p} />
-            <VarPills cur={p.cur} prev={model.steps[p.si - 1]} />
+            <div className="code-slot">
+              <CodePanel fileName={model.fileName} code={model.code} preamble={model.preamble} steps={model.steps} p={p} minHeight={codeHeight} />
+              <StageSizer def={def} model={model} part="code" onHeight={setCodeHeight} />
+            </div>
+            <div className="pills-slot" style={{ minHeight: pillsHeight }}>
+              <VarPills cur={p.cur} prev={model.steps[p.si - 1]} />
+              <StageSizer def={def} model={model} part="pills" onHeight={setPillsHeight} />
+            </div>
             <TraceControls p={p} />
             <details className="details">
               <summary>Details: counters, self-check</summary>

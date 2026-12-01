@@ -23,12 +23,12 @@
   .trace-body > .notes { grid-area: notes; }
   .trace-body > .stage { grid-area: stage; }
   .trace-body > .legend { grid-area: legend; }
-  .trace-body > .code { grid-area: code; }
-  .trace-body > .var-pills { grid-area: pills; }
+  .trace-body > .code-slot { grid-area: code; }
+  .trace-body > .pills-slot { grid-area: pills; }
   .trace-body > .controls { grid-area: controls; }
   .trace-body > .details { grid-area: details; }
   /* Tighter code rows beside the picture so the code is not much taller than it. */
-  .trace-body > .code .code-lines { padding: 8px 0; }
-  .trace-body > .code .code-line { min-height: 28px; padding: 3px 16px 3px 12px; gap: 12px; font-size: 13px; line-height: 1.55; }
-  .trace-body > .code .code-line .hint { font-size: 11px; padding: 1px 6px; }
+  .code-slot .code .code-lines { padding: 8px 0; }
+  .code-slot .code .code-line { min-height: 28px; padding: 3px 16px 3px 12px; gap: 12px; font-size: 13px; line-height: 1.55; }
+  .code-slot .code .code-line .hint { font-size: 11px; padding: 1px 6px; }
 }

@@ -289,8 +289,9 @@ a.topic-card:hover { color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .narrative { display: flex; flex-direction: column; gap: 6px; }
 .narrative-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
 .narrative--turn .narrative-tag { color: var(--orange-dark); }
-.narrative-text { max-width: 720px; font-family: var(--font-head); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--ink); }
-.trace-body > .code { flex: none; }
+.narrative-text { max-width: 960px; font-family: var(--font-head); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--ink); }
+.code-slot, .pills-slot { position: relative; flex: none; }
+.stage-sizer .code { flex: none; }
 .var-pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
 .var-pill { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border: var(--bd-soft); border-radius: 4px; }
 .var-pill--new { border-color: var(--blue); background: var(--blue-soft); }

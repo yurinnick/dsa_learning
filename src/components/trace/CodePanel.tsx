@@ -1,9 +1,9 @@
 import type { TracePlayer, Decidable } from './useTracePlayer'
 
-export function CodePanel({ fileName, code, preamble, steps, p }: { fileName: string; code: string[]; preamble?: string[]; steps: Decidable[]; p: TracePlayer }) {
+export function CodePanel({ fileName, code, preamble, steps, p, minHeight }: { fileName: string; code: string[]; preamble?: string[]; steps: Decidable[]; p: TracePlayer; minHeight?: number }) {
   const hasHints = steps.some((s) => s.hints && Object.keys(s.hints).length > 0)
   return (
-    <section aria-label="Code" className="code">
+    <section aria-label="Code" className="code" style={{ minHeight }}>
       <div className="code-bar">
         <span>{fileName}</span>
         <span>{hasHints ? 'Click a line to jump to it. Grey notes show values.' : 'Click a line to jump to its next step'}</span>
