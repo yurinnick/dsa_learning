@@ -4,14 +4,13 @@ import type { VisualProps } from '../types'
 import { fmt, type BTModel, type BoardStep, type TreeStep } from './model'
 import './backtracking.css'
 
+/** One scrolling row of the subsets recorded so far; the path itself is shown by the variable pills. */
 function Collected({ step }: { step: TreeStep }) {
   const last = step.results.length - 1
   return (
-    <div className="backtracking-work" role="group" aria-label={`Current path ${fmt(step.path)}, ${step.results.length} recorded`}>
-      <span className="label">PATH</span>
-      <b className="chip">{fmt(step.path)}</b>
-      <span className="label">RECORDED</span>
-      {step.results.length === 0 && <span className="backtracking-none">none yet</span>}
+    <div className="backtracking-work" role="group" aria-label={`${step.results.length} recorded`}>
+      <span className="label">RES</span>
+      {step.results.length === 0 && <span className="backtracking-none">waiting\u2026</span>}
       <ul>
         {step.results.map((r, i) => <li key={i} className={`chip${i === last ? ' backtracking-latest' : ''}`}>{r}</li>)}
       </ul>

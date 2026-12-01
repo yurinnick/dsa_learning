@@ -8,3 +8,23 @@
 /* Legend dots share the name `round` with the round rows; drop that rule's padding and thick left border. */
 .legend i.round { padding: 0; display: inline-block; border-width: 2px; }
 .legend i.round:not(.soft):not(.hot):not(.done) { border-left-color: var(--ink); }
+
+/* Wide card: the picture and the code sit side by side under the narrative, with the controls across the bottom. */
+.player-row > .panel { container-type: inline-size; }
+@container (min-width: 900px) {
+  .trace-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    column-gap: 24px;
+    align-items: start;
+    grid-template-rows: auto auto 1fr auto auto auto;
+    grid-template-areas: 'notes notes' 'stage code' 'legend code' '. pills' 'controls controls' 'details details';
+  }
+  .trace-body > .notes { grid-area: notes; }
+  .trace-body > .stage { grid-area: stage; }
+  .trace-body > .legend { grid-area: legend; }
+  .trace-body > .code { grid-area: code; }
+  .trace-body > .var-pills { grid-area: pills; }
+  .trace-body > .controls { grid-area: controls; }
+  .trace-body > .details { grid-area: details; }
+}
