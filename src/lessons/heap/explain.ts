@@ -33,7 +33,7 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'Two heaps give a running median',
     body: [
-      'The third tab keeps the smaller half of a stream in a max-heap (the tree shows the real values; the code stores them negated) and the larger half in a min-heap. Keep the lower half the same size as the upper half or one bigger, so the median is the lower root (odd count) or the average of both roots (even count). Each new value costs O(log n); reading the median is O(1).',
+      'The third technique keeps the smaller half of a stream in a max-heap (the tree shows the real values; the code stores them negated) and the larger half in a min-heap. Keep the lower half the same size as the upper half or one bigger, so the median is the lower root (odd count) or the average of both roots (even count). Each new value costs O(log n); reading the median is O(1).',
     ],
   },
   example: {
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through it yourself',
-    notice: 'Watch the tree, and in the Top K and heapify tabs the array under it (the median tab shows two trees only). The orange node is the value being moved, the light blue node is the one it is compared with (in the last Top K step, a kept value), and a solid blue node is the answer. PARENT CHECKS counts parent-versus-child tests, not the choice between two children; SWAPS counts swaps.',
+    notice: 'Watch the tree, and in the Top K and heapify techniques the array under it (the median technique shows two trees only). The orange node is the value being moved, the light blue node is the one it is compared with (in the last Top K step, a kept value), and a solid blue node is the answer. PARENT CHECKS counts parent-versus-child tests, not the choice between two children; SWAPS counts swaps.',
   },
 }

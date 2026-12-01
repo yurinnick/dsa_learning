@@ -3,7 +3,7 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Keep a pile of items that are still waiting for an answer',
-    intro: "Many problems ask, for every item in a list, \"what is the next item that is bigger (or smaller) than this one?\" Checking forward from each item again and again is slow. Instead, walk through the list once and keep a **stack**: last in, first out, so you add and remove only at the top (a queue is the opposite: first in, first out), each in constant time. Items on the stack are still waiting for their answer. In Daily Temperatures, a new item answers every waiting item it is bigger than, and those leave. The other tabs bend the rules.",
+    intro: "Many problems ask, for every item in a list, \"what is the next item that is bigger (or smaller) than this one?\" Checking forward from each item again and again is slow. Instead, walk through the list once and keep a **stack**: last in, first out, so you add and remove only at the top (a queue is the opposite: first in, first out), each in constant time. Items on the stack are still waiting for their answer. In Daily Temperatures, a new item answers every waiting item it is bigger than, and those leave. The other techniques bend the rules.",
   },
   analogy: {
     title: 'Daily Temperatures: a bench of people waiting for a warmer day',
@@ -35,7 +35,7 @@ export const explainer: LessonExplainer = {
     body: [
       'A stack is **monotonic** when its values only go one way from bottom to top; here they never rise toward the top. The loop inside a loop looks slow, but each day is pushed once and popped at most once: at most 2,000 stack moves for 1,000 days, against up to half a million comparisons when rescanning right of every day.',
       'That is what **amortized** O(n) means: a single pop can remove many entries, but the total over the whole run is at most 2n. Short inputs hide the gap, since the two counts can be close.',
-      'The Sliding Window Max tab uses a **deque** (double-ended queue: add and remove at both ends in constant time): it drops dominated values from the back and expired indices from the front. Valid Parentheses is the plain stack: push openers, and a closer must equal the top.',
+      'The Sliding Window Max technique uses a **deque** (double-ended queue: add and remove at both ends in constant time): it drops dominated values from the back and expired indices from the front. Valid Parentheses is the plain stack: push openers, and a closer must equal the top.',
     ],
   },
   example: {
@@ -53,6 +53,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through a longer one',
-    notice: 'On the Daily Temperatures tab, watch the Stack lane under the bars (day numbers, newest at the end). The bar marked as reading or popping is the day under comparison, and each pop fills one cell of the `res: days to wait` row. In the stats, PUSHES + POPS never passes 2n, while the rescan worst case grows with n squared, so the gap shows on long inputs only. On the other tabs the pile holds open brackets or window candidates (a Deque, max at the front).',
+    notice: 'In Daily Temperatures, watch the Stack lane under the bars (day numbers, newest at the end). The bar marked as reading or popping is the day under comparison, and each pop fills one cell of the `res: days to wait` row. In the stats, PUSHES + POPS never passes 2n, while the rescan worst case grows with n squared, so the gap shows on long inputs only. Elsewhere the pile holds open brackets or window candidates (a Deque, max at the front).',
   },
 }

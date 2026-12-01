@@ -20,7 +20,7 @@ export const explainer: LessonExplainer = {
       'To get the sum of `nums[l..r]` (the numbers from position `l` to position `r`), compute `prefix[r + 1] - prefix[l]`. The first part is everything up to `r`, the second is everything before `l`, and what remains is the range.',
       'To count subarrays that add up to `k`, keep a running total `pre` and a lookup table `freq` that records how many times each earlier prefix value appeared. A subarray ending here sums to `k` exactly when an earlier prefix equals `pre - k`, so add `freq.get(pre - k, 0)` (the number of times `pre - k` was seen, or 0 if never) to `count`.',
       'Start `freq` as `{0: 1}`, so a stretch that begins at the very first number can match. Record `pre` in `freq` only after the lookup, otherwise the current prefix would match itself and count an empty subarray at every position (when `k` is 0).',
-      'The third tab runs the idea backwards. A difference array `diff` stores changes between neighbours: to add `pax` (the passenger count) to a stretch, do `diff[start] += pax` and `diff[end] -= pax` (the end is exclusive). One running sum of `diff` rebuilds the value at every position.',
+      'The third technique runs the idea backwards. A difference array `diff` stores changes between neighbours: to add `pax` (the passenger count) to a stretch, do `diff[start] += pax` and `diff[end] -= pax` (the end is exclusive). One running sum of `diff` rebuilds the value at every position.',
     ],
   },
   when: {
@@ -54,6 +54,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through a longer one',
-    notice: 'The row under the numbers fills in with prefix sums as you step (`prefix[i+1]` or `pre`). In the range tab a line traces the running total and the last step turns the query range to the Answer colour. In the subarray tab, the freq table shows the look up value and a Matching subarray is bracketed. In the difference tab, `load` is rebuilt from `diff`.',
+    notice: 'The row under the numbers fills in with prefix sums as you step (`prefix[i+1]` or `pre`). In the range technique a line traces the running total and the last step turns the query range to the Answer colour. In the subarray technique, the freq table shows the look up value and a Matching subarray is bracketed. In the difference technique, `load` is rebuilt from `diff`.',
   },
 }

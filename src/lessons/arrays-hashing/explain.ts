@@ -34,7 +34,7 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'The same trick with different keys',
     body: [
-      'The lesson has three tabs, and only the key changes. In Two Sum you store each value and ask about the value you need (target minus the current one). In Group Anagrams the key is the word with its letters sorted, so "eat" and "tea" both become "aet" (a tuple of letter counts works too). In Longest Consecutive Sequence you put every number in a set, then ask whether the number just below it exists. If not, that number starts a run.',
+      'The lesson has three techniques, and only the key changes. In Two Sum you store each value and ask about the value you need (target minus the current one). In Group Anagrams the key is the word with its letters sorted, so "eat" and "tea" both become "aet" (a tuple of letter counts works too). In Longest Consecutive Sequence you put every number in a set, then ask whether the number just below it exists. If not, that number starts a run.',
       'Counting is the same trick with a number as the value: `counts[x] = counts.get(x, 0) + 1`. A **set** is a map that keeps only the keys, which is all you need to drop duplicates or ask "is it here?".',
     ],
   },
@@ -54,6 +54,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the table fill up',
-    notice: 'The array is on top and the hash table below it. The orange cell is the number being handled; light blue cells were handled earlier (in Two Sum, they are stored in the map). This toy table has 5 buckets, never grows, and uses key mod 5 (the remainder after dividing by 5) as the bucket, so collisions show up fast: 8 and 3 both land in bucket 3. Labels \"look up\" and \"insert\" mark the bucket used. The anagram tab has one row per sorted key, with no hashing.',
+    notice: 'The array is on top and the hash table below it. The orange cell is the number being handled; light blue cells were handled earlier (in Two Sum, they are stored in the map). This toy table has 5 buckets, never grows, and uses key mod 5 (the remainder after dividing by 5) as the bucket, so collisions show up fast: 8 and 3 both land in bucket 3. Labels \"look up\" and \"insert\" mark the bucket used. Group Anagrams has one row per sorted key.',
   },
 }

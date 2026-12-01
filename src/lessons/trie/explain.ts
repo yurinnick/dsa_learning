@@ -53,6 +53,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the walk',
-    notice: 'The row of letters above the tree is the word being handled, and the cell marked `next` is the letter being followed. Nodes on the path from the root are shaded, the current node is highlighted, and a double ring marks a stored word. In the wildcard tab, dimmed nodes are dead ends, branches that failed, and the nodes of the final match are highlighted as the answer.',
+    notice: 'The row of letters above the tree is the word being handled, and the cell marked `next` is the letter being followed. Nodes on the path from the root are shaded, the current node is highlighted, and a double ring marks a stored word. In the wildcard technique, dimmed nodes are dead ends, branches that failed, and the nodes of the final match are highlighted as the answer.',
   },
 }

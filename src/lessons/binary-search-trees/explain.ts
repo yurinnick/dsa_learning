@@ -9,7 +9,7 @@ export const explainer: LessonExplainer = {
     title: 'Think of a trail of signposts',
     body: [
       'Imagine a crossroads at every step of a hiking trail. Each crossroads has a sign with a number. The left path leads only to places with smaller numbers, the right path only to places with bigger ones. Hunting for number 5 you read the sign, pick one path, and never think about the other one again.',
-      'The mapping is one to one: a crossroads is a node, its sign is the node value, the two paths are the left and right children, and the dead end where a path has no further crossroads is the empty slot where a new number belongs. Walking the whole trail from its far left to its far right also lists the numbers from smallest to largest, which the Kth smallest tab uses.',
+      'The mapping is one to one: a crossroads is a node, its sign is the node value, the two paths are the left and right children, and the dead end where a path has no further crossroads is the empty slot where a new number belongs. Walking the whole trail from its far left to its far right also lists the numbers from smallest to largest, which the Kth smallest technique uses.',
     ],
   },
   how: {
@@ -51,6 +51,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Three tasks on the same kind of tree',
-    notice: 'Pick a tab: insert, validate or kth smallest. In insert, the node you stand at is marked Current, nodes you compared with on the way down are marked Compared on the way down, and the new node appears as New node. In validate, the WINDOW strip shows the range the node under test must fit inside. In kth smallest, the Stack holds nodes waiting for their left side to finish, and the sorted ribbon fills in order.',
+    notice: 'Pick a technique: insert, validate or kth smallest. In insert, the node you stand at is marked Current, nodes you compared with on the way down are marked Compared on the way down, and the new node appears as New node. In validate, the WINDOW strip shows the range the node under test must fit inside. In kth smallest, the Stack holds nodes waiting for their left side to finish, and the sorted ribbon fills in order.',
   },
 }

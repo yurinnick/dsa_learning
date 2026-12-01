@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through the lessons',
-    notice: 'In merge sort, the tree of calls shows which call is active, and the bars show the merging window with the item taken now highlighted. Switch tabs for quickselect, where the pivot and the in-play range narrow each round, and counting sort, where buckets fill before items land in the output.',
+    notice: 'In merge sort, the tree of calls shows which call is active, and the bars show the merging window with the item taken now highlighted. Scroll down to the next technique for quickselect, where the pivot and the in-play range narrow each round, and counting sort, where buckets fill before items land in the output.',
   },
 }

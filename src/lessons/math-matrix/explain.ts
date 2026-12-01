@@ -50,6 +50,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through the three problems',
-    notice: 'In the picture, the orange cells are the ones in play right now: the legend calls them Swapping now, Reading now or Checking. Cells in the Already swapped, Already read or Zeroed colour are finished. The outline marks the Row being reversed or the Unread bounds, and in set zeroes the Marker or original zero cells show the notes. Use the tabs to switch between rotate, spiral and set zeroes.',
+    notice: 'In the picture, the orange cells are the ones in play right now: the legend calls them Swapping now, Reading now or Checking. Cells in the Already swapped, Already read or Zeroed colour are finished. The outline marks the Row being reversed or the Unread bounds, and in set zeroes the Marker or original zero cells show the notes. Scroll between the rotate, spiral and set zeroes.',
   },
 }

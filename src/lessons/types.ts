@@ -69,15 +69,33 @@ export interface Variant<M extends LessonModel<any> = any> {
   /**
    * The problem this example solves, in plain words, shown above the input line: what is given, what to find or
    * return, and any rule that matters. 1-3 sentences; strings may use `code` and **bold** markup. Say honestly when
-   * the tab is only related to a LeetCode problem. Do not give the algorithm away.
+   * the technique is only related to a LeetCode problem. Do not give the algorithm away.
    */
   statement?: string
   /** Labels of the INPUT row. */
   presets: string[]
   inputLabel?: string
   custom?: { label: string; min: number; max: number }
+  /**
+   * Every lesson with more than one variant shows each as its own section (eyebrow "TECHNIQUE n OF m", its own player
+   * and code) instead of one player with variant pills. Add this to give a section its own title, intro and teaching text.
+   */
+  technique?: TechniqueSection
   /** `presetIndex` is -1 when the learner typed `custom`. */
   build: (presetIndex: number, custom: number) => M
+}
+
+/**
+ * Optional teaching text for one variant of a multi-variant lesson, which the page shows as its own "TECHNIQUE n OF m"
+ * section. Without one, the section uses the variant's `label` as its title and its `statement` as the intro. Give
+ * `how`, `example` and `watch` on EVERY variant to move those parts out of the lesson-level explainer.
+ */
+export interface TechniqueSection {
+  title?: string
+  intro?: string
+  how?: ExplainCardData
+  example?: LessonExplainer['example']
+  watch?: LessonExplainer['watch']
 }
 
 /** A titled card. Give `steps` for a numbered list, `body` for paragraphs, or both. */

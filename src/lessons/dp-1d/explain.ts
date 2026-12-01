@@ -24,7 +24,7 @@ export const explainer: LessonExplainer = {
   },
   when: {
     title: 'Reach for it when',
-    body: 'The problem asks for a maximum or a minimum along a sequence, and the answer for position `i` depends on earlier answers. Words like "no two adjacent", "fewest coins" or "longest" are strong hints. Counting "number of ways" uses the same table with `+` instead of `max`, but no tab here shows it.',
+    body: 'The problem asks for a maximum or a minimum along a sequence, and the answer for position `i` depends on earlier answers. Words like "no two adjacent", "fewest coins" or "longest" are strong hints. Counting "number of ways" uses the same table with `+` instead of `max`, but no technique here shows it.',
   },
   limits: {
     title: 'It only works if',
@@ -33,8 +33,8 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'The cost is tiny next to trying everything',
     body: [
-      'With 30 houses there are over a million sets of non-adjacent houses to check. The table needs only 30 cells, each filled with one comparison. Coin change costs one try per coin per amount, and longest increasing subsequence compares each element with every earlier one, about 28 pairs for 8 elements. The next tabs show these three problems.',
-      'Time and space differ per tab. House robber is O(n) time. Coin change is O(amount x coins) time and O(amount) space. The LIS table here is O(n^2) time and O(n) space; a different table plus binary search brings it to O(n log n). When a cell reads only the last one or two cells (robber), two variables replace the table and space is O(1). LIS and coin change read many earlier cells, so they keep the table.',
+      'With 30 houses there are over a million sets of non-adjacent houses to check. The table needs only 30 cells, each filled with one comparison. Coin change costs one try per coin per amount, and longest increasing subsequence compares each element with every earlier one, about 28 pairs for 8 elements. The next techniques show these three problems.',
+      'Time and space differ per technique. House robber is O(n) time. Coin change is O(amount x coins) time and O(amount) space. The LIS table here is O(n^2) time and O(n) space; a different table plus binary search brings it to O(n log n). When a cell reads only the last one or two cells (robber), two variables replace the table and space is O(1). LIS and coin change read many earlier cells, so they keep the table.',
     ],
   },
   example: {
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the table fill',
-    notice: 'Two rows matter: the houses on top and the `dp` table below. The cell marked "Computing now" is the one being written, and "Computed from" marks the earlier cells it reads. At the end the answer cell and the robbed houses light up as "Answer". Switch tabs to see coins, where unreachable amounts stay infinity (∞), and longest increasing subsequence, where "Ruled out" cells are earlier numbers that cannot come before the current one.',
+    notice: 'Two rows matter: the houses on top and the `dp` table below. The cell marked "Computing now" is the one being written, and "Computed from" marks the earlier cells it reads. At the end the answer cell and the robbed houses light up as "Answer". Scroll down to the coins technique to see coins, where unreachable amounts stay infinity (∞), and longest increasing subsequence, where "Ruled out" cells are earlier numbers that cannot come before the current one.',
   },
 }

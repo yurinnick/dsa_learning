@@ -31,7 +31,7 @@ export const explainer: LessonExplainer = {
     body: 'The two structures must never disagree. Remove an item from one but not the other and a later call returns stale data or the wrong item. Every operation must be a direct jump, never a search. O(1) holds on average for map calls, amortised for array `append`, and in the worst case for pointer moves and min-stack steps.',
   },
   extra: {
-    title: 'The other two tabs use the same trick',
+    title: 'The other two techniques use the same trick',
     body: [
       'The **min stack** stores each value together with the smallest value at or below it. The minimum is then just read from the top slot, and popping needs no search.',
       'The **random set** keeps values in a packed array plus a map from value to index. Removing copies the last element into the hole, so the array stays packed and a random pick is just a random index.',
@@ -53,6 +53,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through the three designs',
-    notice: 'LRU tab: the chain (key:value nodes between the dashed `head` and `tail` sentinels) sits above the map; a dashed node under "node in hand" is out of the list for a moment. Min stack: pairs, top highlighted. Random set: the array and the value-to-index map; its random picks use a fixed seeded sequence, so a replay repeats. Tiles count hits, misses, evictions, size.',
+    notice: 'LRU technique: the chain (key:value nodes between the dashed `head` and `tail` sentinels) sits above the map; a dashed node under "node in hand" is out of the list for a moment. Min stack: pairs, top highlighted. Random set: the array and the value-to-index map; its random picks use a fixed seeded sequence, so a replay repeats. Tiles count hits, misses, evictions, size.',
   },
 }

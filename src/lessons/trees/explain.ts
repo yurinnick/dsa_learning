@@ -32,7 +32,7 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'Cost in plain terms',
     body: [
-      'Each node is entered once, so 1,000 nodes cost about 1,000 steps: O(n). DFS memory is O(h), h = height: the stack holds one root-to-node path, about 10 frames for a balanced tree of 1,000 nodes, up to 1,000 for a chain. The BFS queue holds about one level, O(w), w = widest level: near n/2 when balanced. In the Diameter tab `h` counts nodes down (leaf 1, empty 0); some books call a leaf 0.',
+      'Each node is entered once, so 1,000 nodes cost about 1,000 steps: O(n). DFS memory is O(h), h = height: the stack holds one root-to-node path, about 10 frames for a balanced tree of 1,000 nodes, up to 1,000 for a chain. The BFS queue holds about one level, O(w), w = widest level: near n/2 when balanced. In the Diameter technique `h` counts nodes down (leaf 1, empty 0); some books call a leaf 0.',
     ],
   },
   example: {
@@ -50,6 +50,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Three pictures, one tree',
-    notice: 'Start with the DFS tab. Blue nodes are on the call stack, the orange node is running now, and dark nodes have returned. In the Diameter tab, each finished node shows its height `h` and a blue line marks the best path so far. In the BFS tab, blue nodes are in the queue, shown in the lane below, and the level strips fill one row at a time.',
+    notice: 'Start with the DFS technique. Blue nodes are on the call stack, the orange node is running now, and dark nodes have returned. In the Diameter technique, each finished node shows its height `h` and a blue line marks the best path so far. In the BFS technique, blue nodes are in the queue, shown in the lane below, and the level strips fill one row at a time.',
   },
 }

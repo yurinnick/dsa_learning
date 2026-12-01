@@ -34,7 +34,7 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'The Fenwick tree: a smaller table with a narrower job',
     body: [
-      'The second tab keeps no nodes at all, only one flat table. Cell `i` stores the sum of a block of positions that ends at `i`. The block length is the value of the lowest 1 bit in `i` written in binary: cell 6 (110) covers 2 positions, cell 4 (100) covers 4, cell 5 (101) covers 1.',
+      'The second technique keeps no nodes at all, only one flat table. Cell `i` stores the sum of a block of positions that ends at `i`. The block length is the value of the lowest 1 bit in `i` written in binary: cell 6 (110) covers 2 positions, cell 4 (100) covers 4, cell 5 (101) covers 1.',
       'To get the **prefix sum** of positions 1 to 6 (everything from the start up to 6), read cell 6, which covers 5 to 6. Removing its lowest 1 bit gives 4, so read cell 4, which covers 1 to 4. Removing the lowest bit again gives 0, so stop. Two reads instead of six. A range sum from `l` to `r` is the prefix up to `r` minus the prefix up to `l - 1`.',
       'An update goes the other way: add the change to cell `i`, then add the lowest 1 bit to `i` to reach the next block containing the position, until `i` passes `n`. For 8 items no walk touches more than 4 cells. Build by n adds, O(n log n), or in O(n) by pushing each finished cell into `i + (i & -i)`. LC 307 differs: it is 0-indexed and sets a value, so use index + 1 and add `val - old`.',
     ],
@@ -55,6 +55,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Watch the subtotals stay correct',
-    notice: 'In the segment tab, each node shows its sum with its range under it. In the update phase, orange is the node being worked on and only the path from root to your leaf changes. In the query phase, solid blue nodes are counted, grey dashed nodes are skipped, and the running sum is in the stats. In the Fenwick tab, each table cell is tagged with the positions it sums, and orange is the cell just used.',
+    notice: 'In the segment technique, each node shows its sum with its range under it. In the update phase, orange is the node being worked on and only the path from root to your leaf changes. In the query phase, solid blue nodes are counted, grey dashed nodes are skipped, and the running sum is in the stats. In the Fenwick technique, each table cell is tagged with the positions it sums, and orange is the cell just used.',
   },
 }

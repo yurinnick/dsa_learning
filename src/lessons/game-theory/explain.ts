@@ -28,14 +28,14 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'Watch out for',
-    body: 'Here the player who cannot move loses; games with repeating positions need extra care, and ties (tab 2) are scored by a lead, not W or L. The memo key must hold everything the answer depends on, such as the piles left. Stored from the view of the player to move (as here) the turn is not in the key; an absolute score needs it. Flip W or L when passing it up.',
+    body: 'Here the player who cannot move loses; games with repeating positions need extra care, and ties (technique 2) are scored by a lead, not W or L. The memo key must hold everything the answer depends on, such as the piles left. Stored from the view of the player to move (as here) the turn is not in the key; an absolute score needs it. Flip W or L when passing it up.',
   },
   extra: {
     title: 'When the score matters, track the lead',
     body: [
-      'The second tab asks a different question: take the leftmost or rightmost pile each turn, and say if player 1 can finish with at least as many stones. Each cell `dp[l][r]` (a table entry for piles `l` to `r`) stores the best lead the player to move can get over their opponent on those piles. Tab 1 is top-down (recursion plus a memo); tab 2 fills its table bottom-up, by interval length.',
+      'The second technique asks a different question: take the leftmost or rightmost pile each turn, and say if player 1 can finish with at least as many stones. Each cell `dp[l][r]` (a table entry for piles `l` to `r`) stores the best lead the player to move can get over their opponent on those piles. Technique 1 is top-down (recursion plus a memo); technique 2 fills its table bottom-up, by interval length.',
       'This is minimax: you pick the move that maximises your result, the opponent picks the reply that minimises it. In a zero-sum game the opponent\'s best is your negative, so one `max` of (pile taken minus the opponent\'s best lead `dp[l+1][r]`) does both jobs. That one-`max` form is called negamax.',
-      'A state is one position. With a memo each state is solved once and tries each of its moves once, so the cost is states times moves: n + 1 states times 3 moves in tab 1, about n squared over 2 intervals times 2 picks in tab 2. With 20 piles, plain recursion could explore about a million (2 to the power 20) positions; the table has about 200 cells.',
+      'A state is one position. With a memo each state is solved once and tries each of its moves once, so the cost is states times moves: n + 1 states times 3 moves in technique 1, about n squared over 2 intervals times 2 picks in technique 2. With 20 piles, plain recursion could explore about a million (2 to the power 20) positions; the table has about 200 cells.',
     ],
   },
   example: {
@@ -54,6 +54,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the recursion fill the memo',
-    notice: 'In the first tab, the tree shows each call to `win`. The current call is highlighted, the calls still waiting for an answer are marked as the path from the top, and solved calls get a `W` or `L` label. Under the tree, the memo row fills in left to right. In the second tab, a table of leads fills diagonal by diagonal, and the two cells it reads from are marked as you compute each new one.',
+    notice: 'In the first technique, the tree shows each call to `win`. The current call is highlighted, the calls still waiting for an answer are marked as the path from the top, and solved calls get a `W` or `L` label. Under the tree, the memo row fills in left to right. In the second technique, a table of leads fills diagonal by diagonal, and the two cells it reads from are marked as you compute each new one.',
   },
 }

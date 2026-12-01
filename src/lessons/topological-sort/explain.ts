@@ -33,8 +33,8 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'A second way: depth-first search',
     body: [
-      'The second tab (DFS) solves the same problem differently. **Depth-first search** dives along arrows as far as it can. Every node starts **white** (not visited), turns **gray** while it is on the current path, and turns **black** once everything it points at has finished. Write nodes down as they turn black, then reverse that list. An arrow to a gray node is a cycle.',
-      'Both tabs cost O(V + E) time (V courses, E prerequisites) and O(V) extra space. The recursive DFS panel hits Python\'s recursion limit on a chain of about 2000 courses. Several valid orders exist, so on "Build order" Kahn (queue, smallest first) gives 0, 1, 2, 3, 4, 5 and DFS (reversed finish order) gives 1, 0, 2, 4, 3, 5: both are correct.',
+      'The second technique (DFS) solves the same problem differently. **Depth-first search** dives along arrows as far as it can. Every node starts **white** (not visited), turns **gray** while it is on the current path, and turns **black** once everything it points at has finished. Write nodes down as they turn black, then reverse that list. An arrow to a gray node is a cycle.',
+      'Both techniques cost O(V + E) time (V courses, E prerequisites) and O(V) extra space. The recursive DFS panel hits Python\'s recursion limit on a chain of about 2000 courses. Several valid orders exist, so on "Build order" Kahn (queue, smallest first) gives 0, 1, 2, 3, 4, 5 and DFS (reversed finish order) gives 1, 0, 2, 4, 3, 5: both are correct.',
     ],
   },
   example: {

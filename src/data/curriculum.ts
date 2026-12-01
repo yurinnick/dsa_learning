@@ -236,7 +236,7 @@ export const curriculum: Category[] = [
         "no": "643",
         "name": "Maximum Average Subarray I",
         "diff": "Easy",
-        "how": "Exactly the fixed tab: sum the first k, slide with sum += a[r] - a[r-k], track the max sum, divide by k at the end.",
+        "how": "Exactly the fixed technique: sum the first k, slide with sum += a[r] - a[r-k], track the max sum, divide by k at the end.",
         "premium": false,
         "slug": "maximum-average-subarray-i"
       },
@@ -352,7 +352,7 @@ export const curriculum: Category[] = [
     "core": "keep a stack whose values are monotonic; popping resolves each element's \"next greater\" the moment a bigger element arrives.",
     "template": "res, st = [0]*n, []          # st holds indices, values never rise toward the top\nfor i, x in enumerate(a):\n    while st and a[st[-1]] < x:\n        j = st.pop()\n        res[j] = i - j        # day j waited i - j days\n    st.append(i)",
     "complexity": "O(n) amortized.",
-    "visualization": "bars (or cells) with a Stack lane under them; the day being read and the day being popped carry i and j pointers, a popped entry shows as a ghost chip in the lane, and the res row fills in as days are resolved. The window tab draws a Deque lane with the max at the front.",
+    "visualization": "bars (or cells) with a Stack lane under them; the day being read and the day being popped carry i and j pointers, a popped entry shows as a ghost chip in the lane, and the res row fills in as days are resolved. The window technique draws a Deque lane with the max at the front.",
     "problems": [
       {
         "no": "20",
@@ -443,7 +443,7 @@ export const curriculum: Category[] = [
         "no": "704",
         "name": "Binary Search",
         "diff": "Easy",
-        "how": "Baseline exact-match loop (lo <= hi, mid ± 1), as in the first tab.",
+        "how": "Baseline exact-match loop (lo <= hi, mid ± 1), as in the first technique.",
         "premium": false,
         "slug": "binary-search"
       },
@@ -499,7 +499,7 @@ export const curriculum: Category[] = [
         "no": "875",
         "name": "Koko Eating Bananas",
         "diff": "Med",
-        "how": "Search on the answer, as in the second tab: speed k from 1 to max(piles), feasible if sum(ceil(p/k)) <= h; keep the smallest feasible k.",
+        "how": "Search on the answer, as in the second technique of the Binary Search lesson: speed k from 1 to max(piles), feasible if sum(ceil(p/k)) <= h; keep the smallest feasible k.",
         "premium": false,
         "slug": "koko-eating-bananas"
       },
@@ -831,7 +831,7 @@ export const curriculum: Category[] = [
         "no": "701",
         "name": "Insert into a Binary Search Tree",
         "diff": "Med",
-        "how": "Follow comparisons to a null spot, then attach the new node there (the insert tab).",
+        "how": "Follow comparisons to a null spot, then attach the new node there (the insert technique).",
         "premium": false,
         "slug": "insert-into-a-binary-search-tree"
       },
@@ -870,13 +870,13 @@ export const curriculum: Category[] = [
     "core": "a heap gives O(log n) push and pop of the min (or max). For top-K largest, keep a min-heap of size K.",
     "template": "import heapq\nh = []\nfor x in nums:\n    heapq.heappush(h, x)\n    if len(h) > k: heapq.heappop(h)   # if len(nums) >= k, h[0] is the k-th largest",
     "complexity": "Top-K O(n log k); push and pop O(log n); peek O(1); heapify O(n); heap sort O(n log n); two-heap median O(log n) per value.",
-    "visualization": "heap as a tree, with the array under it on the Top K and heapify tabs (the median tab shows two trees); sift-up and sift-down animation.",
+    "visualization": "heap as a tree, with the array under it on the Top K and heapify techniques (the median technique shows two trees); sift-up and sift-down animation.",
     "problems": [
       {
         "no": "703",
         "name": "Kth Largest Element in a Stream",
         "diff": "Easy",
-        "how": "Tab 1 on a stream: keep a min-heap of size k; after each add, pop while it holds more than k; the root is the answer.",
+        "how": "Technique 1 on a stream: keep a min-heap of size k; after each add, pop while it holds more than k; the root is the answer.",
         "premium": false,
         "slug": "kth-largest-element-in-a-stream"
       },
@@ -892,7 +892,7 @@ export const curriculum: Category[] = [
         "no": "215",
         "name": "Kth Largest Element in an Array",
         "diff": "Med",
-        "how": "Tab 1: size-k min-heap, the root is the k-th largest (or quickselect, average O(n)).",
+        "how": "Technique 1: size-k min-heap, the root is the k-th largest (or quickselect, average O(n)).",
         "premium": false,
         "slug": "kth-largest-element-in-an-array"
       },
@@ -908,7 +908,7 @@ export const curriculum: Category[] = [
         "no": "973",
         "name": "K Closest Points to Origin",
         "diff": "Med",
-        "how": "Mirror of tab 1: a max-heap of size k by distance keeps the k smallest; evict the root when it holds more than k.",
+        "how": "Mirror of technique 1: a max-heap of size k by distance keeps the k smallest; evict the root when it holds more than k.",
         "premium": false,
         "slug": "k-closest-points-to-origin"
       },
@@ -940,7 +940,7 @@ export const curriculum: Category[] = [
         "no": "295",
         "name": "Find Median from Data Stream",
         "diff": "Hard",
-        "how": "Tab 3: max-heap lower half, min-heap upper half, sizes kept equal or lower one bigger.",
+        "how": "Technique 3: max-heap lower half, min-heap upper half, sizes kept equal or lower one bigger.",
         "premium": false,
         "slug": "find-median-from-data-stream"
       },
@@ -1224,7 +1224,7 @@ export const curriculum: Category[] = [
         "no": "802",
         "name": "Find Eventual Safe States",
         "diff": "Med",
-        "how": "Reverse every edge, then run Kahn from the sinks; nodes that get ordered are safe. Or use DFS colouring (gray on the path means a cycle): the only row for the DFS tab.",
+        "how": "Reverse every edge, then run Kahn from the sinks; nodes that get ordered are safe. Or use DFS colouring (gray on the path means a cycle): the only row for the DFS technique.",
         "premium": false,
         "slug": "find-eventual-safe-states"
       },
@@ -1470,7 +1470,7 @@ export const curriculum: Category[] = [
     "core": "Tarjan low-link bridges — low[u] is the earliest discovery time reachable; edge (u, v) is a bridge if low[v] > disc[u]. Hierholzer — DFS, append nodes post-order, reverse to get the Euler path (check the in/out counts first).",
     "template": "def dfs(u, parent):\n    disc[u] = low[u] = next(timer)\n    for v in adj[u]:\n        if v == parent: continue\n        if v in disc: low[u] = min(low[u], disc[v])\n        else:\n            dfs(v, u); low[u] = min(low[u], low[v])\n            if low[v] > disc[u]: bridges.append((u, v))",
     "complexity": "Bridges: O(V+E). Hierholzer: O(E), or O(E log E) with the sort for smallest-first order.",
-    "visualization": "DFS tree with back edges drawn dashed orange; show disc and low numbers and mark bridges as dotted dark-orange lines. Euler tab: tickets as directed edges, call stack and the route built backwards.",
+    "visualization": "DFS tree with back edges drawn dashed orange; show disc and low numbers and mark bridges as dotted dark-orange lines. Euler technique: tickets as directed edges, call stack and the route built backwards.",
     "problems": [
       {
         "no": "1192",
@@ -1743,9 +1743,9 @@ export const curriculum: Category[] = [
     "title": "DP — State Machine (Stocks etc.)",
     "part": "Part IV",
     "when": "a sequence where you're in one of a few modes (holding, not holding, cooldown) and transitions have costs.",
-    "core": "one value per state: each day is computed from yesterday's values (cooldown tab, assigned together) or updated in order in place (two-transaction tab).",
+    "core": "one value per state: each day is computed from yesterday's values (cooldown technique, assigned together) or updated in order in place (two-transaction technique).",
     "template": "hold, sold, rest = -inf, 0, 0           # cooldown variant\nfor p in prices:\n    hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)\nreturn max(sold, rest)",
-    "complexity": "O(n) time and O(1) space for a fixed number of states (both tabs); with at most k transactions it is O(nk) time and O(k) space, and when k >= n/2 it is the unlimited case.",
+    "complexity": "O(n) time and O(1) space for a fixed number of states (both techniques); with at most k transactions it is O(nk) time and O(k) space, and when k >= n/2 it is the unlimited case.",
     "visualization": "a table of best profit per state per day, with a list of the arrows (transitions) between states; the arrow used by the current step is highlighted.",
     "problems": [
       {
@@ -1837,7 +1837,7 @@ export const curriculum: Category[] = [
         "no": "1039",
         "name": "Minimum Score Triangulation of Polygon",
         "diff": "Med",
-        "how": "Interval DP: for edge (l, r) pick the apex k of the triangle, cost v[l]*v[k]*v[r] + dp[l][k] + dp[k][r]; same split as the Burst Balloons tab.",
+        "how": "Interval DP: for edge (l, r) pick the apex k of the triangle, cost v[l]*v[k]*v[r] + dp[l][k] + dp[k][r]; same split as the Burst Balloons technique.",
         "premium": false,
         "slug": "minimum-score-triangulation-of-polygon"
       },
@@ -1861,7 +1861,7 @@ export const curriculum: Category[] = [
         "no": "337",
         "name": "House Robber III",
         "diff": "Med",
-        "how": "The tree tab: return (rob, skip) per node, rob = val + children's skips, skip = sum of children's best.",
+        "how": "The tree technique: return (rob, skip) per node, rob = val + children's skips, skip = sum of children's best.",
         "premium": false,
         "slug": "house-robber-iii"
       },
@@ -1869,7 +1869,7 @@ export const curriculum: Category[] = [
         "no": "312",
         "name": "Burst Balloons",
         "diff": "Hard",
-        "how": "The interval tab: pick the last balloon k in (l, r), so the two sides are independent subproblems.",
+        "how": "The interval technique: pick the last balloon k in (l, r), so the two sides are independent subproblems.",
         "premium": false,
         "slug": "burst-balloons"
       },
@@ -1885,7 +1885,7 @@ export const curriculum: Category[] = [
         "no": "847",
         "name": "Shortest Path Visiting All Nodes",
         "diff": "Hard",
-        "how": "BFS over (mask, node) states: the same mask-and-last-node state as the TSP tab, with the shortest path as the cost.",
+        "how": "BFS over (mask, node) states: the same mask-and-last-node state as the TSP technique, with the shortest path as the cost.",
         "premium": false,
         "slug": "shortest-path-visiting-all-nodes"
       },
@@ -1901,7 +1901,7 @@ export const curriculum: Category[] = [
         "no": "943",
         "name": "Find the Shortest Superstring",
         "diff": "Hard",
-        "how": "TSP-style bitmask DP over words: state (set of words used, last word), cost is word length minus overlap; same state as the TSP tab.",
+        "how": "TSP-style bitmask DP over words: state (set of words used, last word), cost is word length minus overlap; same state as the TSP technique.",
         "premium": false,
         "slug": "find-the-shortest-superstring"
       },
@@ -2218,7 +2218,7 @@ export const curriculum: Category[] = [
     "when": "the grid must be changed in place or walked in a pattern: rotating or transposing an image, reading cells in a spiral or layer by layer, zeroing whole rows and columns from a few special cells.",
     "core": "in-place matrix tricks: transpose then reverse each row for a clockwise turn, four shrinking bounds with two guards for spirals, first row and column as markers with two flags for set zeroes.",
     "template": "def rotate(m):\n    n = len(m)\n    for i in range(n):\n        for j in range(i + 1, n):\n            m[i][j], m[j][i] = m[j][i], m[i][j]\n    for row in m:\n        row.reverse()\n    return m",
-    "complexity": "O(m * n) time and O(1) extra space beyond the output for each tab (rotate is n x n, so O(n^2)).",
+    "complexity": "O(m * n) time and O(1) extra space beyond the output for each technique (rotate is n x n, so O(n^2)).",
     "visualization": "matrix with swapped cell pairs highlighted for rotate; spiral path animating with shrinking bounds; first row and column markers for set zeroes.",
     "problems": [
       {
@@ -2438,8 +2438,8 @@ export const curriculum: Category[] = [
     "when": "two-player optimal play, \"can the first player win\", states reachable via moves.",
     "core": "a state is winning if some move leads to a losing state for the opponent. Memoize on the state (bitmask, index pair). Nim and XOR are not covered; LC 292 has the closed form n % 4.",
     "template": "@cache\ndef win(state):\n    return any(not win(nxt) for nxt in moves(state))",
-    "complexity": "O(states × moves): tab 1 is (n + 1) states × 3 moves, tab 2 is about n²/2 intervals × 2 picks.",
-    "visualization": "tab 1: a call tree with W/L labels and a memo row filled in as calls return; tab 2: a table of leads filled by interval length.",
+    "complexity": "O(states × moves): technique 1 is (n + 1) states × 3 moves, technique 2 is about n²/2 intervals × 2 picks.",
+    "visualization": "technique 1: a call tree with W/L labels and a memo row filled in as calls return; technique 2: a table of leads filled by interval length.",
     "problems": [
       {
         "no": "292",
@@ -2461,7 +2461,7 @@ export const curriculum: Category[] = [
         "no": "486",
         "name": "Predict the Winner",
         "diff": "Med",
-        "how": "The same score-difference DP as tab 2: dp[l][r] is the mover's best lead; player 1 wins or ties iff dp[0][n-1] >= 0.",
+        "how": "The same score-difference DP as technique 2: dp[l][r] is the mover's best lead; player 1 wins or ties iff dp[0][n-1] >= 0.",
         "premium": false,
         "slug": "predict-the-winner"
       },

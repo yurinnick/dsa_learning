@@ -24,16 +24,16 @@ export const explainer: LessonExplainer = {
   },
   when: {
     title: 'Reach for it when',
-    body: 'The problem asks which links or connections are critical, whose removal disconnects the network, or which single failure splits the servers. The words "critical connection" or "cut" are the signal. "Use every ticket or edge exactly once" or "itinerary" points to the Hierholzer tab.',
+    body: 'The problem asks which links or connections are critical, whose removal disconnects the network, or which single failure splits the servers. The words "critical connection" or "cut" are the signal. "Use every ticket or edge exactly once" or "itinerary" points to the Hierholzer technique.',
   },
   limits: {
     title: 'It needs care with',
     body: 'The graph must be undirected. Two parallel streets between the same pair of junctions are never bridges, but this lesson skips the parent by node, so it assumes no repeated edges (as in LC 1192); with repeats, skip the parent by edge. For several separate pieces, start a new walk in each. The walk is recursive: a very long chain needs `sys.setrecursionlimit` or an iterative DFS.',
   },
   extra: {
-    title: 'The second tab: using every ticket exactly once',
+    title: 'The second technique: using every ticket exactly once',
     body: [
-      'The Hierholzer tab solves a different puzzle: you hold flight tickets, each one a directed edge, and must use every ticket exactly once, starting at A and always preferring the alphabetically smallest destination. The walk goes ticket by ticket until it gets stuck.',
+      'The Hierholzer technique solves a different puzzle: you hold flight tickets, each one a directed edge, and must use every ticket exactly once, starting at A and always preferring the alphabetically smallest destination. The walk goes ticket by ticket until it gets stuck.',
       'A stuck node has no tickets left, so it must come last among the stops still being worked out. It is written into a route list the moment it is stuck, so the list is built from the end of the trip backwards, and it is reversed at the end. The walk does only a bit of work per ticket, so a thousand tickets means about a thousand steps, plus the sort.',
       'A route that uses every ticket exists only if the tickets form one connected piece and the counts line up: every city has as many tickets out as in (start anywhere), or the start has one more out than in and one city has one more in than out. The panel checks the counts and the final length, and returns an empty list when no route exists. Here the start is always A.',
     ],
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through a bigger network',
-    notice: 'Each node shows `d` and `l`, its disc and low. The current node is highlighted, nodes "On the DFS path" are still waiting for the walk to return, and "Finished" nodes are done. Watch `l` drop when a back edge is found, and a bridge turn into a dotted orange line. On the Hierholzer tab, watch ROUTE, BUILT BACKWARDS: a node lands there only when it has no unused tickets, and the last step reverses the list.',
+    notice: 'Each node shows `d` and `l`, its disc and low. The current node is highlighted, nodes "On the DFS path" are still waiting for the walk to return, and "Finished" nodes are done. Watch `l` drop when a back edge is found, and a bridge turn into a dotted orange line. On the Hierholzer technique, watch ROUTE, BUILT BACKWARDS: a node lands there only when it has no unused tickets, and the last step reverses the list.',
   },
 }

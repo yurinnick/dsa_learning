@@ -13,7 +13,7 @@ const lesson: LessonDef<BitModel> = {
       custom: { label: 'or type x (0 to 255)', min: 0, max: 255 }, build: popModel,
     },
     {
-      key: 'subsets', statement: 'Given a list `a` of n distinct items, return all 2^n subsets, including the empty subset and the whole list. The tab picks n and uses the letters a, b, c, d for the items.', label: 'Subsets, LC 78', presets: subsetPresets,
+      key: 'subsets', statement: 'Given a list `a` of n distinct items, return all 2^n subsets, including the empty subset and the whole list. The technique picks n and uses the letters a, b, c, d for the items.', label: 'Subsets, LC 78', presets: subsetPresets,
       custom: { label: 'or type n (0 to 4)', min: 0, max: 4 }, build: subsetModel,
     },
   ],

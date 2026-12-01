@@ -15,7 +15,7 @@ export const explainer: LessonExplainer = {
   how: {
     title: 'How it works',
     steps: [
-      'Keep two markers, `l` and `r`, around the window. The window is everything from `l` to `r`, and you also keep a summary of it, such as its sum or a count of each letter. (The fixed tab\'s code skips `l` because it is always `r - k + 1`.)',
+      'Keep two markers, `l` and `r`, around the window. The window is everything from `l` to `r`, and you also keep a summary of it, such as its sum or a count of each letter. (The fixed technique\'s code skips `l` because it is always `r - k + 1`.)',
       'Move `r` one step right. The new item enters the window, so add it to the summary.',
       'If the window has become invalid (it breaks the problem\'s rule, such as containing a repeated letter), or has grown past its allowed size, move `l` right. Each item that leaves is taken out of the summary. (For the shortest window the loop runs the other way: while the window is still valid, move `l` to make it shorter.)',
       'Whenever the window is valid, compare it with the best one so far and keep the better.',
@@ -28,12 +28,12 @@ export const explainer: LessonExplainer = {
   },
   limits: {
     title: 'It only works if',
-    body: 'Moving `l` right must reliably repair or shrink the window. With negative numbers, a rule like "sum at least target" breaks this, because removing an item can raise the sum. The fixed tab also needs k at most n. Also, start `best` from a real window, not from 0, because with all-negative numbers every window sum is below 0.',
+    body: 'Moving `l` right must reliably repair or shrink the window. With negative numbers, a rule like "sum at least target" breaks this, because removing an item can raise the sum. The fixed technique also needs k at most n. Also, start `best` from a real window, not from 0, because with all-negative numbers every window sum is below 0.',
   },
   extra: {
     title: 'The cost, in plain terms',
     body: [
-      'Re-adding every window of a 1,000-item array with k = 100 means about 900 windows times 100 additions, roughly 90,000 steps. Sliding does 2 updates per move, about 2,000 steps (it wins whenever k is more than 2). The window grows or shrinks in the other two tabs, where `l` moves only when the window is invalid or can be shortened, yet the total is still about 2n.',
+      'Re-adding every window of a 1,000-item array with k = 100 means about 900 windows times 100 additions, roughly 90,000 steps. Sliding does 2 updates per move, about 2,000 steps (it wins whenever k is more than 2). The window grows or shrinks in the other two techniques, where `l` moves only when the window is invalid or can be shortened, yet the total is still about 2n.',
       'LC 209 (shortest subarray with sum at least a target) uses the same shrink loop with a running sum and needs positive numbers. LC 239 (maximum of every window) keeps the window maximum with a monotonic deque, which this lesson does not teach.',
     ],
   },
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch the window move',
-    notice: 'The blue bracket is the window, with `l` under its left end and `r` under its right end. The orange cell is the item entering or leaving, and the grey cells are left behind. While the scan runs, the best so far is in the BEST tile. When the scan ends, the best window is filled in solid blue (the legend calls it "Best window"). In the two string tabs, the table shows the live letter counts.',
+    notice: 'The blue bracket is the window, with `l` under its left end and `r` under its right end. The orange cell is the item entering or leaving, and the grey cells are left behind. While the scan runs, the best so far is in the BEST tile. When the scan ends, the best window is filled in solid blue (the legend calls it "Best window"). In the two string techniques, the table shows the live letter counts.',
   },
 }

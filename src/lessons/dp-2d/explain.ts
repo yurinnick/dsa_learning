@@ -15,11 +15,11 @@ export const explainer: LessonExplainer = {
   how: {
     title: 'How it works',
     steps: [
-      'For two words, make a table with one extra row and column. Row 0 and column 0 mean "nothing used yet" (the empty prefix): zeros for the longest common subsequence (the longest list of letters both words contain in the same order), `i` and `j` for edit distance (the fewest edits, each one insert, delete or replace of a letter). The grid tab needs no extra row: the start cell is its own base.',
+      'For two words, make a table with one extra row and column. Row 0 and column 0 mean "nothing used yet" (the empty prefix): zeros for the longest common subsequence (the longest list of letters both words contain in the same order), `i` and `j` for edit distance (the fewest edits, each one insert, delete or replace of a letter). The grid technique needs no extra row: the start cell is its own base.',
       'Go through the cells row by row with `i` and `j`. Every cell you need (above, left, diagonal) is already filled.',
       'Compare the letters `a[i-1]` and `b[j-1]`. On a match, build on the diagonal cell. On a mismatch, combine the neighbours: `max` for longest common subsequence, `1 + min` for edit distance.',
-      'Write the value into `dp[i][j]`. In the grid-path tab there are no letters to compare: the cell is its own cost plus the cheaper of the cell above and the cell to the left.',
-      'When the loop ends, read the answer from the last cell. To get the actual answer and not just its size (the letters in the LCS tab, the route in the grid tab), walk back from that cell to the neighbour each value came from.',
+      'Write the value into `dp[i][j]`. In the grid-path technique there are no letters to compare: the cell is its own cost plus the cheaper of the cell above and the cell to the left.',
+      'When the loop ends, read the answer from the last cell. To get the actual answer and not just its size (the letters in the LCS technique, the route in the grid technique), walk back from that cell to the neighbour each value came from.',
     ],
   },
   when: {
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch a bigger table fill',
-    notice: 'The "Cell being computed" is highlighted and the cells it reads are marked "Computed from": one diagonal cell on a match, up and left on a mismatch (edit distance also reads the diagonal). Watch CELLS FILLED climb row by row. The LCS tab then marks its walk back as "On the answer path"; the grid tab marks its "Route"; the edit distance tab marks only the "Answer" cell. Edit distance cells hold fewest edits, grid cells the cheapest total so far.',
+    notice: 'The "Cell being computed" is highlighted and the cells it reads are marked "Computed from": one diagonal cell on a match, up and left on a mismatch (edit distance also reads the diagonal). Watch CELLS FILLED climb row by row. LCS then marks its walk back as "On the answer path", the grid marks its "Route", and edit distance marks only the "Answer" cell. Edit distance cells hold fewest edits, grid cells the cheapest total so far.',
   },
 }

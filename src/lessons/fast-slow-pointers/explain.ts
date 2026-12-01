@@ -34,7 +34,7 @@ export const explainer: LessonExplainer = {
     title: 'Cost in plain terms',
     body: [
       'A loop is also detectable by writing down every node you visit and watching for a repeat. That works, but it needs memory that grows with the list: a million nodes means a million notes. Two pointers need just two variables, whatever the length. The time is still one pass: the pointers meet within about as many rounds as there are nodes, so a list of 1000 nodes needs at most a few thousand moves.',
-      "The third tab shows a surprising use. In an array of n + 1 numbers, each between 1 and n, so at least one value repeats, treat each index as a node pointing to the index stored in it. The repeated value is the one node with two arrows pointing at it, which is exactly where the loop starts.",
+      "The third technique shows a surprising use. In an array of n + 1 numbers, each between 1 and n, so at least one value repeats, treat each index as a node pointing to the index stored in it. The repeated value is the one node with two arrows pointing at it, which is exactly where the loop starts.",
       'Speed 2 is the convention: any faster speed also meets, but a gap that shrinks by exactly one can never be jumped over, and phase 2 needs the 2:1 ratio. To get the cycle length, keep one pointer still after they meet and step the other until it returns.',
     ],
   },

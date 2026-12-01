@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LessonLayout } from './LessonLayout'
-import { Explainer, rich } from '../components/Explain'
+import { Explainer, TechniqueIntro, rich } from '../components/Explain'
 import { Practice } from '../components/Practice'
 import { Segmented } from '../components/trace/Segmented'
 import { useStepKeys, useTracePlayer } from '../components/trace/useTracePlayer'
@@ -10,7 +10,7 @@ import { FEATURES } from '../config'
 import type { Category } from '../data/curriculum'
 import { templateDiffers } from '../data/curriculumView'
 import { clearResume, loadResume, saveResume } from '../progress'
-import type { LegendKind, LessonDef, LessonModel, TraceStep } from './types'
+import type { LegendKind, LessonDef, LessonModel, TraceStep, Variant } from './types'
 
 const LEGEND_CLASS: Record<LegendKind, string> = {
   range: '', hot: 'hot', dim: 'dim', answer: 'ans',
@@ -19,6 +19,8 @@ const LEGEND_CLASS: Record<LegendKind, string> = {
 }
 
 interface StageProps { def: LessonDef; model: LessonModel; step: TraceStep; index: number; label: string; turn?: boolean; live?: boolean; part?: 'picture' | 'notes' }
+
+const COUNT_WORD: Record<number, string> = { 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE' }
 
 const MARK = { done: '\u2713', active: '\u25CF', todo: '\u25CB' } as const
 
@@ -102,14 +104,15 @@ function messageLabel(p: ReturnType<typeof useTracePlayer>) {
   return 'WHAT JUST HAPPENED'
 }
 
-function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
+/** `only` pins the player to one variant (a technique section); `resume` lets it save and restore the learner's place. */
+function TracePlayer({ def, slug, only, resume = true }: { def: LessonDef; slug: string; only?: Variant; resume?: boolean }) {
   const [vkey, setVkey] = useState(def.variants[0].key)
   const [preset, setPreset] = useState(0)
   const [custom, setCustom] = useState(0)
   const [typed, setTyped] = useState('')
-  const variant = def.variants.find((v) => v.key === vkey) ?? def.variants[0]
+  const variant = only ?? def.variants.find((v) => v.key === vkey) ?? def.variants[0]
   const model: LessonModel = useMemo(() => variant.build(preset, custom), [variant, preset, custom])
-  const [restored] = useState(() => { const r = loadResume(); return r?.slug === slug ? r.step : 0 })
+  const [restored] = useState(() => { const r = resume ? loadResume() : null; return r?.slug === slug ? r.step : 0 })
   const p = useTracePlayer(model.steps, `${vkey}:${preset}:${custom}`, restored)
   const panelRef = useRef<HTMLDivElement>(null)
   useStepKeys(p, panelRef)
@@ -118,17 +121,18 @@ function TracePlayer({ def, slug }: { def: LessonDef; slug: string }) {
 
   // Remember where the learner stopped so Home can offer to resume; finishing or restarting forgets it.
   useEffect(() => {
+    if (!resume) return
     if (p.si > 0 && !p.atEnd) saveResume({ slug, step: p.si, total: p.last + 1 })
     else clearResume(slug)
-  }, [slug, p.si, p.atEnd, p.last])
+  }, [resume, slug, p.si, p.atEnd, p.last])
 
   const typedNo = parseInt(typed, 10)
   const typedBad = !!variant.custom && typed !== '' && (isNaN(typedNo) || typedNo < variant.custom.min || typedNo > variant.custom.max)
 
   return (
     <>
-      <section aria-label="Trace player" className="trace">
-        {def.variants.length > 1 && (
+      <section aria-label={only ? `${only.label} player` : 'Trace player'} className="trace">
+        {!only && def.variants.length > 1 && (
           <div className="trace-top">
             <Segmented
               label="Variant" variant="loose" className="seg--head"
@@ -227,16 +231,53 @@ function TemplateCard({ template }: { template: string }) {
   )
 }
 
+/** With an explainer the "why" repeats the idea paragraph, so only the pitfalls are shown. */
+function Pitfalls({ def }: { def?: LessonDef }) {
+  if (!def || (!def.why && !def.pitfalls)) return null
+  const why = def.explainer ? undefined : def.why
+  if (!why && !def.pitfalls) return null
+  return (
+    <section id="slip" data-nav={why ? 'Why it works' : 'Where people slip'} aria-label={why ? 'Why it works' : 'Where people slip'} className="prose">
+      {why && <><h2>Why it works</h2>{why}</>}
+      {def.pitfalls && (
+        <>
+          {why ? <h3>Where people slip</h3> : <h2>Where people slip</h2>}
+          <ul>{def.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        </>
+      )}
+    </section>
+  )
+}
+
 export function TraceLesson({ category, def }: { category: Category; def?: LessonDef }) {
   const modelCode = useMemo(
     () => def?.variants.map((v) => v.build(0, 0).code.join('\n')).join('\n'),
     [def],
   )
+  const techniques = !!def && def.variants.length > 1
+  // Only when every variant teaches its own mechanism does the lesson-level how, example and watch give way to them.
+  const authored = techniques && def!.variants.every((v) => v.technique?.how)
   const showTemplate = !def && (modelCode === undefined || templateDiffers(category.template, modelCode))
   return (
     <LessonLayout category={category} showWhen={!def} showLead={!def?.explainer}>
-      {def && <Explainer explainer={def.explainer} />}
-      {def ? (
+      {def && <Explainer explainer={def.explainer} split={authored} />}
+      {def && authored && <Pitfalls def={def} />}
+      {def && techniques ? (
+        <>
+          <nav aria-label="Techniques on this page" className="technique-nav">
+            <span className="label">{COUNT_WORD[def.variants.length] ?? def.variants.length} TECHNIQUES BELOW</span>
+            {def.variants.map((v, i) => <a key={v.key} className="btn" href={`#technique-${v.key}`}>{i + 1}. {v.label}</a>)}
+          </nav>
+          {def.variants.map((v, i) => (
+            <section key={v.key} id={`technique-${v.key}`} data-nav={`Technique ${i + 1}`} aria-label={v.technique?.title ?? v.label} className="technique">
+              <TechniqueIntro section={{ ...v.technique, title: v.technique?.title ?? v.label, intro: v.technique?.intro ?? v.statement }} index={i} total={def.variants.length} numbered={authored} />
+              <div id={i === 0 ? 'run' : undefined} tabIndex={i === 0 ? -1 : undefined} className="run-anchor">
+                <TracePlayer key={`${category.slug}:${v.key}`} def={def} slug={category.slug} only={v} resume={i === 0} />
+              </div>
+            </section>
+          ))}
+        </>
+      ) : def ? (
         <div id="run" data-nav="Run it" tabIndex={-1} className="run-anchor">
           <TracePlayer key={category.slug} def={def} slug={category.slug} />
         </div>
@@ -248,22 +289,7 @@ export function TraceLesson({ category, def }: { category: Category; def?: Lesso
       )}
       {def?.after}
       {showTemplate && <TemplateCard template={category.template} />}
-      {(def?.why || def?.pitfalls) && (() => {
-        // With an explainer the "why" repeats the idea paragraph, so only the pitfalls follow the player.
-        const why = def.explainer ? undefined : def.why
-        if (!why && !def.pitfalls) return null
-        return (
-          <section id="slip" data-nav={why ? 'Why it works' : 'Where people slip'} aria-label={why ? 'Why it works' : 'Where people slip'} className="prose">
-            {why && <><h2>Why it works</h2>{why}</>}
-            {def.pitfalls && (
-              <>
-                {why ? <h3>Where people slip</h3> : <h2>Where people slip</h2>}
-                <ul>{def.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul>
-              </>
-            )}
-          </section>
-        )
-      })()}
+      {!authored && <Pitfalls def={def} />}
       <Practice problems={category.problems} />
     </LessonLayout>
   )

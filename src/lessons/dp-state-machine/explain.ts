@@ -3,7 +3,7 @@ import type { LessonExplainer } from '../types'
 export const explainer: LessonExplainer = {
   idea: {
     title: 'Keep one best answer for each situation you can be in',
-    intro: "Trading a stock over many days has a huge number of plans: buy here, sell there, wait, repeat. Checking them all one by one takes far too long, because every extra day multiplies the number of plans. The trick is to notice that tomorrow only cares about the situation you are in today, such as \"I own a share\", not how you got there. Call each such situation a **state**. For every state we keep just one number, the best profit so far, and update all of them once per day. The first tab adds a **cooldown**: after you sell, you must wait one day before you may buy again. The second tab allows two transactions.",
+    intro: "Trading a stock over many days has a huge number of plans: buy here, sell there, wait, repeat. Checking them all one by one takes far too long, because every extra day multiplies the number of plans. The trick is to notice that tomorrow only cares about the situation you are in today, such as \"I own a share\", not how you got there. Call each such situation a **state**. For every state we keep just one number, the best profit so far, and update all of them once per day. The first technique adds a **cooldown**: after you sell, you must wait one day before you may buy again. The second technique allows two transactions.",
   },
   analogy: {
     title: 'Think of a board game with a few squares',
@@ -34,7 +34,7 @@ export const explainer: LessonExplainer = {
     title: 'The same idea with two transactions',
     body: [
       'At most two buy-sell pairs, four states: `buy1` best cash while holding the first share, `sell1` best cash after at most one sale, `buy2` and `sell2` the same for the second. Buy states start at `-inf` (no share yet), sell states at 0 (no trade is allowed). Starting buys at 0 is wrong: `[9, 1]` would return 9, not 0.',
-      'Each day update in the order buy1, sell1, buy2, sell2, in place; a state may read the value just updated, since buying and selling on one day earns 0. The answer is `sell2`. 8 days need only 32 updates, not every pair of pairs. Full step-by-step for this tab is still to come.',
+      'Each day update in the order buy1, sell1, buy2, sell2, in place; a state may read the value just updated, since buying and selling on one day earns 0. The answer is `sell2`. 8 days need only 32 updates, not every pair of pairs. Full step-by-step for this technique is still to come.',
     ],
   },
   example: {
@@ -53,6 +53,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through it yourself',
-    notice: 'The table has a `start` row, then one row per day (like `d1: 1`, day and price), and one column per state. The orange cell is the value being computed now, and the light blue cells are the values it is built from, mostly from the row above. The list of arrows under the table (each is one way a day can continue) lights up the move being used, and on the last step the answer cell is marked. The columns of the second tab are `buy1`, `sell1`, `buy2`, `sell2`.',
+    notice: 'The table has a `start` row, then one row per day (like `d1: 1`, day and price), and one column per state. The orange cell is the value being computed now, and the light blue cells are the values it is built from, mostly from the row above. The list of arrows under the table (each is one way a day can continue) lights up the move being used, and on the last step the answer cell is marked. The second one has columns `buy1`, `sell1`, `buy2`, `sell2`.',
   },
 }

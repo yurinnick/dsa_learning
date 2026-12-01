@@ -32,8 +32,8 @@ export const explainer: LessonExplainer = {
   extra: {
     title: 'It also works without an array',
     body: [
-      'Suppose the question is "can Koko finish her bananas at speed k?" If the answer is yes at speed 5, it is also yes at 6, 7 and 8. As k grows the answers go no, no, no, yes, yes, yes, which is as good as sorted. So you can binary search the speeds themselves. The second tab in the visualizer below does exactly this.',
-      'This tab uses a second convention that finds the "first true", the first k where no turns into yes. Start with a range that surely holds it (`lo = 1`, `hi = max(piles)`). While `lo < hi`, test `mid`: if it works, keep it with `hi = mid`; if not, `lo = mid + 1`. When `lo == hi`, that is the smallest speed that works.',
+      'Suppose the question is "can Koko finish her bananas at speed k?" If the answer is yes at speed 5, it is also yes at 6, 7 and 8. As k grows the answers go no, no, no, yes, yes, yes, which is as good as sorted. So you can binary search the speeds themselves. The second technique below does exactly this.',
+      'That technique uses a second convention that finds the "first true", the first k where no turns into yes. Start with a range that surely holds it (`lo = 1`, `hi = max(piles)`). While `lo < hi`, test `mid`: if it works, keep it with `hi = mid`; if not, `lo = mid + 1`. When `lo == hi`, that is the smallest speed that works.',
       'The cost is about log2(range) checks, and each check costs a full pass over the piles. On a sorted array the same loop finds the first `a[i] >= target`, the "lower bound": LC 35 runs it once and LC 34 runs it twice.',
     ],
   },

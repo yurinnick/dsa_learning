@@ -10,7 +10,7 @@ export const explainer: LessonExplainer = {
     body: [
       'You have exactly 10 euros and want two gifts that cost exactly 10 together. The gifts sit on a shelf from cheapest on the left to priciest on the right. You hold the cheapest in your left hand and the priciest in your right hand.',
       'If the two prices add up to too little, the cheap gift is hopeless: even with the priciest partner it falls short, so you put it back and take the next one along. If they add up to too much, the pricey gift is hopeless even with the cheapest partner, so you put it back. Your left hand is `l`, your right hand is `r`, and "put it back" means moving that pointer inward.',
-      'This picture fits the sum tab. On Most Water the two hands are the two walls, and you always drop the shorter one.',
+      'This picture fits the sum technique. On Most Water the two hands are the two walls, and you always drop the shorter one.',
     ],
   },
   how: {
@@ -20,7 +20,7 @@ export const explainer: LessonExplainer = {
       'Add the two items under the pointers and call the result `s`. The goal sum is the `target`, like the 10 euros.',
       'If `s` equals the target, you found the pair. Return it.',
       'If `s` is too small, move `l` one step right. Even with the biggest item still available, the item `l` was on falls short, so it cannot be part of the answer.',
-      'If `s` is too big, move `r` one step left. The item `r` was on overshoots even with the smallest item still available. (On the Most Water tab, drop the shorter wall instead: moving the taller one cannot help.)',
+      'If `s` is too big, move `r` one step left. The item `r` was on overshoots even with the smallest item still available. (On the Most Water technique, drop the shorter wall instead: moving the taller one cannot help.)',
       'Stop when `l` and `r` land on the same item. No pair is left, so there is no answer.',
     ],
   },
@@ -54,6 +54,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through it on a longer list',
-    notice: 'Watch the labels `l` and `r` under the cells and the small number under `l`, which is the sum or area just computed. The bracket labelled "in play" marks the cells still possible, and the cells outside it turn grey as "ruled out" and never come back (on 3Sum that holds for one fixed `i`; a new `i` starts a fresh search). On the Most Water tab the cells are drawn as wall heights, and on 3Sum an extra pointer `i` stays put while `l` and `r` move.',
+    notice: 'Watch the labels `l` and `r` under the cells and the small number under `l`, which is the sum or area just computed. The bracket labelled "in play" marks the cells still possible, and the cells outside it turn grey as "ruled out" and never come back (on 3Sum that holds for one fixed `i`; a new `i` starts a fresh search). On the Most Water technique the cells are drawn as wall heights, and on 3Sum an extra pointer `i` stays put while `l` and `r` move.',
   },
 }

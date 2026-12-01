@@ -35,7 +35,7 @@ export const explainer: LessonExplainer = {
     title: 'Two paths to the same total',
     body: [
       "Kruskal works through all edges in sorted order and suits a plain list of edges. With path halving and union by size, as in the code, its cost is the sort: O(E log E), roughly E times 10 for a thousand edges. Prim grows one tree from a start node, suits neighbour lists, and with a heap costs O(E log V).",
-      "On a dense graph (about V squared edges) Prim without a heap is better: keep the cheapest known edge to each outside node and scan for the smallest, O(V^2), cheaper than sorting every edge. On a sparse graph both heap-based versions are about E log E. The lesson has a tab for each so you can compare.",
+      "On a dense graph (about V squared edges) Prim without a heap is better: keep the cheapest known edge to each outside node and scan for the smallest, O(V^2), cheaper than sorting every edge. On a sparse graph both heap-based versions are about E log E. The lesson has a technique for each so you can compare.",
     ],
   },
   example: {
@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through a bigger graph',
-    notice: "In the Kruskal tab, watch the sorted edge chips, the highlighted edge being tested, and the parent array: a kept edge turns dark blue, a rejected one fades because its ends already share a root, and merged nodes are labelled with their set. In the Prim tab, tree nodes are marked done, nodes reachable by a heap edge show their cheapest cost, and the heap below shows which edge pops next.",
+    notice: "In the Kruskal technique, watch the sorted edge chips, the highlighted edge being tested, and the parent array: a kept edge turns dark blue, a rejected one fades because its ends already share a root, and merged nodes are labelled with their set. In the Prim technique, tree nodes are marked done, nodes reachable by a heap edge show their cheapest cost, and the heap below shows which edge pops next.",
   },
 }

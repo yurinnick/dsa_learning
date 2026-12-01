@@ -55,6 +55,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now watch it on a text',
-    notice: 'In the KMP tabs the top row is the text and the bottom row the pattern under it. Light blue cells are the matched prefix (solid blue once a match is found), the orange pair is the comparison with a `=` or `≠` tag, and grey cells are skipped for good; the `lps` table fills in below. In the rolling hash tab, compare the bracket `hs` with `hp`; the False alarm preset shows a collision.',
+    notice: 'In the KMP techniques the top row is the text and the bottom row the pattern under it. Light blue cells are the matched prefix (solid blue once a match is found), the orange pair is the comparison with a `=` or `≠` tag, and grey cells are skipped for good; the `lps` table fills in below. In the rolling hash technique, compare the bracket `hs` with `hp`; the False alarm preset shows a collision.',
   },
 }

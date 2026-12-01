@@ -21,3 +21,8 @@
 /* explainer card rows: cards in a row stretch to equal height, content stays top-aligned */
 .explain-grid { align-items: stretch; }
 .explain-card { justify-content: flex-start; align-content: flex-start; }
+
+/* Multi-technique lessons: a link row, then one section per technique with its own player. */
+.technique-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.technique-nav .btn { min-height: 44px; }
+.technique { display: flex; flex-direction: column; gap: 32px; scroll-margin-top: calc(var(--lesson-nav-h) + 16px); }

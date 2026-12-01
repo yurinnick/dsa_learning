@@ -52,6 +52,6 @@ export const explainer: LessonExplainer = {
   },
   watch: {
     title: 'Now step through it',
-    notice: 'Watch the labelled pointers `prev`, `cur` and `next` sitting above the nodes, except `next`, which sits below (the picture writes `next` where the code says `nxt`). The orange node is `cur`, the one being rewired. Nodes marked "Already reversed" in the legend are finished, and the arrow just flipped is highlighted. Then try the Merge and Remove tabs: a dashed dummy node `D` appears in both.',
+    notice: 'Watch the labelled pointers `prev`, `cur` and `next` sitting above the nodes, except `next`, which sits below (the picture writes `next` where the code says `nxt`). The orange node is `cur`, the one being rewired. Nodes marked "Already reversed" in the legend are finished, and the arrow just flipped is highlighted. Then try the Merge and Remove techniques: a dashed dummy node `D` appears in both.',
   },
 }

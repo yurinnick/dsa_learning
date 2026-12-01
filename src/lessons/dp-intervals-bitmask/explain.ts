@@ -53,7 +53,7 @@ export const explainer: LessonExplainer = {
     outro: 'Bursting 5 last beats bursting 3 last (33) or 1 last (9). Cells such as (1, 3) and (0, 3) were written once and then read, not recomputed.',
   },
   watch: {
-    title: 'Now step through the three tabs',
-    notice: 'Switch tabs and check the legend. In Burst Balloons, "Sub-intervals it uses" are the two smaller cells read, and `k last` is the balloon tried. The salesman table lists rows by visited set, only those containing A (bit 0 is A, the rightmost bit), and columns by last city. A tree house shows `(?, ?)` until solved, and `(rob, ?)` while half solved.',
+    title: 'Now step through the three techniques',
+    notice: 'Run each technique and check the legend. In Burst Balloons, "Sub-intervals it uses" are the two smaller cells read, and `k last` is the balloon tried. The salesman table lists rows by visited set, only those containing A (bit 0 is A, the rightmost bit), and columns by last city. A tree house shows `(?, ?)` until solved, and `(rob, ?)` while half solved.',
   },
 }
